@@ -20,7 +20,13 @@ Board: ESP32-S3 (N16R8). Arduino IDE settings: ESP32S3 Dev Module, USB CDC On Bo
 | `dial_v1_raw` | Raw A and B signals from the rotary encoder |
 | `dial_v2_count` | Counts clicks with direction, filters bounce |
 
+## Buzzer Tests
+| Test | Purpose |
+|------|---------|
+| `buzzer_v1_beep` | Beeps once a second at 1 kHz |
+
 ## Wiring
 - **Board**: USB-C (COM7 on RX's laptop)
 - **Button**: GPIO 7 to GND
 - **Rotary encoder (EC11, 3 pins)**: A to GPIO 4, middle (C) to GND, B to GPIO 5
+- **Buzzer**: signal to GPIO 15, GND to GND (module VCC to 3V3)
