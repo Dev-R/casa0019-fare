@@ -25,8 +25,17 @@ Board: ESP32-S3 (N16R8). Arduino IDE settings: ESP32S3 Dev Module, USB CDC On Bo
 |------|---------|
 | `buzzer_v1_beep` | Beeps once a second at 1 kHz |
 
+## Servo Tests
+| Test | Purpose |
+|------|---------|
+| `servo_v1_sweep` | Steps 0-180 degrees in 30-degree steps |
+
 ## Wiring
 - **Board**: USB-C (COM7 on RX's laptop)
 - **Button**: GPIO 7 to GND
 - **Rotary encoder (EC11, 3 pins)**: A to GPIO 4, middle (C) to GND, B to GPIO 5
-- **Buzzer**: signal to GPIO 15, GND to GND (module VCC to 3V3)
+- **Buzzer**: signal to GPIO 15, GND to GND (passive piezo, PKM22EPP-40)
+- **Servo**: signal to GPIO 16, red to bench supply +5 V, black to supply - AND an ESP32 GND (needs the ESP32Servo library)
+
+## Power note
+This board's 5V pin is not powered from USB (it reads about 2.5 V because the IN-OUT pad is not bridged). The servo therefore runs from a separate 5 V supply, with its ground joined to the ESP32's GND so the signal has a shared reference.
