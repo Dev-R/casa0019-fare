@@ -18,8 +18,9 @@ Board: ESP32-S3 (N16R8). Arduino IDE settings: ESP32S3 Dev Module, USB CDC On Bo
 | Test | Purpose |
 |------|---------|
 | `dial_v1_raw` | Raw A and B signals from the rotary encoder |
+| `dial_v2_count` | Counts clicks with direction, filters bounce |
 
 ## Wiring
 - **Board**: USB-C (COM7 on RX's laptop)
 - **Button**: GPIO 7 to GND
-- **Rotary encoder (EC11, 3 pins)**: A to GPIO 10, middle (C) to GND, B to GPIO 17
+- **Rotary encoder (EC11, 3 pins)**: A to GPIO 4, middle (C) to GND, B to GPIO 5

@@ -1,7 +1,7 @@
 // dial_v1_raw.ino
 // Dial test v1: prints the raw A and B signals of the rotary encoder (EC11).
 // Turning one click should step A/B through 11 -> 01 -> 00 -> 10 (or reverse).
-// Wiring: encoder A to GPIO 10, middle pin (C) to GND, encoder B to GPIO 17.
+// Wiring: encoder A to GPIO 4, middle pin (C) to GND, encoder B to GPIO 5.
 // No 3V3 needed: INPUT_PULLUP holds each pin at 1, the encoder pulls it to 0.
 
 const int PIN_A = 4;
