@@ -17,9 +17,9 @@ Board: ESP32-S3 (N16R8). Arduino IDE settings: ESP32S3 Dev Module, USB CDC On Bo
 ## Dial Tests
 | Test | Purpose |
 |------|---------|
-| `dial_v1_raw` | Raw potentiometer values (0-4095) |
+| `dial_v1_raw` | Raw A and B signals from the rotary encoder |
 
 ## Wiring
 - **Board**: USB-C (COM7 on RX's laptop)
 - **Button**: GPIO 7 to GND
-- **Potentiometer**: Outer legs to 3V3/GND, middle to GPIO 6
+- **Rotary encoder (EC11, 3 pins)**: A to GPIO 10, middle (C) to GND, B to GPIO 17
