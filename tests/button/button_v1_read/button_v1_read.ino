@@ -1,8 +1,8 @@
 // button_v1_read.ino
 // Button test v1: prints 1 when pressed, 0 when not.
-// Wiring: button between GPIO 4 and GND (uses INPUT_PULLUP, no resistor).
+// Wiring: button between GPIO 7 and GND (uses INPUT_PULLUP, no resistor).
 
-const int BUTTON_PIN = 4;
+const int BUTTON_PIN = 7;
 
 void setup() {
   Serial.begin(115200);

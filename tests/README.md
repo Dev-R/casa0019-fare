@@ -14,6 +14,12 @@ Board: ESP32-S3 (N16R8). Arduino IDE settings: ESP32S3 Dev Module, USB CDC On Bo
 |------|---------|
 | `button_v1_read` | Basic button read (1=pressed, 0=not) |
 
+## Dial Tests
+| Test | Purpose |
+|------|---------|
+| `dial_v1_raw` | Raw potentiometer values (0-4095) |
+
 ## Wiring
 - **Board**: USB-C (COM7 on RX's laptop)
-- **Button**: GPIO 4 to GND
+- **Button**: GPIO 7 to GND
+- **Potentiometer**: Outer legs to 3V3/GND, middle to GPIO 6
