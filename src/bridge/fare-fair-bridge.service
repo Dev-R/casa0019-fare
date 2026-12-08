@@ -1,0 +1,17 @@
+# Runs the lift bridge on a Raspberry Pi at boot and restarts it if it stops.
+# Install: see PI_SETUP.md.
+# Change User and the two paths if your user or clone folder is different.
+[Unit]
+Description=FARE / FAIR lift bridge (TfL lift faults to MQTT)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/casa0019-fare/src/bridge
+ExecStart=/usr/bin/node /home/pi/casa0019-fare/src/bridge/lift_bridge.js
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
