@@ -23,7 +23,8 @@ import { createLabel, setLabelText } from "./labelManager.js";
 const BOUNDS = { south: 51.5300, north: 51.5530, west: -0.0280, east: 0.0000 };
 const TILE_ZOOM = 16;
 const TILE_SIZE = 256;
-const TILE_URL = "https://a.basemaps.cartocdn.com/light_all";
+// Standard OpenStreetMap tiles, under the OSM tile usage policy: light use, attribution shown on the page
+const TILE_URL = "https://tile.openstreetmap.org";
 
 const COLOR_BUILDING = new Color3(0.36, 0.42, 0.52);
 const COLOR_SELECTED = new Color3(0.05, 0.15, 0.27);

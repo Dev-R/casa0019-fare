@@ -37,4 +37,4 @@ on `mqtt.cetools.org`: `machine` (venue and result), `lifts` (lift bridge),
 `?v=stadium` opens the twin at a venue (aquatics, stadium, orbit, velopark,
 copperbox). The QR code on a ticket uses this.
 
-Map data © OpenStreetMap contributors (ODbL). Base map © CARTO.
+Map data and base map © OpenStreetMap contributors (ODbL).
