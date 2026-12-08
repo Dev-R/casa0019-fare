@@ -35,6 +35,12 @@ Board: ESP32-S3 (N16R8). Arduino IDE settings: ESP32S3 Dev Module, USB CDC On Bo
 |------|---------|
 | `screen_v1_hello` | Colour fills and text on the 2.8" ILI9341 TFT |
 
+## Printer Tests
+| Test | Purpose |
+|------|---------|
+| `printer_v1_text` | Prints a short text ticket when PRINT is pressed (raw ESC/POS, no library) |
+| `printer_v2_qr` | Prints a QR code as a bitmap under the ticket text |
+
 ## Wiring
 - **Board**: USB-C (COM7 on RX's laptop)
 - **Button**: GPIO 7 to GND
