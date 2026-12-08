@@ -1,0 +1,265 @@
+/* Colours match the ticket machine: navy, teal for FAIR, orange for FARE.
+   White text on each of them passes WCAG AA (4.5:1). */
+:root {
+    --navy: #0b2545;
+    --teal: #006c68;
+    --orange: #b04400;
+    --yellow: #ffd91a;
+    --grey: #5a6472;
+    --panel: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    color: var(--navy);
+}
+
+#renderCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+}
+
+#top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    background: var(--navy);
+    color: #ffffff;
+}
+
+#top-bar h1 {
+    margin: 0 auto 0 0;
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+}
+
+.badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.badge-on {
+    background: var(--teal);
+    color: #ffffff;
+}
+
+.badge-off {
+    background: #dfe4ea;
+    color: var(--navy);
+}
+
+#info-panel {
+    position: absolute;
+    top: 58px;
+    left: 12px;
+    bottom: 12px;
+    width: 340px;
+    padding: 14px;
+    overflow-y: auto;
+    background: var(--panel);
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+#info-panel h2 {
+    margin: 16px 0 6px;
+    font-size: 1.1rem;
+}
+
+#info-panel p {
+    margin: 8px 0;
+    line-height: 1.4;
+}
+
+button {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--navy);
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 2px;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* A pressed button is filled and gets a tick, so it is not colour alone */
+button[aria-pressed="true"] {
+    background: var(--navy);
+    color: #ffffff;
+}
+
+button[aria-pressed="true"]::before {
+    content: "\2713  ";
+}
+
+#venue-buttons,
+#route-buttons,
+#guide-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.route-button {
+    flex: 1;
+}
+
+.switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.switch input {
+    width: 22px;
+    height: 22px;
+}
+
+#result-box {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+#result-box.fair {
+    background: var(--teal);
+}
+
+#result-box.fare {
+    background: var(--orange);
+}
+
+#result-word {
+    font-size: 2.4rem;
+}
+
+#result-gap {
+    font-size: 1.6rem;
+}
+
+#guide-step {
+    padding: 10px 12px;
+    border-left: 6px solid var(--yellow);
+    background: #f3f5f8;
+    font-size: 1.15rem;
+    font-weight: bold;
+}
+
+#guide-progress,
+#credits,
+#locate-text {
+    color: var(--grey);
+    font-size: 0.9rem;
+}
+
+#guide-list {
+    position: relative;
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 10px 0;
+    padding-left: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+#guide-list li {
+    counter-increment: step;
+}
+
+#guide-list button {
+    width: 100%;
+    min-height: 40px;
+    border: 0;
+    border-bottom: 1px solid #dfe4ea;
+    border-radius: 0;
+    text-align: left;
+    font-weight: normal;
+}
+
+#guide-list button::before {
+    content: counter(step) ". ";
+}
+
+#guide-list li[aria-current="step"] button {
+    background: #fff6c2;
+    font-weight: bold;
+}
+
+#ticket-text:empty,
+#locate-text:empty {
+    display: none;
+}
+
+#ticket-text {
+    padding: 8px 10px;
+    border: 2px dashed var(--navy);
+    border-radius: 8px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* Phones: the panel becomes a sheet over the lower half of the map */
+@media (max-width: 700px) {
+    #info-panel {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        max-height: 46%;
+        border-radius: 14px 14px 0 0;
+    }
+
+    #top-bar h1 {
+        font-size: 1.05rem;
+    }
+
+    .badge {
+        font-size: 0.8rem;
+    }
+}

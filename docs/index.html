@@ -142,9 +142,10 @@
     that a route depends on breaks, the result changes live.</p>
 
     <p><span class="title_content">DATA DEVICE (Digital)<br/></span>
-    The digital twin shows the same live state as the machine, the routes on a
-    3D model of the park, and a What If mode: switch a lift or a path off and
-    see how far a wheelchair user would have to go round.</p>
+    The <a href="twin/">digital twin</a> shows the same live state as the
+    machine, both routes on a 3D map of the park with turn-by-turn directions,
+    and a What If switch: turn the park lift off and see how far a wheelchair
+    user would have to go round.</p>
 
     <p><span class="title_content">HOW TO<br/></span>
     Turn the dial, read the needle, press PRINT and scan the QR on your ticket
@@ -200,7 +201,8 @@
                     <tr><th>Shortest walk</th><td>${venue.shortest} m</td></tr>
                     <tr><th>Step-free route</th><td>${venue.stepFree} m</td></tr>
                     ${liftRow}
-                </table>`;
+                </table>
+                <p><a href="twin/?v=${slug}">Open the 3D map with directions for this route</a></p>`;
             box.style.display = "block";
         }
     </script>

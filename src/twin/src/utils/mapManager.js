@@ -1,0 +1,248 @@
+import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder";
+import { ExtrudePolygon } from "@babylonjs/core/Meshes/Builders/polygonBuilder";
+import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
+import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
+import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { PointerEventTypes } from "@babylonjs/core/Events/pointerEvents";
+import "@babylonjs/core/Culling/ray";
+import earcut from "earcut";
+
+import {
+    toLocal,
+    lonToTileX,
+    latToTileY,
+    tileXToLon,
+    tileYToLat
+} from "./geoManager.js";
+import { createLabel, setLabelText } from "./labelManager.js";
+
+// Area of the park the map covers
+const BOUNDS = { south: 51.5300, north: 51.5530, west: -0.0280, east: 0.0000 };
+const TILE_ZOOM = 16;
+const TILE_SIZE = 256;
+const TILE_URL = "https://a.basemaps.cartocdn.com/light_all";
+
+const COLOR_BUILDING = new Color3(0.36, 0.42, 0.52);
+const COLOR_SELECTED = new Color3(0.05, 0.15, 0.27);
+const COLOR_MACHINE = new Color3(0.05, 0.15, 0.27);
+const COLOR_LIFT_OK = new Color3(0, 0.42, 0.41);
+const COLOR_LIFT_OUT = new Color3(0.75, 0.1, 0.1);
+
+let venueMeshes = {};
+let liftMesh = null;
+let liftLabel = null;
+
+/**
+ * Create the ground with a street map drawn on it.
+ * If the map tiles cannot be loaded the ground stays plain, and the
+ * routes and buildings still work.
+ *
+ * @param {Scene} scene
+ * @returns {Mesh}
+ */
+export function createGround(scene) {
+    // Whole tiles that cover the bounds
+    const x0 = lonToTileX(BOUNDS.west, TILE_ZOOM);
+    const x1 = lonToTileX(BOUNDS.east, TILE_ZOOM);
+    const y0 = latToTileY(BOUNDS.north, TILE_ZOOM);
+    const y1 = latToTileY(BOUNDS.south, TILE_ZOOM);
+
+    const columns = x1 - x0 + 1;
+    const rows = y1 - y0 + 1;
+
+    // Corners of the tile block in scene metres
+    const northWest = toLocal(tileYToLat(y0, TILE_ZOOM), tileXToLon(x0, TILE_ZOOM));
+    const southEast = toLocal(tileYToLat(y1 + 1, TILE_ZOOM), tileXToLon(x1 + 1, TILE_ZOOM));
+
+    const ground = CreateGround(
+        "ground",
+        {
+            width: southEast.x - northWest.x,
+            height: northWest.z - southEast.z
+        },
+        scene
+    );
+    ground.position.x = (northWest.x + southEast.x) / 2;
+    ground.position.z = (northWest.z + southEast.z) / 2;
+    ground.isPickable = false;
+
+    const texture = new DynamicTexture(
+        "mapTexture",
+        { width: columns * TILE_SIZE, height: rows * TILE_SIZE },
+        scene,
+        true
+    );
+    const context = texture.getContext();
+    context.fillStyle = "#e9edf0";
+    context.fillRect(0, 0, columns * TILE_SIZE, rows * TILE_SIZE);
+    texture.update();
+
+    const material = new StandardMaterial("groundMaterial", scene);
+    material.emissiveTexture = texture;
+    material.specularColor = Color3.Black();
+    // Unlit: the map is shown exactly as drawn (emissive texture only)
+    material.emissiveColor = Color3.Black();
+    material.diffuseColor = Color3.Black();
+    material.disableLighting = true;
+    ground.material = material;
+
+    // Draw each tile onto the texture as it arrives
+    for (let x = x0; x <= x1; x++) {
+        for (let y = y0; y <= y1; y++) {
+            const image = new Image();
+            image.crossOrigin = "anonymous";
+            image.onload = () => {
+                context.drawImage(
+                    image,
+                    (x - x0) * TILE_SIZE,
+                    (y - y0) * TILE_SIZE,
+                    TILE_SIZE,
+                    TILE_SIZE
+                );
+                texture.update();
+            };
+            image.onerror = () => {
+                console.warn(`[Map] tile ${x}/${y} did not load`);
+            };
+            image.src = `${TILE_URL}/${TILE_ZOOM}/${x}/${y}.png`;
+        }
+    }
+
+    return ground;
+}
+
+/**
+ * Create the venue buildings from their OpenStreetMap outlines.
+ *
+ * @param {Scene} scene
+ * @param {Object} venues The "venues" part of routes.json
+ * @param {Function} onPick Called with the venue slug when a building is clicked
+ */
+export function createVenues(scene, venues, onPick) {
+    Object.entries(venues).forEach(([slug, venue]) => {
+        // Outline as scene points; drop the closing point that repeats the first
+        const shape = venue.footprint
+            .slice(0, -1)
+            .map(([lat, lon]) => {
+                const point = toLocal(lat, lon);
+                return new Vector3(point.x, 0, point.z);
+            });
+
+        const building = ExtrudePolygon(
+            `venue-${slug}`,
+            { shape, depth: venue.height },
+            scene,
+            earcut
+        );
+        building.position.y = venue.height;
+
+        const material = new StandardMaterial(`venueMaterial-${slug}`, scene);
+        material.diffuseColor = COLOR_BUILDING;
+        material.alpha = 0.9;
+        building.material = material;
+        building.metadata = { slug };
+
+        const door = toLocal(venue.lat, venue.lon);
+        const label = createLabel(scene, venue.name, 70);
+        label.position = new Vector3(door.x, venue.height + 60, door.z);
+
+        venueMeshes[slug] = building;
+    });
+
+    // Clicking a building chooses that venue
+    scene.onPointerObservable.add((pointerInfo) => {
+        const picked = pointerInfo.pickInfo?.pickedMesh;
+
+        if (pointerInfo.type === PointerEventTypes.POINTERTAP && picked?.metadata?.slug) {
+            onPick?.(picked.metadata.slug);
+        }
+    });
+}
+
+/**
+ * Darken the chosen venue so it stands out from the others.
+ *
+ * @param {string|null} slug
+ */
+export function highlightVenue(slug) {
+    Object.entries(venueMeshes).forEach(([key, mesh]) => {
+        mesh.material.diffuseColor = key === slug ? COLOR_SELECTED : COLOR_BUILDING;
+    });
+}
+
+/**
+ * Create the "you are here" pin where the ticket machine stands.
+ *
+ * @param {Scene} scene
+ * @param {{lat: number, lon: number}} start
+ */
+export function createMachinePin(scene, start) {
+    const point = toLocal(start.lat, start.lon);
+
+    const pin = CreateCylinder(
+        "machinePin",
+        { height: 40, diameterTop: 24, diameterBottom: 2 },
+        scene
+    );
+    pin.position = new Vector3(point.x, 20, point.z);
+    pin.isPickable = false;
+
+    const material = new StandardMaterial("machineMaterial", scene);
+    material.diffuseColor = COLOR_MACHINE;
+    material.emissiveColor = COLOR_MACHINE;
+    material.disableLighting = true;
+    pin.material = material;
+
+    const label = createLabel(scene, "You are here", 70);
+    label.position = new Vector3(point.x, 75, point.z);
+
+    return pin;
+}
+
+/**
+ * Create the park lift marker.
+ *
+ * @param {Scene} scene
+ * @param {{lat: number, lon: number}} lift
+ */
+export function createLift(scene, lift) {
+    const point = toLocal(lift.lat, lift.lon);
+
+    liftMesh = CreateBox("lift", { width: 14, depth: 14, height: 24 }, scene);
+    liftMesh.position = new Vector3(point.x, 12, point.z);
+    liftMesh.isPickable = false;
+
+    const material = new StandardMaterial("liftMaterial", scene);
+    material.diffuseColor = COLOR_LIFT_OK;
+    material.emissiveColor = COLOR_LIFT_OK;
+    material.disableLighting = true;
+    liftMesh.material = material;
+
+    liftLabel = createLabel(scene, "Lift: working", 55);
+    liftLabel.position = new Vector3(point.x, 60, point.z);
+
+    return liftMesh;
+}
+
+/**
+ * Show the lift as working or out of service.
+ * The label carries the state in words, not only the colour.
+ *
+ * @param {boolean} out
+ */
+export function setLiftOut(out) {
+    if (!liftMesh) return;
+
+    const color = out ? COLOR_LIFT_OUT : COLOR_LIFT_OK;
+    liftMesh.material.diffuseColor = color;
+    liftMesh.material.emissiveColor = color;
+
+    setLabelText(
+        liftLabel,
+        out ? "Lift: OUT" : "Lift: working",
+        out ? "rgba(176, 20, 20, 0.95)" : "rgba(0, 108, 104, 0.95)"
+    );
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FARE / FAIR digital twin</title>
+  <script type="module" crossorigin src="./assets/index-CVHH_9Pc.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-ByNUT0Gr.css">
+</head>
+<body>
+    <canvas id="renderCanvas" aria-label="3D map of Queen Elizabeth Olympic Park with the walking routes"></canvas>
+
+    <header id="top-bar">
+        <h1>FARE / FAIR</h1>
+        <span id="machine-status" class="badge badge-off">Machine: waiting</span>
+        <span id="data-status" class="badge badge-off">Lift data: waiting</span>
+    </header>
+
+    <main id="info-panel">
+        <section id="start-section">
+            <p id="start-text">You are here: <strong>Pudding Mill Lane entrance</strong>. Choose a venue.</p>
+            <div id="venue-buttons" role="group" aria-label="Venue"></div>
+            <label class="switch">
+                <input type="checkbox" id="follow-machine" checked>
+                Follow the ticket machine
+            </label>
+        </section>
+
+        <section id="result-section" hidden>
+            <div id="result-box">
+                <span id="result-word">FAIR</span>
+                <span id="result-gap">+0 m</span>
+            </div>
+            <p id="result-reason"></p>
+
+            <div id="route-buttons" role="group" aria-label="Route to guide">
+                <button id="route-step" class="route-button" aria-pressed="true">Step-free <span id="step-length"></span></button>
+                <button id="route-foot" class="route-button" aria-pressed="false">Shortest <span id="foot-length"></span></button>
+            </div>
+
+            <label class="switch" id="what-if-row">
+                <input type="checkbox" id="what-if">
+                What if the park lift is out of service?
+            </label>
+        </section>
+
+        <section id="guide-section" hidden>
+            <h2>Directions</h2>
+            <p id="guide-step" aria-live="polite"></p>
+            <p id="guide-progress"></p>
+            <div id="guide-buttons">
+                <button id="guide-back">Back</button>
+                <button id="guide-next">Next</button>
+                <button id="guide-speak" aria-pressed="false">Read aloud</button>
+                <button id="guide-locate" aria-pressed="false">Use my location</button>
+            </div>
+            <p id="locate-text" aria-live="polite"></p>
+            <ol id="guide-list"></ol>
+        </section>
+
+        <p id="ticket-text" aria-live="polite"></p>
+        <p id="credits">Map and routes © OpenStreetMap contributors, © CARTO. Routed with Valhalla. Map data, not a measured walk.</p>
+    </main>
+
+</body>
+</html>
