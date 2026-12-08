@@ -73,7 +73,10 @@ async function fetchFaults() {
     const url = key ? `${TFL_URL}?app_key=${encodeURIComponent(key)}` : TFL_URL;
     const response = await fetch(url);
     if (!response.ok) {
-        throw new Error(`TfL answered ${response.status}`);
+        // Say whether the key was sent and what TfL said, to tell a bad key
+        // (TfL's own JSON error) from a block in front of TfL (an HTML page)
+        const body = (await response.text()).replace(/\s+/g, " ").slice(0, 160);
+        throw new Error(`TfL answered ${response.status} (key ${key ? "sent" : "missing"}): ${body}`);
     }
     const entries = await response.json();
     const nearby = entries
