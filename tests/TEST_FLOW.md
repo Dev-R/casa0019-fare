@@ -1,11 +1,12 @@
 # FARE / FAIR test flow
 
 One pass through everything built so far, in the order the parts depend on
-each other. Tick each line; write what you saw when it differs. A filled-in
-copy is evidence for the report. Written 8 December 2026.
+each other. Tick each line; write what you saw when it differs. Keep a
+filled-in copy as the test record. Written 8 December 2026.
 
-About 45 minutes. You need: the machine, the bench supply, the laptop, your
-phone (hotspot and camera), and the printed AR panel.
+About 45 minutes. You need: the machine, the bench supply for the servo and
+printer, a laptop with Node.js, a phone (for a hotspot and its camera), and
+the printed AR panel.
 
 ## 0. Before power
 
@@ -34,7 +35,7 @@ Upload `src/fare_machine` (ESP32S3 Dev Module, USB CDC On Boot enabled, PSRAM OP
 
 ## 2. Network and the lift bridge
 
-Laptop on your phone hotspot (TfL blocks the UCL network). The machine stays on its usual WiFi. In `src/bridge`: `npm install` once.
+Laptop on your phone hotspot (TfL blocks requests from the UCL network). The machine stays on the WiFi set in its `arduino_secrets.h`. In `src/bridge`: `npm install` once.
 
 | # | Do | Expect | OK |
 |---|----|--------|----|
@@ -71,11 +72,11 @@ In `src/twin`: `npm install` once, then `npm run dev`. Open the https address it
 
 ## 4. Published pages and phone
 
-`git push`, then GitHub: Settings, Pages, branch main, folder /docs. Wait for the green tick.
+`git push` to `main`. Once only, on GitHub: Settings, Pages, Source: GitHub Actions. Wait for the "Deploy pages" workflow to show a green tick.
 
 | # | Do | Expect | OK |
 |---|----|--------|----|
-| 4.1 | Open `https://dev-r.github.io/casa0019-fare/` | The placeholder leaflet page | [ ] |
+| 4.1 | Open `https://dev-r.github.io/casa0019-fare/` | The leaflet page | [ ] |
 | 4.2 | Scan a fresh Stadium ticket with the phone | Leaflet page with "Your ticket: open the 3D map with directions" | [ ] |
 | 4.3 | Tap that link | Twin opens on London Stadium; the panel is a sheet over the lower half, the route visible above it | [ ] |
 | 4.4 | Repeat 3.6 to 3.8 on the phone | Same results; buttons easy to hit with a thumb | [ ] |
@@ -94,7 +95,7 @@ Print `src/twin/public/targets/fare-fair-panel.jpg` at A5 or larger and fix it f
 | 5.5 | Turn the machine's dial | Top bar and the route on the model change to the machine's venue | | [ ] |
 | 5.6 | Move the phone away and back | Model hides, the card returns, then the model comes back | | [ ] |
 
-Send me the "Saw" column for 5.3 and 5.4; orientation and size are expected to need one adjustment.
+Orientation and size are expected to need one adjustment: use the "Saw" column for 5.3 and 5.4 to change the rotation and `MODEL_SCALE` in `src/twin/src/utils/arContent.js`.
 
 ## 6. Whole journey, as a visitor
 

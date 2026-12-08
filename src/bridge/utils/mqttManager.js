@@ -1,4 +1,4 @@
-// Copied from CASA0019 workshop 07 (src/utils/mqttManager.js), CASA, UCL.
+// Copied from the CASA0019 module materials (UCL CASA), workshop 7 example code (src/utils/mqttManager.js).
 // One change, marked below, so the same file runs in Node and the browser.
 import mqtt from "mqtt";
 /**

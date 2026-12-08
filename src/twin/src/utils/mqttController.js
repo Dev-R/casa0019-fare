@@ -1,4 +1,4 @@
-// Copied unchanged from CASA0019 workshop 07 (src/utils/mqttController.js), CASA, UCL.
+// Copied unchanged from the CASA0019 module materials (UCL CASA), workshop 7 example code (src/utils/mqttController.js).
 import { createMQTTManager } from "./mqttManager.js";
 
 /**

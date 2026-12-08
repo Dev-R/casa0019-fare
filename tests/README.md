@@ -1,6 +1,8 @@
 # Tests
 
-Incremental test sketches for the FARE / FAIR machine. Each builds on the previous.
+Small Arduino sketches that test one part of the FARE / FAIR machine at a time, so each
+part was proven before it was added to the main firmware (`src/fare_machine`). Open each
+`.ino` in the Arduino IDE and upload it on its own.
 
 To test the whole system end to end, follow [TEST_FLOW.md](TEST_FLOW.md).
 
@@ -52,10 +54,10 @@ Board: ESP32-S3 (N16R8). Arduino IDE settings: ESP32S3 Dev Module, USB CDC On Bo
 ## Network Tests
 | Test | Purpose |
 |------|---------|
-| `network_v1_mqtt` | Joins WiFi (backup network if the first fails), connects to mqtt.cetools.org:1884 and checks a hello round trip (ported from CASA0016 mqtt_v1_hello) |
+| `network_v1_mqtt` | Joins WiFi (backup network if the first fails), connects to mqtt.cetools.org:1884 and checks a hello round trip. Needs its own `arduino_secrets.h` (copy `arduino_secrets.example.h` in that folder) |
 
 ## Wiring
-- **Board**: USB-C (COM7 on RX's laptop)
+- **Board**: USB-C to the computer (pick its port in the Arduino IDE)
 - **Button**: GPIO 7 to GND
 - **Rotary encoder (EC11, 3 pins)**: A to GPIO 4, middle (C) to GND, B to GPIO 5
 - **Buzzer**: signal to GPIO 15, GND to GND (passive piezo, PKM22EPP-40)

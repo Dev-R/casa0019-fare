@@ -5,7 +5,8 @@ import "@babylonjs/core/Animations/animatable";
 /**
  * Smoothly move the camera to look at a point on the map.
  * The target and zoom level are animated together to avoid sudden jumps
- * (same approach as the workshop focusManager, but for a point, not a mesh).
+ * Adapted from the focusManager in the CASA0019 module materials (UCL CASA),
+ * which focuses on a mesh; this one focuses on a point.
  *
  * @param {Scene} scene
  * @param {{x: number, z: number}} point Scene position to look at

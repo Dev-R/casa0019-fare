@@ -3,7 +3,8 @@
  *
  * Purpose:
  * Fetches TfL's live lift faults every 2 minutes, keeps only the stations
- * around the Olympic Park, and publishes the result to the CE lab MQTT broker.
+ * around the Olympic Park, and publishes the result to the MQTT broker
+ * (mqtt.cetools.org, run by UCL CASA).
  * The FARE / FAIR machine and the digital twin both subscribe to the same
  * topic, so one live message drives both.
  *
@@ -17,16 +18,18 @@
  *   the machine stands at, and "note": a park closure notice that is active
  *   now. The park has no feed for closures, so they are kept by hand in
  *   closures.json (copy them from the park's visitor information page).
- * - --fault ID fakes a fault at that station (showcase / REPLAY demo).
- * - --note "text" fakes a closure notice (showcase demo).
+ * - --fault ID fakes a fault at that station, for demos (npm run fault).
+ * - --note "text" fakes a closure notice, for demos (npm run closure).
  * - --once publishes one message and exits (for testing).
  *
  * Notes:
- * MQTT goes through the workshop utils (utils/mqttController.js), over
- * WebSocket (wss, port 8091 when logged in), the same way the twin connects.
+ * MQTT goes through utils/mqttController.js (copied from the CASA0019 module
+ * code, UCL CASA), over secure WebSocket (wss, port 8091 when logged in), the
+ * same way the twin connects.
  * Secrets: copy .env.example to .env in this folder and fill it in.
  * .env is git-ignored. Needs Node 18+ (built-in fetch) and: npm install
- * Payload stays under 256 bytes: PubSubClient's default buffer on the ESP32.
+ * Payload stays under 256 bytes, PubSubClient's default buffer, so it fits an
+ * ESP32 sketch that keeps the default (the machine raises it to 512).
  */
 
 import fs from "fs";
@@ -39,8 +42,9 @@ const BROKER_ADDRESS = "mqtt.cetools.org";
 const TOPIC = "student/CASA0019/fare-fair/lifts";
 const EVERY_MS = 120_000;
 
-// Station ids near the park. Check these against TfL StopPoint search
-// before the showcase; the name match below covers any we missed.
+// TfL station ids near the park. If a known fault does not show up, check
+// the ids with TfL's StopPoint search; the name match below catches faults
+// filed under an id that is not listed here.
 const WATCH = {
     HUBSRA: "Stratford",
     "940GZZLUSTD": "Stratford",

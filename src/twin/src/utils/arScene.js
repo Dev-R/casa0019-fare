@@ -1,4 +1,4 @@
-// Based on CASA0019 workshop 07 (src/utils/createScene.js), CASA, UCL.
+// Adapted from the CASA0019 module materials (UCL CASA), workshop 7: Babylon.js image tracking with 8th Wall (src/utils/createScene.js).
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { Scene } from "@babylonjs/core/scene";
 import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";

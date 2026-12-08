@@ -1,8 +1,10 @@
 // servo_v1_sweep.ino
 // Servo test v1: steps the servo 0 -> 180 -> 0 degrees in 30-degree steps.
 // Needs the ESP32Servo library (Library Manager: "ESP32Servo" by Kevin Harrington).
-// Wiring: white/orange (signal) to GPIO 16, red to 5V, black/brown to GND.
-// The signal is 3.3 V, which the servo accepts; only its power comes from 5V.
+// Wiring: white/orange (signal) to GPIO 16, red to a separate 5 V supply,
+// black/brown to that supply's ground and to an ESP32 GND. Not the board's
+// 5V pin: it is not powered from USB (see tests/README.md).
+// The signal is 3.3 V, which the servo accepts; only its power comes from 5 V.
 
 #include <ESP32Servo.h>
 

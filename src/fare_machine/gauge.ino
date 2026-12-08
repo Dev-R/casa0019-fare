@@ -8,8 +8,8 @@
  * - 0 m points at FAIR (20 degrees), MAX_GAP or more at FARE (160 degrees).
  *
  * Notes:
- * The servo runs from the 5 V rail (4.8 to 6 V only), ground shared with the
- * ESP32. 20 to 160 degrees keeps it off its end stops. The dial face printed
+ * The servo runs from a separate 5 V supply (4.8 to 6 V only), ground shared
+ * with the ESP32. 20 to 160 degrees keeps it off its end stops. The dial face printed
  * for the enclosure must use the same MAX_GAP.
  */
 

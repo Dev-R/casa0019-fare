@@ -1,7 +1,7 @@
 // printer_v1_text.ino
 // Printer test v1: prints a short FARE / FAIR ticket when PRINT is pressed.
-// No printer library: raw ESC/POS commands over a hardware UART, which is
-// what the CSN-A3 understands and what worked in our earlier yacht test.
+// No printer library: raw ESC/POS commands (the CSN-A3's command set) over a
+// hardware UART, so nothing extra has to be installed.
 // Wiring: ESP32 GPIO 17 (TX) -> printer RX. Printer TX NOT connected (5 V logic).
 //         Printer power from its own supply (5-9 V, 2.5 A limit), its GND
 //         joined to an ESP32 GND. PRINT button on GPIO 7 to GND.

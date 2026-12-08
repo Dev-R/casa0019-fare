@@ -35,7 +35,8 @@ export function createARContent(scene, data) {
     parkRoot.scaling.setAll(MODEL_SCALE);
 
     // Lay the map on the image like a poster, buildings rising towards the
-    // viewer (same rotation as the gauge model in workshop 07)
+    // viewer (rotation taken from the CASA0019 workshop 7 AR example, UCL CASA;
+    // not yet checked on a phone)
     parkRoot.rotationQuaternion = Quaternion.RotationYawPitchRoll(
         Math.PI,
         Math.PI / 2,

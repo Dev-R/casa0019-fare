@@ -8,13 +8,13 @@ Transformation).
 
 FARE / FAIR is a ticket machine for the Pudding Mill Lane entrance of the park. It
 compares the shortest walk with the step-free walk to five venues and shows the extra
-metres: **FAIR** (no extra) or **FARE** (+N m). It has a digital twin, a 3D map of the
-park that mirrors the machine live.
+metres: **FAIR** (no extra) or **FARE** (+N m). It has a digital twin: a web page with a
+3D map of the park that mirrors what the machine shows, live.
 
 |                              Pick a venue                               |                          Print a ticket                           |                        Open the twin                         |
 | :---------------------------------------------------------------------: | :---------------------------------------------------------------: | :----------------------------------------------------------: |
 | <img src="docs/images/screen_stadium_live_2026-12-08.jpg" height="220"> | <img src="docs/images/ticket_stadium_2026-12-08.jpg" height="220"> | <img src="docs/images/twin_stadium_2026-12-08.png" height="220"> |
-|              Turn the dial; the screen and needle show the gap              |              Press PRINT; the ticket carries a QR code              |          The QR opens the 3D map with both routes           |
+|              Turn the dial; the screen and needle show the gap              |              Press PRINT; the ticket carries a QR code              |          The 3D map shows both routes           |
 
 - **Leaflet page:** https://dev-r.github.io/casa0019-fare/
 - **Digital twin:** https://dev-r.github.io/casa0019-fare/twin/
@@ -84,10 +84,15 @@ visualisation and physicalisation literature).
 | :-: | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 |  1  | Visitor         | Turns the dial to a venue and presses PRINT.                                                                                        |
 |  2  | Ticket machine  | Works out FAIR or FARE for that venue and shows it on the screen, the needle, a sound and a printed ticket.                         |
-|  3  | Lift bridge     | Asks TfL for lift faults [3] every 2 minutes and publishes them to MQTT, with hand-kept closure notices from `closures.json`.       |
+|  3  | Lift bridge     | Asks Transport for London (TfL) for lift faults [3] every 2 minutes and publishes them to MQTT, with hand-kept closure notices from `closures.json`. |
 |  4  | Network         | MQTT broker `mqtt.cetools.org`, base topic `student/CASA0019/fare-fair/`.                                                           |
-|  5  | Digital twin    | A 3D map with both routes, turn-by-turn directions, a What If lift switch and an AR view. It only reads from the broker.            |
-|  6  | Leaflet page    | The Data Device Information page on GitHub Pages, from the module template [4].                                                     |
+|  5  | Digital twin    | A 3D map with both routes, turn-by-turn directions, a What If switch (pretend the park lift is out and see the detour) and an augmented reality (AR) view. It only reads from the broker. |
+|  6  | Leaflet page    | A one-page summary of the device on GitHub Pages ([`docs/index.html`](docs/index.html)), built on a "Data Device Information" template by vsigno [4]. Opened with `?v=<venue>`, it also shows that venue's distances. |
+
+The parts talk through MQTT, a lightweight publish/subscribe protocol: each part sends
+messages to named topics on a server (the broker), and the parts that subscribe to a
+topic receive them. A retained message is kept by the broker and handed to anyone who
+subscribes later, so a page opened later still gets the latest state.
 
 MQTT topics under `student/CASA0019/fare-fair/`:
 
@@ -98,8 +103,15 @@ MQTT topics under `student/CASA0019/fare-fair/`:
 | `ticket`  | machine |    no    | One message per printed ticket          |
 | `online`  | machine |    –     | Whether the machine is connected        |
 
-The machine connects on TCP 1884 with a login, the bridge on wss 8091 with a login, and
-the twin on wss 8081 without a login (read only).
+The machine connects on TCP 1884 with a login, the bridge on wss (secure WebSocket) 8091
+with a login, and the twin on wss 8081 without a login (read only).
+
+`mqtt.cetools.org` is a broker run by UCL CASA (the Centre for Advanced Spatial
+Analysis), and publishing to it needs a login from them. To rebuild this elsewhere, use any
+MQTT broker with a TCP port and a WebSocket port, and change the broker address in
+`src/fare_machine/fare_machine.ino`, `src/bridge/lift_bridge.js`,
+`src/twin/src/index.js` and `src/twin/src/utils/arPipeline.js`. The WebSocket port
+numbers are set in `utils/mqttManager.js` (in both `src/bridge` and `src/twin/src`).
 
 ## Bringing it together
 
@@ -107,7 +119,7 @@ the twin on wss 8081 without a login (read only).
 
 | Part                                                  | Qty |
 | ----------------------------------------------------- | :-: |
-| ESP32-S3 dev board (N16R8)                            |  1  |
+| ESP32-S3 dev board (N16R8: 16 MB flash, 8 MB PSRAM)   |  1  |
 | 2.8" ILI9341 SPI TFT screen                           |  1  |
 | EC11 rotary encoder (3 pins, no push switch) and knob |  1  |
 | Momentary push button (PRINT)                         |  1  |
@@ -188,7 +200,7 @@ The main sketch is in `src/fare_machine`, split into tabs:
 | `screen.ino`       | draws the venue, the result and the data status on the TFT               |
 | `gauge.ino`        | moves the needle to the extra metres                                     |
 | `sound.ino`        | gives every action a sound, so the result does not rely on the screen    |
-| `printer.ino`      | prints the ticket and its QR code (raw ESC/POS, no library)              |
+| `printer.ino`      | prints the ticket and its QR code (raw ESC/POS printer commands, no library) |
 | `connections.ino`  | WiFi and MQTT, and keeps the latest lift faults from the bridge          |
 | `pins.h`           | every pin in one place                                                   |
 
@@ -196,28 +208,40 @@ The main sketch is in `src/fare_machine`, split into tabs:
 
 A 3D map of the park that mirrors the machine: both routes from Pudding Mill Lane,
 turn-by-turn directions, a What If switch for the park lift, and the machine's live
-state over MQTT. `?v=stadium` opens it at a venue; the QR code on a ticket uses this.
+state over MQTT. Adding `?v=stadium` (or `aquatics`, `orbit`, `velopark`, `copperbox`) to
+the twin's address opens it at that venue.
 
-The AR view (`ar.html`) uses the workshop 07 image-target pipeline [5]: point a phone
-at the printed panel on the machine and a small model of the park appears on it.
+The QR code on a ticket opens the leaflet page with `?v=<venue>`
+(`TWIN_URL` in `fare_machine.ino`), which shows that venue's distances.
+
+The AR view (`ar.html`) uses 8th Wall image tracking with Babylon.js, adapted from the
+CASA0019 workshop 7 example code [5]: point a phone at the printed panel on the machine
+and a small model of the park appears on it.
 
 ### Setting it up
 
+You need the Arduino IDE with the Espressif **esp32** board package (version 3.x, from
+the Boards Manager), and Node.js for the bridge and the twin (the GitHub Action builds
+with Node 22; the bridge needs Node 18 or later for its built-in `fetch`).
+
 **Machine**
 
-1. In the Arduino IDE choose **ESP32S3 Dev Module**, with USB CDC On Boot **Enabled**,
+1. Open `src/fare_machine/fare_machine.ino` in the Arduino IDE (the other `.ino` files
+   open as tabs).
+2. Choose the board **ESP32S3 Dev Module**, with USB CDC On Boot **Enabled**,
    PSRAM **OPI PSRAM** and Flash Size **16MB**.
-2. Install Adafruit ILI9341, Adafruit GFX, ESP32Servo, PubSubClient and ArduinoJson 7
+3. Install Adafruit ILI9341, Adafruit GFX, ESP32Servo, PubSubClient and ArduinoJson 7
    from the Library Manager.
-3. Copy `arduino_secrets.example.h` to `arduino_secrets.h` and add your WiFi and MQTT
-   details (it's git-ignored).
-4. Upload.
+4. In `src/fare_machine`, copy `arduino_secrets.example.h` to `arduino_secrets.h` and add
+   two WiFi networks (main and backup; the machine swaps between them) and the MQTT
+   login. The file is git-ignored.
+5. Upload.
 
 **Lift bridge**
 
 1. In `src/bridge`, copy `.env.example` to `.env` and add the MQTT login and a TfL app
-   key (it's git-ignored).
-2. Run `npm install`, then `npm start`.
+   key (free from https://api-portal.tfl.gov.uk). `.env` is git-ignored.
+2. In `src/bridge`, run `npm install`, then `npm start`.
 
 | Command           | What it does                                    |
 | ----------------- | ----------------------------------------------- |
@@ -227,15 +251,21 @@ at the printed panel on the machine and a small model of the park appears on it.
 | `npm run station` | pretends the Pudding Mill Lane station lift is out |
 | `npm run closure` | publishes a demo closure notice                 |
 
-The bridge must run on a network TfL accepts. A phone hotspot works; the UCL network is
-blocked by TfL.
+The bridge must run on a network TfL accepts. TfL blocks requests from the UCL network;
+a phone hotspot works.
 
 **Twin**
 
 In `src/twin`: `npm install`, then `npm run dev` for a local page, or `npm run build`
-to write the page to `docs/twin`. A GitHub Action
+to write the page to `docs/twin`. `npm run fetch-data` rebuilds the route data
+(`public/data/routes.json`) from OpenStreetMap and Valhalla. The same distances are
+typed by hand into the venue table in `fare_machine.ino`, the script in
+`docs/index.html` and the table above, so update those too if the routes change.
+
+A GitHub Action
 ([`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) builds the twin and
-publishes `docs` to GitHub Pages on every push to `main`.
+publishes `docs` to GitHub Pages on every push to `main`. In the repository's
+Settings > Pages, set the source to **GitHub Actions** once.
 
 ## Test scripts
 
@@ -246,7 +276,7 @@ Built up one step at a time, so each part was proven before the next was added
 | :-: | --------------------------------------------------------- | ----------------------------------------------------------- |
 |  1  | [`board_v1_hello`](tests/board/board_v1_hello)            | upload and Serial work on the ESP32-S3                      |
 |  2  | [`button_v1_read`](tests/button/button_v1_read)           | the button reads pressed / not pressed                      |
-|  3  | [`dial_v0_pinfinder`](tests/dial/dial_v0_pinfinder)       | TODO: one line on what this proved                          |
+|  3  | [`dial_v0_pinfinder`](tests/dial/dial_v0_pinfinder)       | TODO: add this sketch to `tests/dial` (it is not in the repository yet) and say in one line what it proved |
 |  4  | [`dial_v1_raw`](tests/dial/dial_v1_raw)                   | raw A and B signals from the rotary encoder                 |
 |  5  | [`dial_v2_count`](tests/dial/dial_v2_count)               | clicks are counted with direction, bounce filtered          |
 |  6  | [`buzzer_v1_beep`](tests/buzzer/buzzer_v1_beep)           | the buzzer beeps once a second at 1 kHz                     |
@@ -295,7 +325,7 @@ TODO: reflection. What worked, what did not, and what you would do differently.
   switch flips a result.
 - **Closure notices are kept by hand** in `src/bridge/closures.json`.
 - **The distances are map data**, not a measured walk, and slopes are not in the data.
-- **The bridge needs a network TfL accepts.** It does not work on the UCL network.
+- **The bridge needs a network TfL accepts.** TfL blocks requests from the UCL network.
 - **The AR view has not been tested on a phone yet.**
 - TODO: anything else found in testing.
 
@@ -313,7 +343,8 @@ TODO: reflection. What worked, what did not, and what you would do differently.
    https://api.tfl.gov.uk
 4. vsigno. _Data Device Information template_. CASA0019, UCL CASA (TODO: author's full name).
    https://codepen.io/vsigno/pen/bGJKRYz
-5. TODO: CASA0019 workshop 07 (AR image targets): author and link.
+5. TODO: CASA0019 (UCL CASA) workshop 7 example code, "Babylon.js image tracking with
+   8th Wall": author, year and link.
 6. TODO: literature for the Concept and Design sections.
 
 <!-- TODO: check every reference (author, title, year, link) before submitting. -->
@@ -321,14 +352,17 @@ TODO: reflection. What worked, what did not, and what you would do differently.
 ## Acknowledgements
 
 - **Group:** TODO: who did what.
-- **Base code:** the twin's `mqttController.js`, `mqttManager.js`, `imageTargets.js`
-  and the AR page are copied or adapted from the CASA0019 workshop 07 code [5]. The
-  leaflet page follows the module template [4].
+- **Base code:** `mqttController.js` and `mqttManager.js` (in `src/twin/src/utils` and
+  `src/bridge/utils`), `imageTargets.js` and the AR page are copied or adapted from the
+  CASA0019 workshop 7 example code (UCL CASA) [5]. The leaflet page is built on the
+  template by vsigno [4]. The machine's WiFi and MQTT code is adapted from Duncan
+  Wilson's example sketch for the CASA0014 module (UCL CASA).
 - **Map data:** © OpenStreetMap contributors (ODbL) [1].
 
 ### Use of generative AI
 
-This module allows assistive use of AI (UCL Category 2), which must be declared.
+The CASA0019 module allows AI in an assistive role (UCL Category 2), and its use must be
+declared.
 Claude (Anthropic) was used to help draft code and documentation.
 TODO (RX): say which parts, how the outputs were checked and edited, and add the
 other group members' use.

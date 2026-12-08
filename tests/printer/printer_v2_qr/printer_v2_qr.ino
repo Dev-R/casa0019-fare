@@ -71,7 +71,7 @@ void makeQr(const char *text) {
   esp_qrcode_generate(&cfg, text);
 }
 
-// Print bitmap (DC2 *, as in the yacht code)
+// Print bitmap (DC2 *: the printer's raster bitmap command)
 void printBitmap() {
   for (int y = 0; y < imgH; y += 8) {
     int rows = min(8, imgH - y);

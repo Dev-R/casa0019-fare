@@ -82,7 +82,7 @@ export function formatMetres(metres) {
         : `${Math.round(metres)} m`;
 }
 
-// ---------- Web map tiles (Web Mercator) ----------
+// Web map tiles (Web Mercator): tile numbers at a zoom level, and back to degrees
 
 export function lonToTileX(lon, zoom) {
     return Math.floor((lon + 180) / 360 * 2 ** zoom);

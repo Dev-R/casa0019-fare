@@ -2,7 +2,7 @@
 // Combine test v2: v1 plus the PRINT button, the buzzer and the ticket.
 // Turn the dial: click sound, screen and needle follow the venue.
 // Press PRINT: FAIR or FARE tune, then a ticket for that venue with a QR
-// code that opens the twin at that venue (?v=aquatics and so on).
+// code that opens the leaflet page at that venue (?v=aquatics and so on).
 // Wiring: as in tests/README.md. Servo and printer on the 5 V supply,
 // supply GND joined to an ESP32 GND.
 // Libraries: Adafruit ILI9341, Adafruit GFX Library, ESP32Servo.
@@ -195,7 +195,7 @@ void printBitmap() {
   }
 }
 
-// Ticket for the current venue; the QR opens the twin at that venue
+// Ticket for the current venue; the QR opens TWIN_URL (the leaflet page) at that venue
 void printTicket() {
   const Venue &v = venues[venue];
   bool fare = v.gap > 0;

@@ -8,7 +8,8 @@
  * Functionality:
  * - Joins SECRET_SSID; if that fails for 15 s it tries SECRET_SSID1 (backup),
  *   then swaps back, and so on.
- * - Connects to the CE lab broker and subscribes to the lift topic. A failed
+ * - Connects to the MQTT broker (MQTT_SERVER, TCP with a login) and
+ *   subscribes to the lift topic. A failed
  *   attempt waits longer before the next one (5 s up to 60 s), because each
  *   attempt can hold the loop for a few seconds.
  * - The message callback only stores what arrived. The main loop notices the
@@ -18,8 +19,8 @@
  *   last-will "0" on the online topic so the twin knows if the machine drops.
  *
  * Notes:
- * Based on my CASA0016 mqtt_v1_hello (itself from Duncan Wilson's CASA0014
- * workshop sketch, CASA, UCL). Ported to the ESP32's WiFi.h.
+ * WiFi and MQTT pattern adapted from Duncan Wilson's example sketch for the
+ * CASA0014 module (UCL CASA), ported to the ESP32's WiFi.h.
  * Lift message from the bridge (src/bridge/lift_bridge.js), for example:
  * {"t":1796740330,"src":"tfl","out":["osm:7756218340"],"n":1,"all":24,
  *  "stn":0,"note":"","msg":"..."}

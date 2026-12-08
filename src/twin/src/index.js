@@ -361,7 +361,10 @@ function onLifts(payload) {
 
     if (!lifts) return;
 
-    const fresh = Date.now() - lifts.t * 1000 < LIFT_STALE_MS;
+    // The bridge still sends a message when its TfL fetch fails (src "error"),
+    // so a recent message is only live data when the fetch worked
+    const failed = lifts.src === "error";
+    const fresh = !failed && Date.now() - lifts.t * 1000 < LIFT_STALE_MS;
     const out = (lifts.out ?? []).map((item) => item.id ?? item);
 
     feedLiftOut = fresh && out.includes(data.lift.id);
@@ -378,7 +381,9 @@ function onLifts(payload) {
 
     setBadge(
         "data-status",
-        fresh ? `Lift data: live (${lifts.all} lift faults across TfL)` : "Lift data: old",
+        fresh
+            ? `Lift data: live (${lifts.all} lift faults across TfL)`
+            : failed ? "Lift data: TfL not reachable" : "Lift data: old",
         fresh
     );
     update();

@@ -27,5 +27,6 @@
 // Printer TX is not connected, because it is 5 V logic.
 #define PIN_PRINTER_TX 17
 
-// Gauge servo: power from the 5 V bank rail, ground shared with the ESP32.
-#define PIN_SERVO     16  // soldered; 18 was proposed but not used
+// Gauge servo: power from a separate 5 V supply (the board's 5V pin is not
+// powered from USB), ground shared with the ESP32.
+#define PIN_SERVO     16  // as soldered on the built machine

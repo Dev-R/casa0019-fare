@@ -42,7 +42,8 @@
  *   PubSubClient (Nick O'Leary), ArduinoJson (Benoit Blanchon, v7).
  * - Board: ESP32S3 Dev Module (board package 3.x), USB CDC On Boot Enabled,
  *   PSRAM OPI, Flash 16MB.
- * - Servo and printer run from the 5 V rail, ground shared with the ESP32.
+ * - The servo (4.8 to 6 V) and the printer (5 to 9 V) have their own supply,
+ *   not the board's 5V pin; all grounds are joined to the ESP32's.
  * - Route distances come from OpenStreetMap (see the venue table).
  */
 
@@ -65,7 +66,7 @@ const char* TOPIC_LIFTS = "student/CASA0019/fare-fair/lifts";      // from the b
 const char* TOPIC_MACHINE = "student/CASA0019/fare-fair/machine";  // to the twin, retained
 const char* TOPIC_TICKET = "student/CASA0019/fare-fair/ticket";    // to the twin, one per print
 const char* TOPIC_ONLINE = "student/CASA0019/fare-fair/online";    // "1", or "0" if we drop off
-const char* TWIN_URL = "https://dev-r.github.io/casa0019-fare/?v=";
+const char* TWIN_URL = "https://dev-r.github.io/casa0019-fare/?v=";  // ticket QR: the leaflet page, + venue slug
 const char* UK_TIME = "GMT0BST,M3.5.0/1,M10.5.0";
 
 // The bridge publishes every 2 minutes; after 10 with no news we say OFFLINE
@@ -85,7 +86,8 @@ struct Venue {
 // shortest against wheelchair shortest, from Pudding Mill Lane DLR to each
 // venue's mapped main entrance (Stadium and Orbit: the building's centre).
 // Backup gaps route round the park lift (OSM node 7756218340). Map data, not
-// a measured walk; slopes are not in the data.
+// a measured walk; slopes are not in the data. The same numbers are in
+// src/twin/public/data/routes.json and docs/index.html: keep them in step.
 const Venue venues[] = {
   { "Aquatics Centre", "aquatics", 179, "osm:7756218340", "near Stadium", 215 },
   { "London Stadium", "stadium", 43, "osm:7756218340", "near Stadium", 473 },

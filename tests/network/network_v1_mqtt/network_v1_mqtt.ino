@@ -3,24 +3,26 @@
  *
  * Purpose:
  * WiFi first, then MQTT with a simple "hello" before any real data.
- * Board: ESP32-S3 (N16R8). Ported from my CASA0016 mqtt_v1_hello (MKR WiFi 1010).
+ * Board: ESP32-S3 (N16R8). Ported from an earlier MQTT hello sketch for the
+ * Arduino MKR WiFi 1010.
  * Proves: the ESP32 joins WiFi, connects to the broker, publishes, and receives its own
  * message back (round trip). Also reconnects on its own if WiFi or MQTT drops.
  *
  * Secrets: copy arduino_secrets.example.h to arduino_secrets.h in this folder and fill
- * it in (my CASA0014 and CASA0016 files use the same names). arduino_secrets.h is
+ * it in (the same names as the main firmware's file). arduino_secrets.h is
  * git-ignored and must never be committed: `git status` should never list it.
  * Libraries: PubSubClient (Nick O'Leary). WiFi.h comes with the ESP32 board package.
- * WiFi/MQTT pattern based on Duncan Wilson's CASA0014 workshop sketch (CASA, UCL).
+ * WiFi/MQTT pattern adapted from Duncan Wilson's example sketch for the CASA0014
+ * module (UCL CASA).
  */
 
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include "arduino_secrets.h"
 
-const char* MQTT_SERVER = "mqtt.cetools.org";  // CASA broker used in CASA0014 and CASA0016
+const char* MQTT_SERVER = "mqtt.cetools.org";  // UCL CASA's MQTT broker; port 1884 needs a login
 const int MQTT_PORT = 1884;
-// All FARE / FAIR topics start here; the twin will subscribe beneath it too
+// All FARE / FAIR topics start here; the twin subscribes to everything beneath it
 const char* TOPIC_BASE = "student/CASA0019/fare-fair";
 const unsigned long HELLO_EVERY_MS = 5000;
 
@@ -98,7 +100,8 @@ void setup() {
   }
   WiFi.mode(WIFI_STA);
 
-  // Unique id per board, as in CASA0014. Read the factory MAC from eFuse:
+  // Unique id per board (the broker drops a client whose id is already
+  // connected). Read the factory MAC from eFuse:
   // WiFi.macAddress() returns zeros until WiFi has started on the ESP32.
   uint64_t mac = ESP.getEfuseMac();
   char macStr[13];

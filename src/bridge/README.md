@@ -4,7 +4,10 @@ Fetches TfL lift faults every 2 minutes and publishes them to `student/CASA0019/
 
 ## Setup
 
-1. Copy `.env.example` to `.env` and fill it in (git-ignored).
+Needs Node.js 18 or later (for the built-in `fetch`). Run everything in this folder.
+
+1. Copy `.env.example` to `.env` and fill in the MQTT login (the same one the machine
+   uses) and a free TfL app key from https://api-portal.tfl.gov.uk. `.env` is git-ignored.
 2. `npm install`
 
 ## Run
@@ -17,6 +20,13 @@ Fetches TfL lift faults every 2 minutes and publishes them to `student/CASA0019/
 | `npm run station` | Fakes the Pudding Mill Lane DLR lift being out |
 | `npm run closure` | Fakes a park closure notice |
 
-Closure notices come from `closures.json` (edit by hand).
+Closure notices come from `closures.json`: a list of `{ "from", "to", "note" }` with
+local times such as `"2026-12-17T09:00"`. TfL has no feed for park closures, so copy
+them by hand from the park's visitor information. The file is read on every cycle, so
+it can be edited while the bridge runs. The machine shows at most 48 characters.
 
-Run it on a network TfL accepts, such as a phone hotspot. TfL blocks the UCL network.
+Each fake (`fault`, `station`, `closure`) is a retained message, so it stays on the
+broker until the next real message replaces it: run `npm run once` to clear it.
+
+Run it on a network TfL accepts, such as a phone hotspot. TfL blocks requests from the
+UCL network.

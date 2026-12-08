@@ -2,7 +2,8 @@
 // Combine test v1: the dial picks a venue, the screen names it and the
 // servo needle moves to that venue's access gap. First join of three parts
 // that already passed their own tests (dial_v2_count, screen_v1_hello,
-// servo_v1_sweep). Gaps are illustrative until the site walk.
+// servo_v1_sweep). Gaps and MAX_GAP are placeholders; the real distances
+// are in the venue table of src/fare_machine/fare_machine.ino.
 // Wiring: as in tests/README.md. Servo powered from its own 5 V supply.
 // Libraries: Adafruit ILI9341, Adafruit GFX Library, ESP32Servo.
 

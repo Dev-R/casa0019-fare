@@ -5,11 +5,12 @@
  * Prints the ticket for the chosen venue on the CSN-A3 thermal printer.
  *
  * Functionality:
- * - Raw ESC/POS commands over serial (no library), as in printer_v2_qr.
+ * - Raw ESC/POS commands (the printer's command set) over serial, no library;
+ *   the same commands as tests/printer/printer_v2_qr.
  * - The ticket is printed from one View, so it cannot change half way if a
  *   lift message arrives while it prints.
  * - The QR code is made on the ESP32 (ESP-IDF qrcode component) and printed
- *   as a bitmap; it opens the twin at this venue.
+ *   as a bitmap; it opens TWIN_URL (the leaflet page) with this venue's slug.
  *
  * Notes:
  * - HEATING_DOTS stays at 3: higher values draw over 2 A and trip the supply.

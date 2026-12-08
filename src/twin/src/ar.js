@@ -1,4 +1,4 @@
-// Based on CASA0019 workshop 07 (src/index.js), CASA, UCL.
+// Adapted from the CASA0019 module materials (UCL CASA), workshop 7: Babylon.js image tracking with 8th Wall (src/index.js).
 import "./ar.css";
 
 import { loadImageTargetsFromJson } from "./utils/imageTargets.js";
@@ -13,7 +13,8 @@ async function startApplication() {
                 `${import.meta.env.BASE_URL}targets/image-targets.json`
             );
 
-        // Paths in the JSON are relative to the page, so it works on GitHub Pages
+        // Paths in the JSON are relative to public/; add the base URL so they
+        // also resolve when the twin is served from /twin/ on GitHub Pages
         imageTargets.forEach((target) => {
             target.imagePath = `${import.meta.env.BASE_URL}${target.imagePath}`;
         });

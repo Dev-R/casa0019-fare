@@ -10,7 +10,7 @@ import { createLabel } from "./labelManager.js";
 const MANEUVER_STAIRS = 40;
 const MANEUVER_ESCALATOR = 41;
 
-// Same colours as the machine: teal for step-free, orange for the shortest walk
+// The machine's teal and orange: teal for step-free, orange for the shortest walk
 const COLOR_STEP = new Color3(0, 0.42, 0.41);
 const COLOR_FOOT = new Color3(0.69, 0.27, 0);
 const COLOR_CURRENT = new Color3(1, 0.85, 0.1);
@@ -69,7 +69,7 @@ export function showRoutes(scene, routes, active) {
 
         routeMeshes.push(tube);
 
-        // Name the stairs on the route, so colour is not the only clue
+        // Name stairs and escalators on the route, so colour is not the only clue
         // (the park lift has its own marker)
         routes[kind].steps.forEach((step) => {
             const word = obstacleWord(step.type);

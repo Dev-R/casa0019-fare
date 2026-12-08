@@ -1,4 +1,4 @@
-// Based on CASA0019 workshop 07 (src/utils/imageTargetPipeline.js), CASA, UCL.
+// Adapted from the CASA0019 module materials (UCL CASA), workshop 7: Babylon.js image tracking with 8th Wall (src/utils/imageTargetPipeline.js).
 import { Quaternion } from "@babylonjs/core/Maths/math.vector";
 
 import { createARScene } from "./arScene.js";
@@ -113,7 +113,9 @@ export function createImageTargetPipeline({
                     venueSlug = data.venues[message.venue] ? message.venue : null;
                     machineLiftOut = Boolean(message.liftOut);
                 } else {
-                    const fresh = Date.now() - message.t * 1000 < LIFT_STALE_MS;
+                    // A message with src "error" means the TfL fetch failed
+                    const fresh = message.src !== "error"
+                        && Date.now() - message.t * 1000 < LIFT_STALE_MS;
 
                     feedLiftOut = fresh && (message.out ?? []).includes(data.lift.id);
                 }
@@ -130,7 +132,7 @@ export function createImageTargetPipeline({
             userScale = Math.max(userScale / 1.25, 0.2);
         });
 
-        // Run once when the image target is detected
+        // Runs each time the image target is found
         scene.onXrImageFoundObservable.add((event) => {
             console.log("[AR] image target found:", event.name);
 

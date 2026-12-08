@@ -22,7 +22,8 @@ export default defineConfig({
         // The phone camera needs https, also on the local dev server
         basicSsl(),
 
-        // Copy the 8th Wall runtime into the build (as in workshop 07).
+        // Copy the 8th Wall runtime into the build, so ar.html can load it from
+        // ./external/ (setup from the CASA0019 workshop 7 example, UCL CASA).
         // stripBase: 4 removes node_modules/@8thwall/<package>/dist
         viteStaticCopy({
             targets: [
