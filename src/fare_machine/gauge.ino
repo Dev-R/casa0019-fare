@@ -15,7 +15,7 @@
 
 const int ANGLE_FAIR = 20;
 const int ANGLE_FARE = 160;
-const int MAX_GAP = 300;  // metres at full scale
+const int MAX_GAP = 500;  // metres at full scale (largest gap is +473 m)
 
 void setupGauge() {
   needle.setPeriodHertz(50);

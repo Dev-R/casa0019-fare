@@ -40,7 +40,7 @@ void setupScreen() {
   tft.setTextSize(2);
   tft.setTextColor(GREY);
   tft.setCursor(MARGIN, 8);
-  tft.print("FROM STRATFORD");
+  tft.print("FROM PUDDING MILL");
   tft.setCursor(MARGIN, 216);
   tft.print("Turn: venue");
   tft.setCursor(152, 216);

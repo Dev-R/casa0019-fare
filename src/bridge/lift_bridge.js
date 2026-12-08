@@ -42,7 +42,10 @@ const WATCH = {
     "940GZZDLSTD": "Stratford DLR",
     "940GZZDLSIT": "Stratford International",
     "940GZZDLPUD": "Pudding Mill Lane",
-    "910GHACKNYW": "Hackney Wick"
+    "910GHACKNYW": "Hackney Wick",
+    // Park lift on the step-free routes to the Aquatics Centre and the
+    // Stadium. Not in TfL's feed: only --fault (or a future park feed) sets it.
+    "osm:7756218340": "park lift near the London Stadium"
 };
 const NAMES = ["Stratford", "Pudding Mill", "Hackney Wick"];
 

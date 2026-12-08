@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node lift_bridge.js",
     "once": "node lift_bridge.js --once",
-    "fault": "node lift_bridge.js --once --fault HUBSRA"
+    "fault": "node lift_bridge.js --once --fault osm:7756218340"
   },
   "dependencies": {
     "mqtt": "^5.16.0"

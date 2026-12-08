@@ -151,7 +151,8 @@ void printTicket(const View& view) {
   printerTextSize(0x00);
   printerBold(false);
 
-  snprintf(line, sizeof(line), "Stratford to %s", v.name);
+  printLine("Pudding Mill Lane entrance");
+  snprintf(line, sizeof(line), "to %s", v.name);
   printLine(line);
   printerTextSize(0x22);
   printLine(view.fare ? "FARE" : "FAIR");

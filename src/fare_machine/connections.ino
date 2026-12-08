@@ -21,7 +21,7 @@
  * Based on my CASA0016 mqtt_v1_hello (itself from Duncan Wilson's CASA0014
  * workshop sketch, CASA, UCL). Ported to the ESP32's WiFi.h.
  * Lift message from the bridge (src/bridge/lift_bridge.js), for example:
- * {"t":1796740330,"src":"tfl","out":["HUBSRA"],"n":1,"all":24,"msg":"..."}
+ * {"t":1796740330,"src":"tfl","out":["osm:7756218340"],"n":1,"all":24,"msg":"..."}
  */
 
 const unsigned long WIFI_RETRY_MS = 15000;

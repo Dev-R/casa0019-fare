@@ -2,16 +2,17 @@
  * fare_machine.ino
  *
  * Purpose:
- * Main program for the FARE / FAIR ticket machine. It compares the step-free
- * route with the shortest route from Stratford to a park venue, and shows
+ * Main program for the FARE / FAIR ticket machine, which stands at the
+ * Pudding Mill Lane entrance of Queen Elizabeth Olympic Park. It compares the
+ * step-free route with the shortest route to a park venue, and shows
  * the extra distance on a needle gauge, a screen, sounds and a printed ticket.
  *
  * Functionality:
  * - Holds the settings, the venue table and the shared state for all tabs.
  * - Each loop it works out one "view" (venue, extra metres, FAIR or FARE,
  *   data status) and only updates the outputs when that view changes.
- * - Live TfL lift faults arrive over MQTT; a fault on a lift that a venue's
- *   step-free route needs switches it to the backup route (FARE).
+ * - Lift faults arrive over MQTT from the bridge; a fault on a lift that a
+ *   venue's step-free route needs switches it to the backup route.
  * - Publishes the view, so the digital twin shows the same thing.
  *
  * Project Structure:
@@ -28,7 +29,8 @@
  * 3. User presses PRINT: a tune plays and a ticket prints with a QR code
  *    that opens the twin at that venue.
  * 4. If a lift on the route breaks, the result flips live, with a tune.
- * 5. Staff only: holding PRINT for 3 s toggles DEMO (a fake Stratford fault).
+ * 5. Staff only: holding PRINT for 3 s toggles DEMO (a fake fault on the
+ *    park lift near the London Stadium).
  *
  * Notes:
  * - Secrets: copy arduino_secrets.example.h to arduino_secrets.h (git-ignored).
@@ -37,7 +39,7 @@
  * - Board: ESP32S3 Dev Module (board package 3.x), USB CDC On Boot Enabled,
  *   PSRAM OPI, Flash 16MB.
  * - Servo and printer run from the 5 V rail, ground shared with the ESP32.
- * - Route distances are illustrative until the site walk.
+ * - Route distances come from OpenStreetMap (see the venue table).
  */
 
 #include <SPI.h>
@@ -65,26 +67,32 @@ const char* UK_TIME = "GMT0BST,M3.5.0/1,M10.5.0";
 // The bridge publishes every 2 minutes; after 10 with no news we say OFFLINE
 const unsigned long STALE_MS = 10UL * 60UL * 1000UL;
 
-// A venue and the step-free route to it from Stratford
+// A venue and the step-free route to it from Pudding Mill Lane
 struct Venue {
   const char* name;
   const char* slug;      // used in the QR link and MQTT messages
   int gap;               // extra metres on the step-free route, lifts working
-  const char* lift;      // TfL station id whose lift the route needs ("" = none)
+  const char* lift;      // id of the lift the route needs ("" = none), as the bridge sends it
   const char* liftName;  // that station's name, for the screen and ticket
   int faultGap;          // extra metres on the backup route if that lift is out
 };
 
-// Distances are illustrative (1 Dec routing test) until the site walk
+// Distances: OpenStreetMap routed with Valhalla (8 Dec 2026), pedestrian
+// shortest against wheelchair shortest, from Pudding Mill Lane DLR to each
+// venue's mapped main entrance (Stadium and Orbit: the building's centre).
+// Backup gaps route round the park lift (OSM node 7756218340). Map data, not
+// a measured walk; slopes are not in the data.
 const Venue venues[] = {
-  { "Aquatics Centre", "aquatics", 0, "HUBSRA", "Stratford", 241 },
-  { "Copper Box Arena", "copperbox", 136, "", "", 136 },
-  { "London Stadium", "stadium", 0, "HUBSRA", "Stratford", 190 },
+  { "Aquatics Centre", "aquatics", 179, "osm:7756218340", "near Stadium", 215 },
+  { "London Stadium", "stadium", 43, "osm:7756218340", "near Stadium", 473 },
+  { "The Orbit", "orbit", 88, "", "", 88 },
+  { "VeloPark", "velopark", 34, "", "", 34 },
+  { "Copper Box Arena", "copperbox", 0, "", "", 0 },
 };
 const int VENUE_COUNT = sizeof(venues) / sizeof(venues[0]);
 
-// The station that DEMO pretends has a broken lift
-const char* DEMO_STATION = "HUBSRA";
+// The lift that DEMO pretends is broken
+const char* DEMO_LIFT = "osm:7756218340";
 
 // Where the lift information comes from right now
 enum LiftStatus { STATUS_OFFLINE, STATUS_LIVE, STATUS_DEMO };
@@ -113,7 +121,7 @@ PubSubClient mqtt(wifiClient);
 
 // Shared state
 int venue = 0;           // chosen venue
-bool demoMode = false;   // fake Stratford fault
+bool demoMode = false;   // fake fault on the park lift
 View shown = { -1, 0, false, false, STATUS_OFFLINE };  // what the outputs show now
 String clientId;
 
@@ -177,15 +185,15 @@ void loop() {
   }
 }
 
-// Is this station's lift out, by DEMO or by fresh live data?
-bool liftIsOut(const char* station) {
-  if (station[0] == '\0') {
+// Is this lift out, by DEMO or by fresh live data?
+bool liftIsOut(const char* lift) {
+  if (lift[0] == '\0') {
     return false;
   }
-  if (demoMode && strcmp(station, DEMO_STATION) == 0) {
+  if (demoMode && strcmp(lift, DEMO_LIFT) == 0) {
     return true;
   }
-  return liftDataFresh() && liftReportedOut(station);
+  return liftDataFresh() && liftReportedOut(lift);
 }
 
 // Work out what the machine should show right now
