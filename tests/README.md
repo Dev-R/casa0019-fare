@@ -47,6 +47,11 @@ Board: ESP32-S3 (N16R8). Arduino IDE settings: ESP32S3 Dev Module, USB CDC On Bo
 | `combine_v1_venue` | Dial picks a venue; screen names it; needle moves to its gap |
 | `combine_v2_ticket` | v1 plus click and FAIR/FARE tones, and PRINT gives a ticket with a QR for that venue |
 
+## Network Tests
+| Test | Purpose |
+|------|---------|
+| `network_v1_mqtt` | Joins WiFi (backup network if the first fails), connects to mqtt.cetools.org:1884 and checks a hello round trip (ported from CASA0016 mqtt_v1_hello) |
+
 ## Wiring
 - **Board**: USB-C (COM7 on RX's laptop)
 - **Button**: GPIO 7 to GND
