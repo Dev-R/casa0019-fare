@@ -1,0 +1,27 @@
+/*
+ * gauge.ino
+ *
+ * Purpose:
+ * Moves the needle to show the extra metres of the step-free route.
+ *
+ * Functionality:
+ * - 0 m points at FAIR (20 degrees), MAX_GAP or more at FARE (160 degrees).
+ *
+ * Notes:
+ * The servo runs from the 5 V rail (4.8 to 6 V only), ground shared with the
+ * ESP32. 20 to 160 degrees keeps it off its end stops.
+ */
+
+const int ANGLE_FAIR = 20;
+const int ANGLE_FARE = 160;
+const int MAX_GAP = 300;
+
+void setupGauge() {
+  needle.setPeriodHertz(50);
+  needle.attach(PIN_SERVO, 500, 2400);
+}
+
+void moveNeedle(int gap) {
+  gap = constrain(gap, 0, MAX_GAP);
+  needle.write(map(gap, 0, MAX_GAP, ANGLE_FAIR, ANGLE_FARE));
+}
