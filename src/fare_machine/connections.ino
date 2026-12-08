@@ -21,7 +21,10 @@
  * Based on my CASA0016 mqtt_v1_hello (itself from Duncan Wilson's CASA0014
  * workshop sketch, CASA, UCL). Ported to the ESP32's WiFi.h.
  * Lift message from the bridge (src/bridge/lift_bridge.js), for example:
- * {"t":1796740330,"src":"tfl","out":["osm:7756218340"],"n":1,"all":24,"msg":"..."}
+ * {"t":1796740330,"src":"tfl","out":["osm:7756218340"],"n":1,"all":24,
+ *  "stn":0,"note":"","msg":"..."}
+ * "stn" is 1 when the lift at Pudding Mill Lane DLR is out; "note" is a park
+ * closure notice of up to 48 characters ("" = none).
  */
 
 const unsigned long WIFI_RETRY_MS = 15000;
@@ -34,6 +37,8 @@ char liftsOut[MAX_LIFTS_OUT][16];
 int liftsOutCount = 0;
 unsigned long lastLiftMs = 0;  // when the last message arrived (0 = never)
 bool liftDataBad = true;       // the bridge had an error, or the message was old
+bool stationLiftOut = false;   // the lift at Pudding Mill Lane DLR is out
+char closureNote[49] = "";     // park closure notice, "" = none
 
 unsigned long lastWifiTry = 0, lastMqttTry = 0;
 unsigned long mqttRetryMs = MQTT_RETRY_MIN_MS;
@@ -144,6 +149,8 @@ void onLiftMessage(char* topic, byte* payload, unsigned int length) {
       strlcpy(liftsOut[liftsOutCount++], id | "", sizeof(liftsOut[0]));
     }
   }
+  stationLiftOut = (doc["stn"] | 0) == 1;
+  strlcpy(closureNote, doc["note"] | "", sizeof(closureNote));
   liftDataBad = old || strcmp(source, "error") == 0;
   lastLiftMs = millis();
 
@@ -154,6 +161,21 @@ void onLiftMessage(char* topic, byte* payload, unsigned int length) {
 // True while we hold a recent, good lift message
 bool liftDataFresh() {
   return lastLiftMs != 0 && !liftDataBad && millis() - lastLiftMs <= STALE_MS;
+}
+
+// What the visitor should be warned about, from fresh data only
+int currentAlert() {
+  if (!liftDataFresh()) return ALERT_NONE;
+  if (stationLiftOut) return ALERT_STATION;
+  if (closureNote[0] != '\0') return ALERT_CLOSURE;
+  return ALERT_NONE;
+}
+
+// A number that changes when the closure notice text changes
+int closureNoteSum() {
+  int sum = 0;
+  for (const char* c = closureNote; *c; c++) sum += *c;
+  return sum;
 }
 
 // Is this station id in the latest list of faults?

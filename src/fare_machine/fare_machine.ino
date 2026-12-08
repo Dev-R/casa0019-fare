@@ -31,6 +31,8 @@
  * 3. User presses PRINT: a tune plays and a ticket prints with a QR code
  *    that opens the twin at that venue.
  * 4. If a lift on the route breaks, the result flips live, with a tune.
+ *    A lift fault at Pudding Mill Lane DLR or a park closure notice is
+ *    shown in words under the result (the distance does not change).
  * 5. Staff only: holding PRINT for 3 s toggles DEMO (a fake fault on the
  *    park lift near the London Stadium).
  *
@@ -99,6 +101,11 @@ const char* DEMO_LIFT = "osm:7756218340";
 // Where the lift information comes from right now
 enum LiftStatus { STATUS_OFFLINE, STATUS_LIVE, STATUS_DEMO };
 
+// Warnings that do not change the distance but the visitor should know
+const int ALERT_NONE = 0;
+const int ALERT_STATION = 1;  // the lift at Pudding Mill Lane DLR is out
+const int ALERT_CLOSURE = 2;  // a park closure notice is active
+
 // Everything the visitor can see or hear, worked out in one place
 struct View {
   int venue;         // index into venues[], or NO_VENUE on the start screen
@@ -106,6 +113,8 @@ struct View {
   bool fare;         // true = FARE, false = FAIR
   bool affected;     // a lift fault changed this route
   LiftStatus status;
+  int alert;         // ALERT_NONE, ALERT_STATION or ALERT_CLOSURE
+  int noteSum;       // changes when the closure notice text changes
 };
 
 // PRINT button results
@@ -128,7 +137,7 @@ const int NOT_DRAWN = -2;  // only for "shown": the outputs show nothing yet
 // Shared state
 int venue = NO_VENUE;    // chosen venue
 bool demoMode = false;   // fake fault on the park lift
-View shown = { NOT_DRAWN, 0, false, false, STATUS_OFFLINE };  // what the outputs show now
+View shown = { NOT_DRAWN, 0, false, false, STATUS_OFFLINE, ALERT_NONE, 0 };  // what the outputs show now
 String clientId;
 
 void setup() {
@@ -219,6 +228,8 @@ View currentView() {
   View view;
   view.venue = venue;
   view.status = demoMode ? STATUS_DEMO : (liftDataFresh() ? STATUS_LIVE : STATUS_OFFLINE);
+  view.alert = currentAlert();
+  view.noteSum = view.alert == ALERT_CLOSURE ? closureNoteSum() : 0;
   if (venue == NO_VENUE) {
     // Start screen: no route, needle at rest
     view.gap = 0;
@@ -235,7 +246,8 @@ View currentView() {
 
 bool sameView(const View& a, const View& b) {
   return a.venue == b.venue && a.gap == b.gap && a.fare == b.fare
-         && a.affected == b.affected && a.status == b.status;
+         && a.affected == b.affected && a.status == b.status
+         && a.alert == b.alert && a.noteSum == b.noteSum;
 }
 
 const char* statusName(LiftStatus status) {

@@ -12,6 +12,7 @@
  *   the dial does not flash the whole screen.
  * - Top right badge: LIVE, DEMO or OFFLINE.
  * - Result box: FAIR or FARE with the extra metres, then the reason in words.
+ *   A station lift fault or a park closure notice takes the reason lines.
  *
  * Notes:
  * - Nothing the visitor has to read is smaller than text size 2 (12 x 16 px).
@@ -126,11 +127,27 @@ void drawResult(bool fare, int gap) {
 void drawReason(const View& now) {
   const Venue& v = venues[now.venue];
   char line1[25] = "";
+  char note2[25] = "";
   const char* line2 = "";
 
   if (now.affected) {
     snprintf(line1, sizeof(line1), "Lift out: %s", v.liftName);
     line2 = now.status == STATUS_DEMO ? "Demo fault, not real" : "Backup route in use";
+  } else if (now.alert == ALERT_STATION) {
+    snprintf(line1, sizeof(line1), "Station lift is out");
+    line2 = "Pudding Mill Lane DLR";
+  } else if (now.alert == ALERT_CLOSURE) {
+    // Split the notice over two lines at the last space that fits
+    int length = strlen(closureNote);
+    int cut = length;
+    if (length > 24) {
+      cut = 24;
+      while (cut > 0 && closureNote[cut] != ' ') cut--;
+      if (cut == 0) cut = 24;
+    }
+    snprintf(line1, sizeof(line1), "%.*s", cut, closureNote);
+    snprintf(note2, sizeof(note2), "%s", closureNote + cut + (closureNote[cut] == ' ' ? 1 : 0));
+    line2 = note2;
   } else if (now.status == STATUS_OFFLINE) {
     snprintf(line1, sizeof(line1), "No live lift data");
     line2 = "Showing usual routes";
