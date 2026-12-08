@@ -30,3 +30,5 @@ broker until the next real message replaces it: run `npm run once` to clear it.
 
 Run it on a network TfL accepts, such as a phone hotspot. TfL blocks requests from the
 UCL network.
+
+To run it on a Raspberry Pi at boot, see [PI_SETUP.md](PI_SETUP.md).
