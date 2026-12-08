@@ -2,10 +2,10 @@
 
 <!-- TODO: this README is the group report (about 2000 words). Check the word count before submitting. -->
 
-FARE / FAIR is a ticket machine for the Pudding Mill Lane entrance of Queen Elizabeth
-Olympic Park. Pick a venue with the dial and it shows how much further the step-free
-walk is than the shortest one: **FAIR** (no extra) or **FARE** (+N m). A digital twin, a
-3D map of the park on the web, mirrors the machine live.
+A ticket machine at the Pudding Mill Lane entrance of Queen Elizabeth Olympic Park.
+Pick a venue with the dial and it shows how much further the step-free walk is than
+the shortest one: **FAIR** (no extra) or **FARE** (+N m). A 3D digital twin on the web
+mirrors the machine live.
 
 |                              Pick a venue                               |                          Print a ticket                           |                        Open the twin                         |
 | :---------------------------------------------------------------------: | :---------------------------------------------------------------: | :----------------------------------------------------------: |
@@ -17,110 +17,106 @@ walk is than the shortest one: **FAIR** (no extra) or **FARE** (+N m). A digital
 
 ## Concept
 
-TODO: the problem and who it affects, with references (strand: People, Place &
-Transformation).
+TODO: the problem, who it affects, and the aim in one bold sentence, with references
+(strand: People, Place & Transformation).
 
-TODO: the aim in one bold sentence, and why the extra distance is shown as a fare.
+Walking distances from Pudding Mill Lane, from OpenStreetMap [1] routed with
+Valhalla [2] (map data, not a measured walk):
 
-The data is the walking distance from Pudding Mill Lane to five venues, by the shortest
-route and by the step-free route, from OpenStreetMap [1] routed with Valhalla [2]
-(8 Dec 2026; map data, not a measured walk, no slopes):
+| Venue            | Shortest (m) | Step-free (m) | Extra (m) |  Result  |
+| ---------------- | :----------: | :-----------: | :-------: | :------: |
+| Aquatics Centre  |     1113     |     1292      |   +179    | **FARE** |
+| London Stadium   |     667      |      710      |    +43    | **FARE** |
+| The Orbit        |     888      |      976      |    +88    | **FARE** |
+| VeloPark         |     2226     |     2260      |    +34    | **FARE** |
+| Copper Box Arena |     1616     |     1616      |     0     | **FAIR** |
 
-| Venue            | Shortest (m) | Step-free (m) | Extra (m) |  Result  | Without the park lift (m) |
-| ---------------- | :----------: | :-----------: | :-------: | :------: | :-----------------------: |
-| Aquatics Centre  |     1113     |     1292      |   +179    | **FARE** |           1328            |
-| London Stadium   |     667      |      710      |    +43    | **FARE** |           1140            |
-| The Orbit        |     888      |      976      |    +88    | **FARE** |             –             |
-| VeloPark         |     2226     |     2260      |    +34    | **FARE** |             –             |
-| Copper Box Arena |     1616     |     1616      |     0     | **FAIR** |             –             |
+If the park lift on the Aquatics and Stadium routes is out, their step-free walks grow
+to 1328 m and 1140 m.
 
-## Design
+## How it works
 
-Turn the dial to a venue. The screen, a needle (0 to 500 m) and a sound all give the
-result, so it does not rely on sight alone. Press PRINT for a ticket with a QR code that
-opens the leaflet page for that venue, which links to the twin. If a lift on the
-step-free route breaks, the result changes live.
+```mermaid
+flowchart LR
+    cron["GitHub Action<br/>every 2 hours"] -->|runs| bridge["Lift bridge<br/>(Node)"]
+    tfl["TfL lift faults API"] -->|faults| bridge
+    notes["closures.json"] -->|notices| bridge
+    bridge -->|"lifts (retained)"| broker[("MQTT broker<br/>mqtt.cetools.org")]
+    broker -->|lifts| machine["Ticket machine<br/>(ESP32-S3)"]
+    machine -->|"machine, ticket"| broker
+    broker -->|"lifts, machine"| twin["Digital twin<br/>(GitHub Pages)"]
+    machine -->|"printed QR"| leaflet["Leaflet page<br/>(GitHub Pages)"]
+    leaflet -->|link| twin
+```
 
-TODO: block diagram and design choices, with references.
+1. **Fetch.** A scheduled GitHub Action runs the lift bridge every 2 hours. The bridge
+   asks Transport for London (TfL) for lift faults [3], keeps the ones near the park,
+   adds any closure notice from `closures.json`, and stops. It can also run nonstop
+   on a laptop or Raspberry Pi, checking every 2 minutes.
+2. **Publish.** The bridge sends one retained message to the `lifts` topic on the MQTT
+   broker. Retained means the broker keeps the latest message and hands it to anyone
+   who connects later.
+3. **Machine.** The ESP32 subscribes to `lifts`. A visitor turns the dial; the machine
+   works out FAIR or FARE (using the longer route if a lift is out) and shows it on the
+   screen, the needle and a sound. It publishes what it shows to `machine`, and each
+   printed ticket to `ticket`.
+4. **Ticket.** The ticket's QR code opens the leaflet page for that venue, which links
+   to the twin.
+5. **Twin.** The web page reads `lifts` and `machine` from the broker (read only, no
+   login) and shows both routes on a 3D map, with directions, a What If switch for the
+   park lift, and an AR view.
 
-| Part           | What it does                                                                         |
-| -------------- | ------------------------------------------------------------------------------------ |
-| Ticket machine | ESP32-S3 with screen, dial, needle, buzzer and thermal printer                        |
-| Lift bridge    | Node script: asks Transport for London (TfL) for lift faults [3] every 2 minutes and publishes them, with closure notices |
-| Digital twin   | Web page: 3D map with both routes, directions, a What If switch for the park lift, and an AR view |
-| Leaflet page   | One-page summary on GitHub Pages, from a template by vsigno [4]                       |
+If no lift data arrives for 3 hours, the machine shows OFFLINE and uses the usual
+routes. All topics start with `student/CASA0019/fare-fair/`.
 
-The parts talk through MQTT (publish / subscribe messages via a broker,
-`mqtt.cetools.org`, run by UCL CASA) under `student/CASA0019/fare-fair/`: `lifts` from
-the bridge, `machine` and `ticket` from the machine. The twin only reads, without a
-login. To use another broker, change its address in `src/fare_machine/fare_machine.ino`,
-`src/bridge/lift_bridge.js` and `src/twin/src/index.js`.
+TODO: design choices (why a ticket, a needle and sound), with references.
 
 ## Build
 
-| Part                                                | Qty |
-| --------------------------------------------------- | :-: |
-| ESP32-S3 dev board (N16R8)                          |  1  |
-| 2.8" ILI9341 SPI TFT screen                         |  1  |
-| EC11 rotary encoder and knob                        |  1  |
-| Push button (PRINT)                                 |  1  |
-| Micro servo                                         |  1  |
-| Passive piezo buzzer                                |  1  |
-| CSN-A3 thermal printer and paper                    |  1  |
-| 5 V supply for the servo, 5 to 9 V for the printer  |  –  |
+ESP32-S3 (N16R8), 2.8" ILI9341 TFT, EC11 rotary encoder, push button, micro servo,
+passive piezo buzzer and a CSN-A3 thermal printer. The servo (5 V) and printer (5 to
+9 V) have their own supply, with all grounds joined. Pins are in
+[`src/fare_machine/pins.h`](src/fare_machine/pins.h), wiring in
+[`tests/README.md`](tests/README.md).
 
-Pins are in [`src/fare_machine/pins.h`](src/fare_machine/pins.h) and the wiring is in
-[`tests/README.md`](tests/README.md). The servo and printer have their own supply, not
-the board's 5V pin, with all grounds joined.
-
-TODO: wiring diagram, enclosure (files in [`docs/enclosure`](docs/enclosure)) and photos.
+TODO: wiring diagram, enclosure and photos.
 
 <img src="docs/images/prototype_bench_2026-12-08.jpg" height="280">
 
 ## Code
 
-| Folder                                 | What it is                                     | Setup                                          |
-| -------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
-| [`src/fare_machine`](src/fare_machine) | Machine firmware (Arduino, ESP32-S3)           | [README](src/fare_machine/README.md)           |
-| [`src/bridge`](src/bridge)             | Lift bridge (Node)                             | [README](src/bridge/README.md), [Pi](src/bridge/PI_SETUP.md) |
-| [`src/twin`](src/twin)                 | Digital twin and AR view (Vite + Babylon.js)   | [README](src/twin/README.md)                   |
-| [`docs`](docs)                         | GitHub Pages: leaflet page and the built twin  | [README](docs/README.md)                       |
-| [`tests`](tests)                       | One test sketch per part, and the test flow    | [README](tests/README.md)                      |
+| Folder                                 | What it is                                   |
+| -------------------------------------- | -------------------------------------------- |
+| [`src/fare_machine`](src/fare_machine) | Machine firmware (Arduino)                   |
+| [`src/bridge`](src/bridge)             | Lift bridge (Node)                           |
+| [`src/twin`](src/twin)                 | Digital twin and AR view (Vite + Babylon.js) |
+| [`docs`](docs)                         | GitHub Pages: leaflet page and built twin    |
+| [`tests`](tests)                       | Test sketches and the full test flow         |
+| [`.github/workflows`](.github/workflows) | Deploy the pages; run the bridge every 2 hours |
 
-Secrets (WiFi, MQTT login, TfL key) go in git-ignored files: `arduino_secrets.h` for the
-machine and `.env` for the bridge. Each folder has an example file to copy.
-
-A GitHub Action ([`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) builds the
-twin and publishes `docs` on every push to `main`.
-
-The bridge runs on a laptop or Pi on a network TfL accepts (TfL blocks the UCL
-network; a phone hotspot works), or as a second Action
-([`lift-bridge.yml`](.github/workflows/lift-bridge.yml)) that publishes every 2 hours.
+Each folder's README has its setup steps. Secrets (WiFi, MQTT login, TfL key) go in
+git-ignored files, or in GitHub repository secrets for the Action.
 
 ## Testing
 
-Each part was tested on its own before being combined; see
-[`tests/README.md`](tests/README.md) and the full check in
-[`tests/TEST_FLOW.md`](tests/TEST_FLOW.md).
+Each part was tested alone before being combined ([`tests/TEST_FLOW.md`](tests/TEST_FLOW.md)).
 
-TODO: measured results and user testing (who, what they did, what changed).
+TODO: measured results and user testing.
 
 ## Demo
 
-TODO: demo video of the machine and the twin side by side.
+TODO: demo video.
 
-To see a result change without a real fault: hold PRINT for 3 seconds (DEMO), run
-`npm run fault` in `src/bridge`, or use the twin's What If switch.
+To see a result change without a real fault: hold PRINT for 3 seconds (DEMO), or use
+the twin's What If switch.
 
 ## Room for progress
 
 TODO: reflection.
 
-Known limits:
-
-- The park lift is not in TfL's feed, so only DEMO, `npm run fault` or What If flips it.
-- Closure notices are copied by hand into `src/bridge/closures.json`.
-- Distances are map data, not a measured walk.
+- The park lift is not in TfL's feed, so only DEMO or What If flips it.
+- Closure notices are copied by hand.
+- TfL blocks the UCL network, so the bridge runs elsewhere.
 - The AR view has not been tested on a phone yet.
 
 ## References
@@ -135,12 +131,12 @@ Known limits:
 ## Acknowledgements
 
 - **Group:** TODO: who did what.
-- **Base code:** the MQTT helpers, `imageTargets.js` and the AR page are adapted from the
-  CASA0019 workshop 7 example code (UCL CASA) [5]. The machine's WiFi and MQTT code is
-  adapted from Duncan Wilson's CASA0014 example sketch (UCL CASA).
+- **Base code:** the MQTT helpers and AR page are adapted from the CASA0019 workshop 7
+  example code (UCL CASA) [5]; the leaflet page from vsigno's template [4]; the
+  machine's WiFi and MQTT code from Duncan Wilson's CASA0014 example sketch (UCL CASA).
 - **Map data:** © OpenStreetMap contributors [1].
 
 ### Use of generative AI
 
 Allowed in an assistive role (UCL Category 2). Claude (Anthropic) helped draft code and
-documentation. TODO: which parts, and how the group checked and edited them.
+documentation. TODO: which parts, and how the group checked them.
