@@ -45,6 +45,7 @@ Board: ESP32-S3 (N16R8). Arduino IDE settings: ESP32S3 Dev Module, USB CDC On Bo
 | Test | Purpose |
 |------|---------|
 | `combine_v1_venue` | Dial picks a venue; screen names it; needle moves to its gap |
+| `combine_v2_ticket` | v1 plus click and FAIR/FARE tones, and PRINT gives a ticket with a QR for that venue |
 
 ## Wiring
 - **Board**: USB-C (COM7 on RX's laptop)
