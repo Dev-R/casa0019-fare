@@ -2,6 +2,8 @@
 
 Incremental test sketches for the FARE / FAIR machine. Each builds on the previous.
 
+To test the whole system end to end, follow [TEST_FLOW.md](TEST_FLOW.md).
+
 Board: ESP32-S3 (N16R8). Arduino IDE settings: ESP32S3 Dev Module, USB CDC On Boot Enabled, PSRAM OPI PSRAM, Flash Size 16MB.
 
 ## Board Tests
