@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node lift_bridge.js",
     "once": "node lift_bridge.js --once",
-    "fault": "node lift_bridge.js --once --fault osm:7756218340"
+    "fault": "node lift_bridge.js --once --fault osm:7756218340",
+    "station": "node lift_bridge.js --once --fault 940GZZDLPUD",
+    "closure": "node lift_bridge.js --once --note \"Demo: Stadium paths closed for an event\""
   },
   "dependencies": {
     "mqtt": "^5.16.0"

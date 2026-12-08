@@ -13,7 +13,12 @@
  *   a park station (backup, because TfL mixes HUB and NaPTAN ids).
  * - Publishes a small retained JSON message, so a board that connects later
  *   gets the latest state at once.
+ * - Adds "stn": 1 when the fault is at Pudding Mill Lane DLR, the station
+ *   the machine stands at, and "note": a park closure notice that is active
+ *   now. The park has no feed for closures, so they are kept by hand in
+ *   closures.json (copy them from the park's visitor information page).
  * - --fault ID fakes a fault at that station (showcase / REPLAY demo).
+ * - --note "text" fakes a closure notice (showcase demo).
  * - --once publishes one message and exits (for testing).
  *
  * Notes:
@@ -48,6 +53,13 @@ const WATCH = {
     "osm:7756218340": "park lift near the London Stadium"
 };
 const NAMES = ["Stratford", "Pudding Mill", "Hackney Wick"];
+
+// The machine's own station: a lift fault here matters to every visitor
+const HOME_STATION = "940GZZDLPUD";
+const HOME_NAME = "Pudding Mill";
+
+// The machine's screen shows a notice on two lines of 24 characters
+const NOTE_MAX = 48;
 
 /**
  * Minimal .env reader: KEY=value lines, # for comments.
@@ -93,15 +105,39 @@ async function fetchFaults() {
 }
 
 /**
+ * The closure notice that is active now, or "" if there is none.
+ * closures.json is a list of { from, to, note } with local times,
+ * for example "2026-12-17T09:00". It is read on every cycle, so it can be
+ * edited while the bridge runs.
+ */
+function activeNote(file) {
+    if (!fs.existsSync(file)) {
+        return "";
+    }
+    try {
+        const now = Date.now();
+        const closure = JSON.parse(fs.readFileSync(file, "utf8")).find(entry =>
+            new Date(entry.from).getTime() <= now && now <= new Date(entry.to).getTime()
+        );
+        return closure ? String(closure.note).slice(0, NOTE_MAX) : "";
+    } catch (error) {
+        console.warn("[Bridge] closures.json could not be read:", error.message);
+        return "";
+    }
+}
+
+/**
  * Build the small JSON message the ESP32 and the twin read.
  */
-function buildPayload(source, nearby, total) {
+function buildPayload(source, nearby, total, note = "") {
     const payload = {
         t: Math.floor(Date.now() / 1000),
         src: source,                               // "tfl", "fake" or "error"
         out: nearby.map(n => n.id).slice(0, 4),    // station ids with a lift down
         n: nearby.length,
         all: total,                                // faults across London (sanity check)
+        stn: nearby.some(n => n.id === HOME_STATION || n.msg.includes(HOME_NAME)) ? 1 : 0,
+        note,                                      // park closure notice, "" = none
         msg: nearby.length ? nearby[0].msg.slice(0, 100) : ""
     };
     let text = JSON.stringify(payload);
@@ -115,19 +151,20 @@ function buildPayload(source, nearby, total) {
 /**
  * Fetch (or fake) the faults and publish one retained message.
  */
-async function publishOnce(mqttController, faultAt) {
+async function publishOnce(mqttController, faultAt, fakeNote, closuresFile) {
+    const note = (fakeNote || activeNote(closuresFile)).slice(0, NOTE_MAX);
     let text;
     if (faultAt) {
         const name = WATCH[faultAt] || faultAt;
-        text = buildPayload("fake", [{ id: faultAt, msg: `${name}: lift out of service (demo)` }], 0);
+        text = buildPayload("fake", [{ id: faultAt, msg: `${name}: lift out of service (demo)` }], 0, note);
     } else {
         try {
             const { total, nearby } = await fetchFaults();
-            text = buildPayload("tfl", nearby, total);
+            text = buildPayload("tfl", nearby, total, note);
         } catch (error) {
             // Keep running; the machine shows OFFLINE
             console.warn("[Bridge] fetch failed:", error.message);
-            text = buildPayload("error", [], 0);
+            text = buildPayload("error", [], 0, note);
         }
     }
     mqttController.publish(TOPIC, text, { qos: 1, retain: true });
@@ -137,9 +174,11 @@ function main() {
     const args = process.argv.slice(2);
     const once = args.includes("--once");
     const faultAt = args.includes("--fault") ? args[args.indexOf("--fault") + 1] : null;
+    const fakeNote = args.includes("--note") ? args[args.indexOf("--note") + 1] : "";
 
     const here = path.dirname(fileURLToPath(import.meta.url));
     loadEnv(path.join(here, ".env"));
+    const closuresFile = path.join(here, "closures.json");
 
     const mqttController = createMQTTController({ autoConnect: false });
 
@@ -149,7 +188,7 @@ function main() {
         process.env.MQTT_PASS,
         {
             onConnect: async () => {
-                await publishOnce(mqttController, faultAt);
+                await publishOnce(mqttController, faultAt, fakeNote, closuresFile);
                 if (once) {
                     // Give the publish a moment to leave before closing
                     setTimeout(() => {
@@ -163,7 +202,7 @@ function main() {
     );
 
     if (!once) {
-        setInterval(() => publishOnce(mqttController, faultAt), EVERY_MS);
+        setInterval(() => publishOnce(mqttController, faultAt, fakeNote, closuresFile), EVERY_MS);
     }
 }
 
