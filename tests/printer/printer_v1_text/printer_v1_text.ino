@@ -19,7 +19,7 @@
 
 HardwareSerial printer(1);  // UART1, TX only
 
-//  PRINTER COMMANDS 
+// Printer commands
 
 void configurePrinter() {
   printer.write((uint8_t)0xFF);            // wake
@@ -51,7 +51,7 @@ void printLine(const char *text) {
   delay(250);  // let the head keep up, so the supply is not hit all at once
 }
 
-//  TICKET 
+// Ticket
 
 void printTicket() {
   configurePrinter();
@@ -82,7 +82,7 @@ void printTicket() {
   printLine("");
 }
 
-//  BUTTON (debounced) 
+// Button (debounced)
 
 bool lastPrint = HIGH, stablePrint = HIGH;
 unsigned long printTime = 0;
