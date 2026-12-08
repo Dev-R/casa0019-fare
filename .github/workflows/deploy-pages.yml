@@ -1,0 +1,56 @@
+# Builds the digital twin and publishes the /docs folder to GitHub Pages.
+# One-time setup on GitHub: Settings > Pages > Build and deployment > Source: GitHub Actions.
+name: Deploy pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push replaces a waiting one
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/twin/package-lock.json
+
+      - name: Install the twin's packages
+        working-directory: src/twin
+        run: npm ci
+
+      # Writes the built twin (3D map and AR page) to docs/twin
+      - name: Build the twin
+        working-directory: src/twin
+        run: npm run build
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the docs folder
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
