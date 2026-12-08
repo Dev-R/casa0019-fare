@@ -45,8 +45,9 @@ import { createMQTTController } from "./utils/mqttController.js";
 const MQTT_BROKER = "mqtt.cetools.org";
 const MQTT_TOPIC = "student/CASA0019/fare-fair";
 
-// The bridge publishes every 2 minutes; older than this is not "live"
-const LIFT_STALE_MS = 10 * 60 * 1000;
+// The bridge publishes every 2 minutes (laptop) or 2 hours (GitHub Action);
+// older than 3 hours is not "live"
+const LIFT_STALE_MS = 3 * 60 * 60 * 1000;
 
 const canvas = document.getElementById("renderCanvas");
 const engine = new Engine(canvas, true);

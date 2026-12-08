@@ -93,8 +93,9 @@ machine and `.env` for the bridge. Each folder has an example file to copy.
 A GitHub Action ([`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) builds the
 twin and publishes `docs` on every push to `main`.
 
-The bridge must run on a network TfL accepts: TfL blocks the UCL network, a phone
-hotspot works.
+The bridge runs on a laptop or Pi on a network TfL accepts (TfL blocks the UCL
+network; a phone hotspot works), or as a second Action
+([`lift-bridge.yml`](.github/workflows/lift-bridge.yml)) that publishes every 2 hours.
 
 ## Testing
 

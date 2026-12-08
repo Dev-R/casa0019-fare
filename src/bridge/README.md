@@ -32,3 +32,8 @@ Run it on a network TfL accepts, such as a phone hotspot. TfL blocks requests fr
 UCL network.
 
 To run it on a Raspberry Pi at boot, see [PI_SETUP.md](PI_SETUP.md).
+
+Without a laptop or Pi, the GitHub Action [`lift-bridge.yml`](../../.github/workflows/lift-bridge.yml)
+runs `npm run once` every 2 hours, with `MQTT_USER`, `MQTT_PASS` and `TFL_APP_KEY` as
+repository secrets. The machine and the twin treat lift data older than 3 hours as
+OFFLINE.

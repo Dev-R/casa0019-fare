@@ -10,7 +10,7 @@ import { createMQTTController } from "./mqttController.js";
 const TARGET_NAME = "fare-fair-panel";
 const MQTT_BROKER = "mqtt.cetools.org";
 const MQTT_TOPIC = "student/CASA0019/fare-fair";
-const LIFT_STALE_MS = 10 * 60 * 1000;
+const LIFT_STALE_MS = 3 * 60 * 60 * 1000;  // as in index.js
 
 /**
  * Create the 8th Wall camera pipeline module for the FARE / FAIR AR view.

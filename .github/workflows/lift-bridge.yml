@@ -1,0 +1,45 @@
+# Runs the lift bridge once every 2 hours: checks TfL for lift faults and
+# publishes one retained message to the MQTT broker, then stops.
+# Needs repository secrets MQTT_USER, MQTT_PASS and TFL_APP_KEY.
+name: Lift bridge
+
+on:
+  schedule:
+    # Minute 17, every 2 hours (UTC). Off the hour, when GitHub is least busy.
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two runs at once; a late run is replaced by the next one
+concurrency:
+  group: lift-bridge
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/bridge/package-lock.json
+
+      - name: Install the bridge's packages
+        working-directory: src/bridge
+        run: npm ci
+
+      - name: Publish lift faults once
+        working-directory: src/bridge
+        env:
+          MQTT_USER: ${{ secrets.MQTT_USER }}
+          MQTT_PASS: ${{ secrets.MQTT_PASS }}
+          TFL_APP_KEY: ${{ secrets.TFL_APP_KEY }}
+        run: npm run once

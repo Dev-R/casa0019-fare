@@ -39,7 +39,7 @@ Laptop on your phone hotspot (TfL blocks requests from the UCL network). The mac
 
 | # | Do | Expect | OK |
 |---|----|--------|----|
-| 2.1 | Power the machine on when the bridge has not run for the last 10 minutes | Badge OFFLINE, "No live lift data", "Showing usual routes". Serial shows WiFi and `MQTT: connected` | [ ] |
+| 2.1 | Power the machine on when the bridge has not run for the last 3 hours | Badge OFFLINE, "No live lift data", "Showing usual routes". Serial shows WiFi and `MQTT: connected` | [ ] |
 | 2.2 | `npm run once` | Terminal shows a publish with `src tfl`. Within a few seconds the badge turns LIVE. Serial: `lifts: src tfl, 0 near the park` | [ ] |
 | 2.3 | `npm run fault`, machine on London Stadium | Tune plays by itself, +473 m, "Lift out: near Stadium", "Backup route in use", badge stays LIVE | [ ] |
 | 2.4 | `npm run station` | Stadium back to +43 m. Reason lines: "Station lift is out", "Pudding Mill Lane DLR" | [ ] |
@@ -112,6 +112,6 @@ Hand the machine to someone who has not seen it. Say only "find out how to get t
 
 - TfL's feed does not include the park lift, so only DEMO, `npm run fault` or What If flips a result.
 - Closure notices come from the hand-kept `src/bridge/closures.json`.
-- The bridge must keep running on a network TfL accepts, or the machine shows OFFLINE after 10 minutes.
+- The bridge must keep running on a network TfL accepts, or the machine shows OFFLINE after 3 hours.
 - Distances are map data, not a measured walk; slopes are not in the data.
 - Station and closure notices are not shown on the start screen, only once a venue is chosen.

@@ -69,8 +69,9 @@ const char* TOPIC_ONLINE = "student/CASA0019/fare-fair/online";    // "1", or "0
 const char* TWIN_URL = "https://dev-r.github.io/casa0019-fare/?v=";  // ticket QR: the leaflet page, + venue slug
 const char* UK_TIME = "GMT0BST,M3.5.0/1,M10.5.0";
 
-// The bridge publishes every 2 minutes; after 10 with no news we say OFFLINE
-const unsigned long STALE_MS = 10UL * 60UL * 1000UL;
+// The bridge publishes every 2 minutes on a laptop, or every 2 hours from the
+// GitHub Action; after 3 hours with no news we say OFFLINE
+const unsigned long STALE_MS = 3UL * 60UL * 60UL * 1000UL;
 
 // A venue and the step-free route to it from Pudding Mill Lane
 struct Venue {
