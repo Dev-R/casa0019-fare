@@ -1,5 +1,4 @@
 # Builds the digital twin and publishes the /docs folder to GitHub Pages.
-# One-time setup on GitHub: Settings > Pages > Build and deployment > Source: GitHub Actions.
 name: Deploy pages
 
 on:

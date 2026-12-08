@@ -72,7 +72,7 @@ In `src/twin`: `npm install` once, then `npm run dev`. Open the https address it
 
 ## 4. Published pages and phone
 
-`git push` to `main`. Once only, on GitHub: Settings, Pages, Source: GitHub Actions. Wait for the "Deploy pages" workflow to show a green tick.
+After a push to `main`, wait for the "Deploy pages" workflow to show a green tick.
 
 | # | Do | Expect | OK |
 |---|----|--------|----|

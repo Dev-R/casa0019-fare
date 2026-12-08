@@ -91,8 +91,7 @@ Secrets (WiFi, MQTT login, TfL key) go in git-ignored files: `arduino_secrets.h`
 machine and `.env` for the bridge. Each folder has an example file to copy.
 
 A GitHub Action ([`deploy-pages.yml`](.github/workflows/deploy-pages.yml)) builds the
-twin and publishes `docs` on every push to `main` (set Settings > Pages > Source to
-**GitHub Actions** once).
+twin and publishes `docs` on every push to `main`.
 
 The bridge must run on a network TfL accepts: TfL blocks the UCL network, a phone
 hotspot works.

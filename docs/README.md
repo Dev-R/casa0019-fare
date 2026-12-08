@@ -10,5 +10,4 @@ Published to GitHub Pages by `.github/workflows/deploy-pages.yml`.
 | `enclosure/` | Enclosure files (not added yet) |
 | `svg/` | Diagrams (not added yet) |
 
-The site goes live at https://dev-r.github.io/casa0019-fare/. In the repository's
-Settings > Pages, the source must be set to **GitHub Actions**.
+The site is at https://dev-r.github.io/casa0019-fare/.
