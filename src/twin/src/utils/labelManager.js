@@ -11,6 +11,17 @@ const TEXTURE_HEIGHT = 128;
 const REFERENCE_RADIUS = 1300;
 
 let labels = [];
+let fixedScale = null;
+
+/**
+ * Give every label one fixed scale instead of scaling with the zoom.
+ * Used by the AR view, where the camera is the phone and has no zoom.
+ *
+ * @param {number|null} scale null goes back to scaling with the zoom
+ */
+export function setLabelScale(scale) {
+    fixedScale = scale;
+}
 
 /**
  * Create a text label that always faces the camera.
@@ -55,7 +66,8 @@ export function createLabel(scene, text, size = 30) {
     if (labels.length === 0) {
         scene.onBeforeRenderObservable.add(() => {
             const radius = scene.activeCamera?.radius ?? REFERENCE_RADIUS;
-            const scale = Math.max(0.15, Math.min(radius / REFERENCE_RADIUS, 2.4));
+            const scale = fixedScale
+                ?? Math.max(0.15, Math.min(radius / REFERENCE_RADIUS, 2.4));
 
             labels.forEach((label) => label.scaling.setAll(scale));
         });

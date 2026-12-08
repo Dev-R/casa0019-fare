@@ -26,6 +26,20 @@ Babylon.js, with helpers in `src/utils/`.
 - `src/utils/mqttController.js`, `mqttManager.js`: copied from workshop 07.
 - `scripts/fetchRoutes.js`: gets routes (Valhalla) and outlines (OpenStreetMap).
 
+## AR view
+
+`ar.html` follows workshop 07 (8th Wall engine binary, image targets). Point a
+phone at the printed panel `public/targets/fare-fair-panel.jpg` on the front
+of the machine: a small model of the park appears on it and shows the route
+the machine is showing, live over MQTT. The + and - buttons resize the model.
+
+- `src/ar.js`, `src/ar.css`: the page (from the workshop's `index.js`).
+- `src/utils/arScene.js`, `arPipeline.js`, `arContent.js`: scene, tracking, park model.
+- `src/utils/imageTargets.js`: copied from workshop 07.
+
+The camera needs https: `npm run dev` serves https with a self-signed
+certificate (accept the browser warning), and GitHub Pages is https already.
+
 ## MQTT
 
 The twin only listens, without a login, to `student/CASA0019/fare-fair/#`

@@ -228,6 +228,15 @@ button[aria-pressed="true"]::before {
     font-weight: bold;
 }
 
+#notice-text {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-left: 6px solid var(--orange);
+    background: #fdf0e6;
+    font-weight: bold;
+}
+
+#notice-text:empty,
 #ticket-text:empty,
 #locate-text:empty {
     display: none;

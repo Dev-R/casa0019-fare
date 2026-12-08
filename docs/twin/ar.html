@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FARE / FAIR in AR</title>
+    <!-- 8th Wall XR Engine (local binary, copied via Vite) -->
+    <script src="./external/xr/xr.js" data-preload-chunks="slam"></script>
+    <script src="./external/xrextras/xrextras.js"></script>
+  <script type="module" crossorigin src="./assets/ar-By4WnrUq.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/mqttController-BrRc00rg.js">
+  <link rel="stylesheet" crossorigin href="./assets/ar-CXMOnIE4.css">
+</head>
+
+<body>
+    <div id="top-bar" class="hidden">
+        <span id="ar-result" role="status">FARE / FAIR</span>
+    </div>
+
+    <div id="onboarding-panel" class="hidden">
+        <img id="target-preview" alt="The FARE / FAIR panel on the front of the ticket machine" class="target-thumbnail">
+        <h2>Point at the panel on the machine</h2>
+        <p>Keep the whole panel in view. The park appears on it with the route the machine is showing.</p>
+    </div>
+
+    <div id="ar-controls" class="hidden">
+        <button id="ar-smaller" aria-label="Make the park smaller">&minus;</button>
+        <button id="ar-bigger" aria-label="Make the park bigger">+</button>
+        <a href="./index.html">3D map</a>
+    </div>
+
+    <canvas id="renderCanvas"></canvas>
+</body>
+
+</html>

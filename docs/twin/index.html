@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FARE / FAIR digital twin</title>
-  <script type="module" crossorigin src="./assets/index-BfMeRmT4.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-ByNUT0Gr.css">
+  <script type="module" crossorigin src="./assets/main-C5HT0_MA.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/mqttController-BrRc00rg.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-Ciofs8v3.css">
 </head>
 <body>
     <canvas id="renderCanvas" aria-label="3D map of Queen Elizabeth Olympic Park with the walking routes"></canvas>
@@ -17,6 +18,8 @@
     </header>
 
     <main id="info-panel">
+        <p id="notice-text" role="status"></p>
+
         <section id="start-section">
             <p id="start-text">You are here: <strong>Pudding Mill Lane entrance</strong>. Choose a venue.</p>
             <div id="venue-buttons" role="group" aria-label="Venue"></div>
@@ -57,6 +60,8 @@
             <p id="locate-text" aria-live="polite"></p>
             <ol id="guide-list"></ol>
         </section>
+
+        <p><a id="ar-link" href="./ar.html">Open the AR view (point your phone at the machine)</a></p>
 
         <p id="ticket-text" aria-live="polite"></p>
         <p id="credits">Map and routes © OpenStreetMap contributors. Routed with Valhalla. Map data, not a measured walk.</p>

@@ -354,7 +354,7 @@ function onMachineView(payload) {
 }
 
 /**
- * The lift bridge: {t, src, out[], n, all, msg}
+ * The lift bridge: {t, src, out[], n, all, stn, note, msg}
  */
 function onLifts(payload) {
     const lifts = parse(payload);
@@ -365,6 +365,16 @@ function onLifts(payload) {
     const out = (lifts.out ?? []).map((item) => item.id ?? item);
 
     feedLiftOut = fresh && out.includes(data.lift.id);
+
+    // Warnings that do not change a distance: said in words, as on the machine
+    let notice = "";
+
+    if (fresh && lifts.stn === 1) {
+        notice = "Notice: the lift at Pudding Mill Lane DLR station is out of service (TfL, live).";
+    } else if (fresh && lifts.note) {
+        notice = `Notice: ${lifts.note}`;
+    }
+    setText("notice-text", notice);
 
     setBadge(
         "data-status",
