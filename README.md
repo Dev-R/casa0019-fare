@@ -1,131 +1,141 @@
 # FARE / FAIR: the price of a step-free route
 
-<!-- TODO: this README is the group report (about 2000 words). Check the word count before submitting. -->
+<!-- TODO: two or three sentences of context with references. This README is also the group report (about 2000 words). -->
 
-A ticket machine at the Pudding Mill Lane entrance of Queen Elizabeth Olympic Park.
-Pick a venue with the dial and it shows how much further the step-free walk is than
-the shortest one: **FAIR** (no extra) or **FARE** (+N m). A 3D digital twin on the web
-mirrors the machine live.
+A ticket machine at the Pudding Mill Lane entrance of Queen Elizabeth Olympic Park. It
+shows how much further the step-free walk to a venue is than the shortest one.
 
 |                              Pick a venue                               |                          Print a ticket                           |                        Open the twin                         |
 | :---------------------------------------------------------------------: | :---------------------------------------------------------------: | :----------------------------------------------------------: |
 | <img src="docs/images/screen_stadium_live_2026-12-08.jpg" height="220"> | <img src="docs/images/ticket_stadium_2026-12-08.jpg" height="220"> | <img src="docs/images/twin_stadium_2026-12-08.png" height="220"> |
+|                   Turn the dial; FAIR or FARE (+N m)                    |                 Press PRINT; the ticket has a QR                  |              The 3D map shows both routes live               |
 
-- **Leaflet page:** https://dev-r.github.io/casa0019-fare/
-- **Digital twin:** https://dev-r.github.io/casa0019-fare/twin/
-- **Group:** TODO: group name and members.
+[Leaflet page](https://dev-r.github.io/casa0019-fare/) · [Digital twin](https://dev-r.github.io/casa0019-fare/twin/)
+
+<!-- TODO: group name and members -->
+
+## Contents
+
+- [Concept](#concept)
+- [Design](#design)
+- [Bringing it together](#bringing-it-together)
+- [The code](#the-code)
+- [Test scripts](#test-scripts)
+- [Demo](#demo)
+- [Room for Progress](#room-for-progress)
+- [References](#references)
+- [Acknowledgements](#acknowledgements)
 
 ## Concept
 
-TODO: the problem, who it affects, and the aim in one bold sentence, with references
-(strand: People, Place & Transformation).
+<!-- TODO: the problem, who it affects, and the aim in bold. -->
 
-Walking distances from Pudding Mill Lane, from OpenStreetMap [1] routed with
-Valhalla [2] (map data, not a measured walk):
+| Venue            | Shortest | Step-free | Extra  |  Result  |
+| ---------------- | :------: | :-------: | :----: | :------: |
+| Aquatics Centre  |  1113 m  |  1292 m   | +179 m | **FARE** |
+| London Stadium   |  667 m   |   710 m   | +43 m  | **FARE** |
+| The Orbit        |  888 m   |   976 m   | +88 m  | **FARE** |
+| VeloPark         |  2226 m  |  2260 m   | +34 m  | **FARE** |
+| Copper Box Arena |  1616 m  |  1616 m   |   0    | **FAIR** |
 
-| Venue            | Shortest (m) | Step-free (m) | Extra (m) |  Result  |
-| ---------------- | :----------: | :-----------: | :-------: | :------: |
-| Aquatics Centre  |     1113     |     1292      |   +179    | **FARE** |
-| London Stadium   |     667      |      710      |    +43    | **FARE** |
-| The Orbit        |     888      |      976      |    +88    | **FARE** |
-| VeloPark         |     2226     |     2260      |    +34    | **FARE** |
-| Copper Box Arena |     1616     |     1616      |     0     | **FAIR** |
+Walks from Pudding Mill Lane, from OpenStreetMap [1] routed with Valhalla [2].
 
-If the park lift on the Aquatics and Stadium routes is out, their step-free walks grow
-to 1328 m and 1140 m.
-
-## How it works
+## Design
 
 ![System diagram](docs/svg/architecture.svg)
 
-1. **Fetch.** A scheduled GitHub Action runs the lift bridge every 2 hours. The bridge
-   asks Transport for London (TfL) for lift faults [3], keeps the ones near the park,
-   adds any closure notice from `closures.json`, and stops. It can also run nonstop
-   on a laptop or Raspberry Pi, checking every 2 minutes.
-2. **Publish.** The bridge sends one retained message to the `lifts` topic on the MQTT
-   broker. Retained means the broker keeps the latest message and hands it to anyone
-   who connects later.
-3. **Machine.** The ESP32 subscribes to `lifts`. A visitor turns the dial; the machine
-   works out FAIR or FARE (using the longer route if a lift is out) and shows it on the
-   screen, the needle and a sound. It publishes what it shows to `machine`, and each
-   printed ticket to `ticket`.
-4. **Ticket.** The ticket's QR code opens the leaflet page for that venue, which links
-   to the twin.
-5. **Twin.** The web page reads `lifts` and `machine` from the broker (read only, no
-   login) and shows both routes on a 3D map, with directions, a What If switch for the
-   park lift, and an AR view.
+|  #  | Block          | What it does                                                                                     |
+| :-: | -------------- | ------------------------------------------------------------------------------------------------ |
+|  1  | Data           | Every 2 hours a GitHub Action runs the lift bridge: it asks TfL for lift faults [3] and adds any park closure notice. |
+|  2  | Network        | The bridge publishes to an MQTT broker, which keeps the latest message for anyone who connects.   |
+|  3  | Ticket machine | Reads the lift data, works out FAIR or FARE, and shows it on the screen, the needle and a sound.  |
+|  4  | Visitor        | Turns the dial, presses PRINT, and scans the ticket's QR code.                                    |
+|  5  | Web            | The leaflet page links to the digital twin: both routes on a 3D map, live, with an AR view.       |
 
-If no lift data arrives for 3 hours, the machine shows OFFLINE and uses the usual
-routes. All topics start with `student/CASA0019/fare-fair/`.
+<!-- TODO: design choices (why a ticket, a needle and sound), with references. -->
 
-TODO: design choices (why a ticket, a needle and sound), with references.
+## Bringing it together
 
-## Build
+### What you need
 
-ESP32-S3 (N16R8), 2.8" ILI9341 TFT, EC11 rotary encoder, push button, micro servo,
-passive piezo buzzer and a CSN-A3 thermal printer. The servo (5 V) and printer (5 to
-9 V) have their own supply, with all grounds joined. Pins are in
-[`src/fare_machine/pins.h`](src/fare_machine/pins.h), wiring in
-[`tests/README.md`](tests/README.md).
+| Part                                     | Qty |
+| ---------------------------------------- | :-: |
+| ESP32-S3 dev board (N16R8)               |  1  |
+| 2.8" ILI9341 SPI TFT screen              |  1  |
+| EC11 rotary encoder and knob             |  1  |
+| Push button                              |  1  |
+| Micro servo                              |  1  |
+| Passive piezo buzzer                     |  1  |
+| CSN-A3 thermal printer and paper         |  1  |
+| 5 V supply (servo), 5 to 9 V (printer)   |  –  |
 
-TODO: wiring diagram, enclosure and photos.
+### Wiring
+
+<!-- TODO: docs/svg/wiring.svg -->
+
+Pins are in [`pins.h`](src/fare_machine/pins.h). The servo and printer have their own
+supply, not the board's 5V pin, with all grounds joined.
+
+### The box
+
+<!-- TODO: enclosure, files in docs/enclosure, outside and inside photos. -->
+
+### Putting it together
+
+<!-- TODO: assembly steps and photos. -->
 
 <img src="docs/images/prototype_bench_2026-12-08.jpg" height="280">
 
-## Code
+## The code
 
-| Folder                                 | What it is                                   |
-| -------------------------------------- | -------------------------------------------- |
-| [`src/fare_machine`](src/fare_machine) | Machine firmware (Arduino)                   |
-| [`src/bridge`](src/bridge)             | Lift bridge (Node)                           |
-| [`src/twin`](src/twin)                 | Digital twin and AR view (Vite + Babylon.js) |
-| [`docs`](docs)                         | GitHub Pages: leaflet page and built twin    |
-| [`tests`](tests)                       | Test sketches and the full test flow         |
-| [`.github/workflows`](.github/workflows) | Deploy the pages; run the bridge every 2 hours |
+| Folder                                 | What it is                              |
+| -------------------------------------- | --------------------------------------- |
+| [`src/fare_machine`](src/fare_machine) | Machine firmware (Arduino)              |
+| [`src/bridge`](src/bridge)             | Lift bridge (Node)                      |
+| [`src/twin`](src/twin)                 | Digital twin and AR view (Babylon.js)   |
+| [`docs`](docs)                         | Leaflet page and built twin (GitHub Pages) |
 
-Each folder's README has its setup steps. Secrets (WiFi, MQTT login, TfL key) go in
-git-ignored files, or in GitHub repository secrets for the Action.
+### Setting it up
 
-## Testing
+Each folder's README has its steps. Secrets go in git-ignored files
+(`arduino_secrets.h`, `.env`) or in GitHub repository secrets.
 
-Each part was tested alone before being combined ([`tests/TEST_FLOW.md`](tests/TEST_FLOW.md)).
+## Test scripts
 
-TODO: measured results and user testing.
+Each part was tested alone before being combined: see [`tests`](tests) and
+[`TEST_FLOW.md`](tests/TEST_FLOW.md).
+
+<!-- TODO: measured results and user testing. -->
 
 ## Demo
 
-TODO: demo video.
+<!-- Demo video: in the GitHub editor, drag the .mp4 onto this line -->
 
-To see a result change without a real fault: hold PRINT for 3 seconds (DEMO), or use
-the twin's What If switch.
+## Room for Progress
 
-## Room for progress
+### Known limitations
 
-TODO: reflection.
+- **The park lift is not in TfL's feed**, so only DEMO or the twin's What If flips it.
+- **Closure notices are copied by hand.**
+- **TfL blocks the UCL network**, so the bridge runs elsewhere.
 
-- The park lift is not in TfL's feed, so only DEMO or What If flips it.
-- Closure notices are copied by hand.
-- TfL blocks the UCL network, so the bridge runs elsewhere.
-- The AR view has not been tested on a phone yet.
+### Next steps
+
+<!-- TODO -->
 
 ## References
 
-1. OpenStreetMap contributors. _OpenStreetMap_ (ODbL). https://www.openstreetmap.org
+1. OpenStreetMap contributors. _OpenStreetMap_. https://www.openstreetmap.org
 2. Valhalla. _Open source routing engine_. https://github.com/valhalla/valhalla
-3. Transport for London. _Unified API_, Disruptions/Lifts/v2. https://api.tfl.gov.uk
-4. vsigno. _Data Device Information template_, CASA0019, UCL CASA. https://codepen.io/vsigno/pen/bGJKRYz
-5. TODO: CASA0019 workshop 7 example code (Babylon.js image tracking with 8th Wall): author, year, link.
-6. TODO: literature for Concept and Design.
+3. Transport for London. _Unified API_. https://api.tfl.gov.uk
+4. vsigno. _Data Device Information template_. https://codepen.io/vsigno/pen/bGJKRYz
+
+<!-- TODO: workshop 7 example code (author, year, link) and literature. -->
 
 ## Acknowledgements
 
-- **Group:** TODO: who did what.
-- **Base code:** the MQTT helpers and AR page are adapted from the CASA0019 workshop 7
-  example code (UCL CASA) [5]; the leaflet page from vsigno's template [4]; the
-  machine's WiFi and MQTT code from Duncan Wilson's CASA0014 example sketch (UCL CASA).
-- **Map data:** © OpenStreetMap contributors [1].
-
-### Use of generative AI
-
-Allowed in an assistive role (UCL Category 2). Claude (Anthropic) helped draft code and
-documentation. TODO: which parts, and how the group checked them.
+- **Base code:** MQTT helpers and AR page adapted from the CASA0019 workshop 7 example
+  code (UCL CASA); leaflet page from vsigno's template [4]; WiFi and MQTT from Duncan
+  Wilson's CASA0014 sketch.
+- **AI assistance:** Claude (Anthropic) helped draft code and documentation.
+  <!-- TODO: how the group tested and edited it. -->
