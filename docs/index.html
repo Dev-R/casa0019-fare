@@ -3,8 +3,8 @@
   Data Device Information leaflet for FARE / FAIR.
   Layout and class names follow the module template by vsigno:
   https://codepen.io/vsigno/pen/bGJKRYz
-  The ticket QR opens this page with ?v=<venue>; the "Your ticket" block
-  then shows that venue's routes. Venue numbers match src/fare_machine.
+  The text and image are placeholders for now. The ticket QR opens this
+  page with ?v=<venue>; the "Your ticket" line then links to the twin.
 -->
 <html lang="en">
 <head>
@@ -49,14 +49,6 @@
             color: #000;
             display: none;
         }
-        .ticket table {
-            border-collapse: collapse;
-            margin-top: 6px;
-        }
-        .ticket td, .ticket th {
-            text-align: left;
-            padding: 3px 12px 3px 0;
-        }
         .content {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -74,6 +66,15 @@
             padding: 4px;
             gap: 5px;
             align-items: start;
+        }
+        .placeholder-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 240px;
+            border: 2px dashed #5c6b7a;
+            color: #3d4a57;
+            background-color: #fff;
         }
         .footer {
             display: grid;
@@ -104,8 +105,6 @@
             margin-bottom: 15px;
             display: block;
         }
-        .fare { color: #b04400; font-weight: bold; }
-        .fair { color: #006c68; font-weight: bold; }
         @media (max-width: 700px) {
             .grid-container { width: 100vw; }
             .content { grid-template-columns: 1fr; }
@@ -117,7 +116,7 @@
     <div class="grid-container">
         <div class="title">
             <h1>FARE / FAIR</h1>
-            <p>How much further is the step-free way? A ticket machine for Queen Elizabeth Olympic Park.</p>
+            <p>[placeholder] One line about the data device.</p>
         </div>
 
         <!-- Shown only when the page is opened from a ticket QR (?v=venue) -->
@@ -127,37 +126,22 @@
             <div class="text-description">
 
     <p><span class="title_content">DATASET <br/></span>
-    Walking routes from the Pudding Mill Lane entrance to five park venues, from
-    OpenStreetMap, routed twice with Valhalla: the shortest walk, and the
-    wheelchair route that avoids steps. The difference is the extra distance a
-    step-free visitor has to travel. Live lift faults come from Transport for
-    London's lift disruption feed and reach the device over MQTT.</p>
+    [placeholder] What the data is and where it comes from.</p>
 
     <p><span class="title_content">DATA DEVICE (Physical)<br/></span>
-    Turn the dial to choose a venue. A needle swings to the extra metres
-    (0 to 500 m), the screen says <span class="fair">FAIR</span> when both routes
-    are the same and <span class="fare">FARE</span> when the step-free way is
-    longer, and a tune rises for FAIR and falls for FARE, so the result never
-    relies on sight alone. Press PRINT for a ticket with a QR code. If a lift
-    that a route depends on breaks, the result changes live.</p>
+    [placeholder] What the physical device shows and how.</p>
 
     <p><span class="title_content">DATA DEVICE (Digital)<br/></span>
-    The <a href="twin/">digital twin</a> shows the same live state as the
-    machine, both routes on a 3D map of the park with turn-by-turn directions,
-    and a What If switch: turn the park lift off and see how far a wheelchair
-    user would have to go round.</p>
+    [placeholder] What the <a href="twin/">digital twin</a> adds.</p>
 
     <p><span class="title_content">HOW TO<br/></span>
-    Turn the dial, read the needle, press PRINT and scan the QR on your ticket
-    to come back to this page for your venue.</p>
+    [placeholder] How to use the device.</p>
 
     <p><span class="title_content">LIMITS<br/></span>
-    Distances come from map data, not a measured walk, and slopes are not in
-    the data. TfL's feed does not cover lifts inside the park.</p>
+    [placeholder] What the data does not cover.</p>
             </div>
             <div class="media">
-                <img src="images/screen_stadium_live_2026-12-08.jpg" alt="The FARE / FAIR screen showing London Stadium: FARE, plus 43 metres, live lift data">
-                <img src="images/ticket_stadium_2026-12-08.jpg" alt="A printed FARE / FAIR ticket from Pudding Mill Lane to London Stadium, FARE, step-free route plus 43 metres, with a QR code">
+                <div class="placeholder-box">Image placeholder</div>
             </div>
         </div>
         <div class="footer">
@@ -174,35 +158,14 @@
     </div>
 
     <script>
-        // Same numbers as the venue table in src/fare_machine/fare_machine.ino
-        const VENUES = {
-            aquatics:  { name: "Aquatics Centre",  shortest: 1113, stepFree: 1292, noLift: 1328 },
-            stadium:   { name: "London Stadium",   shortest: 667,  stepFree: 710,  noLift: 1140 },
-            orbit:     { name: "The Orbit",        shortest: 888,  stepFree: 976,  noLift: null },
-            velopark:  { name: "VeloPark",         shortest: 2226, stepFree: 2260, noLift: null },
-            copperbox: { name: "Copper Box Arena", shortest: 1616, stepFree: 1616, noLift: null }
-        };
-
+        // A ticket QR opens this page with ?v=<venue>; link on to that venue in the twin
         const slug = new URLSearchParams(location.search).get("v");
-        const venue = VENUES[slug];
-        if (venue) {
-            const gap = venue.stepFree - venue.shortest;
-            const result = gap > 0
-                ? `<span class="fare">FARE</span>: the step-free way is ${gap} m longer.`
-                : `<span class="fair">FAIR</span>: the step-free way is the shortest way.`;
-            const liftRow = venue.noLift
-                ? `<tr><th>If the park lift near the Stadium is out</th><td>${venue.noLift} m (+${venue.noLift - venue.shortest} m)</td></tr>`
-                : "";
+        if (slug && /^[a-z0-9-]+$/.test(slug)) {
+            const link = document.createElement("a");
+            link.href = "twin/?v=" + slug;
+            link.textContent = "open the 3D map with directions";
             const box = document.getElementById("ticket");
-            box.innerHTML = `
-                <span class="title_content">YOUR TICKET: Pudding Mill Lane to ${venue.name}</span>
-                <p>${result}</p>
-                <table>
-                    <tr><th>Shortest walk</th><td>${venue.shortest} m</td></tr>
-                    <tr><th>Step-free route</th><td>${venue.stepFree} m</td></tr>
-                    ${liftRow}
-                </table>
-                <p><a href="twin/?v=${slug}">Open the 3D map with directions for this route</a></p>`;
+            box.append("Your ticket: ", link);
             box.style.display = "block";
         }
     </script>
