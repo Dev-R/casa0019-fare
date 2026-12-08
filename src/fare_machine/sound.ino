@@ -13,17 +13,19 @@
  * The buzzer has its own LEDC channel (2, so timer 1). tone() picked the
  * channel next to the servo's, which shares its 50 Hz timer, so each beep
  * changed the servo's frequency and the needle jumped.
+ * The notes are short blocking delays (under half a second in total); the
+ * encoder is on interrupts, so no click is lost while they play.
  */
 
-#define BUZZER_CH 2
+const int BUZZER_CHANNEL = 2;
 
 void setupSound() {
-  ledcAttachChannel(PIN_BUZZER, 2000, 10, BUZZER_CH);
+  ledcAttachChannel(PIN_BUZZER, 2000, 10, BUZZER_CHANNEL);
   ledcWriteTone(PIN_BUZZER, 0);
 }
 
-void beep(int freq, int ms) {
-  ledcWriteTone(PIN_BUZZER, freq);
+void beep(int frequency, int ms) {
+  ledcWriteTone(PIN_BUZZER, frequency);
   delay(ms);
   ledcWriteTone(PIN_BUZZER, 0);
 }
@@ -45,8 +47,8 @@ void resultSound(bool fare) {
 }
 
 void modeSound(bool on) {
-  int freq = on ? 1500 : 500;
-  beep(freq, 80);
+  int frequency = on ? 1500 : 500;
+  beep(frequency, 80);
   delay(60);
-  beep(freq, 80);
+  beep(frequency, 80);
 }

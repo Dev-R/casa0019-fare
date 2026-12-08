@@ -9,16 +9,18 @@
  *
  * Notes:
  * The servo runs from the 5 V rail (4.8 to 6 V only), ground shared with the
- * ESP32. 20 to 160 degrees keeps it off its end stops.
+ * ESP32. 20 to 160 degrees keeps it off its end stops. The dial face printed
+ * for the enclosure must use the same MAX_GAP.
  */
 
 const int ANGLE_FAIR = 20;
 const int ANGLE_FARE = 160;
-const int MAX_GAP = 300;
+const int MAX_GAP = 300;  // metres at full scale
 
 void setupGauge() {
   needle.setPeriodHertz(50);
   needle.attach(PIN_SERVO, 500, 2400);
+  needle.write(ANGLE_FAIR);
 }
 
 void moveNeedle(int gap) {

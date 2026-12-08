@@ -7,36 +7,37 @@
  * the extra distance on a needle gauge, a screen, sounds and a printed ticket.
  *
  * Functionality:
- * - Initialises the screen, gauge servo, buzzer, printer, WiFi and MQTT.
- * - Listens for live TfL lift faults on MQTT; a fault on a lift that a
- *   venue's step-free route needs switches it to the backup route (FARE).
- * - Publishes the machine's state, so the digital twin shows the same thing.
- * - Stores the shared variables and settings used across all tabs.
+ * - Holds the settings, the venue table and the shared state for all tabs.
+ * - Each loop it works out one "view" (venue, extra metres, FAIR or FARE,
+ *   data status) and only updates the outputs when that view changes.
+ * - Live TfL lift faults arrive over MQTT; a fault on a lift that a venue's
+ *   step-free route needs switches it to the backup route (FARE).
+ * - Publishes the view, so the digital twin shows the same thing.
  *
  * Project Structure:
- * - venues.ino       Venue table, lift dependencies, FAIR / FARE result.
- * - dial.ino         Reads the rotary encoder and the PRINT button.
- * - screen.ino       Draws the TFT screen.
+ * - dial.ino         Rotary encoder (interrupts) and the PRINT button.
+ * - screen.ino       Draws the TFT screen, only the parts that changed.
  * - gauge.ino        Moves the needle servo.
  * - sound.ino        Clicks and FAIR / FARE tones on the buzzer.
  * - printer.ino      Prints the ticket with a QR code to the twin.
- * - connections.ino  WiFi, MQTT, lift messages and state publishing.
+ * - connections.ino  WiFi, MQTT, lift messages and publishing to the twin.
  *
  * User Flow:
  * 1. User turns the dial to choose a venue; the screen and needle follow.
  * 2. The machine shows FAIR (no extra distance) or FARE (+N m step free).
  * 3. User presses PRINT: a tune plays and a ticket prints with a QR code
  *    that opens the twin at that venue.
- * 4. If a lift on the route breaks, the result flips live.
- * 5. Holding PRINT for 1 s toggles DEMO: a fake Stratford lift fault.
+ * 4. If a lift on the route breaks, the result flips live, with a tune.
+ * 5. Staff only: holding PRINT for 3 s toggles DEMO (a fake Stratford fault).
  *
  * Notes:
  * - Secrets: copy arduino_secrets.example.h to arduino_secrets.h (git-ignored).
  * - Libraries: Adafruit ILI9341, Adafruit GFX Library, ESP32Servo,
  *   PubSubClient (Nick O'Leary), ArduinoJson (Benoit Blanchon, v7).
- * - Board: ESP32S3 Dev Module, USB CDC On Boot Enabled, PSRAM OPI, Flash 16MB.
+ * - Board: ESP32S3 Dev Module (board package 3.x), USB CDC On Boot Enabled,
+ *   PSRAM OPI, Flash 16MB.
  * - Servo and printer run from the 5 V rail, ground shared with the ESP32.
- * - Route distances are illustrative until the site walk and route table.
+ * - Route distances are illustrative until the site walk.
  */
 
 #include <SPI.h>
@@ -55,11 +56,14 @@
 const char* MQTT_SERVER = "mqtt.cetools.org";
 const int MQTT_PORT = 1884;
 const char* TOPIC_LIFTS = "student/CASA0019/fare-fair/lifts";      // from the bridge
-const char* TOPIC_MACHINE = "student/CASA0019/fare-fair/machine";  // to the twin
-const char* TOPIC_TICKET = "student/CASA0019/fare-fair/ticket";    // to the twin
+const char* TOPIC_MACHINE = "student/CASA0019/fare-fair/machine";  // to the twin, retained
+const char* TOPIC_TICKET = "student/CASA0019/fare-fair/ticket";    // to the twin, one per print
+const char* TOPIC_ONLINE = "student/CASA0019/fare-fair/online";    // "1", or "0" if we drop off
 const char* TWIN_URL = "https://dev-r.github.io/casa0019-fare/?v=";
-const unsigned long STALE_MS = 10UL * 60UL * 1000UL;  // no lift news for 10 min = OFFLINE
-const char* DEMO_STATION = "HUBSRA";                  // Stratford
+const char* UK_TIME = "GMT0BST,M3.5.0/1,M10.5.0";
+
+// The bridge publishes every 2 minutes; after 10 with no news we say OFFLINE
+const unsigned long STALE_MS = 10UL * 60UL * 1000UL;
 
 // A venue and the step-free route to it from Stratford
 struct Venue {
@@ -67,19 +71,37 @@ struct Venue {
   const char* slug;      // used in the QR link and MQTT messages
   int gap;               // extra metres on the step-free route, lifts working
   const char* lift;      // TfL station id whose lift the route needs ("" = none)
+  const char* liftName;  // that station's name, for the screen and ticket
   int faultGap;          // extra metres on the backup route if that lift is out
 };
 
-// Live status of the lift data
+// Distances are illustrative (1 Dec routing test) until the site walk
+const Venue venues[] = {
+  { "Aquatics Centre", "aquatics", 0, "HUBSRA", "Stratford", 241 },
+  { "Copper Box Arena", "copperbox", 136, "", "", 136 },
+  { "London Stadium", "stadium", 0, "HUBSRA", "Stratford", 190 },
+};
+const int VENUE_COUNT = sizeof(venues) / sizeof(venues[0]);
+
+// The station that DEMO pretends has a broken lift
+const char* DEMO_STATION = "HUBSRA";
+
+// Where the lift information comes from right now
 enum LiftStatus { STATUS_OFFLINE, STATUS_LIVE, STATUS_DEMO };
 
-// PRINT button results (see dial.ino)
-#define PRESS_NONE 0
-#define PRESS_SHORT 1
-#define PRESS_LONG 2
+// Everything the visitor can see or hear, worked out in one place
+struct View {
+  int venue;         // index into venues[]
+  int gap;           // extra metres shown
+  bool fare;         // true = FARE, false = FAIR
+  bool affected;     // a lift fault changed this route
+  LiftStatus status;
+};
 
-// Venue table, defined in venues.ino
-extern const Venue venues[];
+// PRINT button results
+const int PRESS_NONE = 0;
+const int PRESS_SHORT = 1;  // released before the hold time: print
+const int PRESS_LONG = 2;   // held: toggle DEMO
 
 // Shared objects
 SPIClass tftSPI(FSPI);
@@ -90,18 +112,17 @@ WiFiClient wifiClient;
 PubSubClient mqtt(wifiClient);
 
 // Shared state
-int venue = 0;                       // index into venues[]
-char liftsOut[96] = "";              // station ids with a lift down, comma separated
-char liftMessage[104] = "";          // first TfL message, for the screen and ticket
-unsigned long lastLiftMs = 0;        // when the last lift message arrived (0 = never)
-bool liftDataError = false;          // the bridge could not reach TfL
-bool demoMode = false;               // fake Stratford fault, toggled by holding PRINT
+int venue = 0;           // chosen venue
+bool demoMode = false;   // fake Stratford fault
+View shown = { -1, 0, false, false, STATUS_OFFLINE };  // what the outputs show now
 String clientId;
 
 void setup() {
   Serial.begin(115200);
-  while (!Serial && millis() < 3000) {
-  }
+#if ARDUINO_USB_CDC_ON_BOOT
+  // On a power bank nobody reads Serial: never let a print stall the machine
+  Serial.setTxTimeoutMs(0);
+#endif
 
   setupDial();
   setupScreen();
@@ -110,50 +131,82 @@ void setup() {
   setupPrinter();
   setupConnections();
 
-  showVenue();
-  Serial.println(F("FARE / FAIR ready: turn the dial, press PRINT, hold PRINT for DEMO"));
+  Serial.println(F("FARE / FAIR ready: turn the dial, press PRINT"));
 }
 
 void loop() {
   updateConnections();
 
-  int movement = readEncoder();
-  if (movement != 0) {
+  // Inputs
+  bool userAction = false;
+  int steps = takeEncoderSteps();
+  if (steps != 0) {
     // Wrap round, so turning past the last venue returns to the first
-    venue = (venue + movement + venueCount()) % venueCount();
+    venue = ((venue + steps) % VENUE_COUNT + VENUE_COUNT) % VENUE_COUNT;
     clickSound();
-    showVenue();
+    userAction = true;
   }
 
   int press = readPrintButton();
-  if (press == PRESS_SHORT) {
-    bool fare = isFare();
-    Serial.printf("printing %s ticket for %s\n", fare ? "FARE" : "FAIR", venues[venue].name);
-    resultSound(fare);
-    publishTicket();
-    printTicket();
-    Serial.println(F("done"));
-  } else if (press == PRESS_LONG) {
+  if (press == PRESS_LONG) {
     demoMode = !demoMode;
-    Serial.printf("demo %s\n", demoMode ? "on" : "off");
     modeSound(demoMode);
-    showVenue();
+    userAction = true;
   }
 
-  // Redraw if the lift data went stale since the last screen update
-  static LiftStatus shownStatus = STATUS_OFFLINE;
-  if (liftStatus() != shownStatus) {
-    shownStatus = liftStatus();
-    showVenue();
+  // Outputs: only touched when what they should show has changed
+  View now = currentView();
+  if (!sameView(now, shown)) {
+    // A flip the visitor did not cause (a live fault) gets its own tune
+    if (!userAction && shown.venue >= 0 && now.fare != shown.fare) {
+      resultSound(now.fare);
+    }
+    moveNeedle(now.gap);
+    drawView(now, shown);
+    publishMachine(now);
+    Serial.printf("%s: %s +%d m, %s\n", venues[now.venue].name, now.fare ? "FARE" : "FAIR",
+                  now.gap, statusName(now.status));
+    shown = now;
+  }
+
+  if (press == PRESS_SHORT) {
+    resultSound(now.fare);
+    publishTicket(now);
+    printTicket(now);
+    takeEncoderSteps();  // ignore any turning while the ticket printed
   }
 }
 
-// Update every output for the current venue and tell the twin
-void showVenue() {
-  int gap = currentGap();
-  moveNeedle(gap);
-  drawVenue();
-  publishMachine();
-  Serial.printf("venue %s, gap %d m, %s, status %s\n", venues[venue].name, gap,
-                isFare() ? "FARE" : "FAIR", statusName(liftStatus()));
+// Is this station's lift out, by DEMO or by fresh live data?
+bool liftIsOut(const char* station) {
+  if (station[0] == '\0') {
+    return false;
+  }
+  if (demoMode && strcmp(station, DEMO_STATION) == 0) {
+    return true;
+  }
+  return liftDataFresh() && liftReportedOut(station);
+}
+
+// Work out what the machine should show right now
+View currentView() {
+  const Venue& v = venues[venue];
+  View view;
+  view.venue = venue;
+  view.affected = liftIsOut(v.lift);
+  view.gap = view.affected ? v.faultGap : v.gap;
+  view.fare = view.gap > 0;
+  view.status = demoMode ? STATUS_DEMO : (liftDataFresh() ? STATUS_LIVE : STATUS_OFFLINE);
+  return view;
+}
+
+bool sameView(const View& a, const View& b) {
+  return a.venue == b.venue && a.gap == b.gap && a.fare == b.fare
+         && a.affected == b.affected && a.status == b.status;
+}
+
+const char* statusName(LiftStatus status) {
+  if (status == STATUS_LIVE) return "LIVE";
+  if (status == STATUS_DEMO) return "DEMO";
+  return "OFFLINE";
 }

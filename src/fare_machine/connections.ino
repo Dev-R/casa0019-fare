@@ -2,41 +2,60 @@
  * connections.ino
  *
  * Purpose:
- * Handles WiFi and MQTT for the FARE / FAIR machine without blocking the
- * dial, so the machine keeps working while it reconnects.
+ * Handles WiFi and MQTT for the FARE / FAIR machine, and keeps the latest
+ * lift faults from the bridge.
  *
  * Functionality:
- * - Joins SECRET_SSID, then tries SECRET_SSID1 (backup) every 15 s if down.
- * - Connects to the CE lab broker, subscribes to the lift topic, retries
- *   every 5 s if down.
- * - Reads the bridge's lift message (JSON) and redraws if the result changes.
- * - Publishes the machine state (retained) and each ticket for the twin.
+ * - Joins SECRET_SSID; if that fails for 15 s it tries SECRET_SSID1 (backup),
+ *   then swaps back, and so on.
+ * - Connects to the CE lab broker and subscribes to the lift topic. A failed
+ *   attempt waits longer before the next one (5 s up to 60 s), because each
+ *   attempt can hold the loop for a few seconds.
+ * - The message callback only stores what arrived. The main loop notices the
+ *   change and updates the outputs, so nothing is drawn, played or published
+ *   from inside the callback (it can run in the middle of a ticket).
+ * - Publishes the view (retained) and each ticket for the twin, and a
+ *   last-will "0" on the online topic so the twin knows if the machine drops.
  *
  * Notes:
  * Based on my CASA0016 mqtt_v1_hello (itself from Duncan Wilson's CASA0014
  * workshop sketch, CASA, UCL). Ported to the ESP32's WiFi.h.
+ * Lift message from the bridge (src/bridge/lift_bridge.js), for example:
+ * {"t":1796740330,"src":"tfl","out":["HUBSRA"],"n":1,"all":24,"msg":"..."}
  */
 
+const unsigned long WIFI_RETRY_MS = 15000;
+const unsigned long MQTT_RETRY_MIN_MS = 5000;
+const unsigned long MQTT_RETRY_MAX_MS = 60000;
+
+// Latest lift data
+const int MAX_LIFTS_OUT = 4;  // the bridge sends at most 4 station ids
+char liftsOut[MAX_LIFTS_OUT][16];
+int liftsOutCount = 0;
+unsigned long lastLiftMs = 0;  // when the last message arrived (0 = never)
+bool liftDataBad = true;       // the bridge had an error, or the message was old
+
 unsigned long lastWifiTry = 0, lastMqttTry = 0;
+unsigned long mqttRetryMs = MQTT_RETRY_MIN_MS;
 bool useBackupWifi = false;
+bool wifiWasUp = false;
 
 void setupConnections() {
-  WiFi.mode(WIFI_STA);
-
   // Unique id per board. Read the factory MAC from eFuse:
   // WiFi.macAddress() returns zeros until WiFi has started on the ESP32.
   uint64_t mac = ESP.getEfuseMac();
-  char macStr[13];
-  sprintf(macStr, "%04X%08X", (uint16_t)(mac >> 32), (uint32_t)mac);
-  clientId = "FareFair_" + String(macStr);
+  char macText[13];
+  snprintf(macText, sizeof(macText), "%04X%08X", (uint16_t)(mac >> 32), (uint32_t)mac);
+  clientId = "FareFair_" + String(macText);
 
   mqtt.setServer(MQTT_SERVER, MQTT_PORT);
-  mqtt.setCallback(onMessage);
+  mqtt.setCallback(onLiftMessage);
   mqtt.setBufferSize(512);
-  mqtt.setKeepAlive(30);
-  mqtt.setSocketTimeout(3);  // a failed connect blocks the dial for 3 s at most
+  mqtt.setKeepAlive(60);     // a ticket blocks for about 15 s
+  mqtt.setSocketTimeout(3);  // a failed connect holds the loop for 3 s at most
 
-  configTime(0, 0, "pool.ntp.org");  // UTC, to check how old a lift message is
+  WiFi.mode(WIFI_STA);
+  configTzTime(UK_TIME, "pool.ntp.org");  // clock for the ticket and for message age
   startWifi();
 }
 
@@ -50,19 +69,34 @@ void startWifi() {
   lastWifiTry = millis();
 }
 
+// Call every loop: reconnects when needed and lets MQTT deliver messages
 void updateConnections() {
-  if (WiFi.status() != WL_CONNECTED) {
-    if (millis() - lastWifiTry > 15000) {
-      useBackupWifi = !useBackupWifi;  // alternate main and backup networks
+  bool wifiUp = WiFi.status() == WL_CONNECTED;
+  if (wifiUp != wifiWasUp) {
+    wifiWasUp = wifiUp;
+    if (wifiUp) {
+      Serial.print(F("WiFi: connected, IP "));
+      Serial.print(WiFi.localIP());
+      Serial.print(F(", signal "));
+      Serial.print(WiFi.RSSI());
+      Serial.println(F(" dBm"));
+    } else {
+      Serial.println(F("WiFi: lost"));
+    }
+  }
+
+  if (!wifiUp) {
+    if (millis() - lastWifiTry > WIFI_RETRY_MS) {
+      useBackupWifi = !useBackupWifi;
       startWifi();
     }
     return;
   }
 
   if (!mqtt.connected()) {
-    if (millis() - lastMqttTry > 5000) {
-      lastMqttTry = millis();
+    if (lastMqttTry == 0 || millis() - lastMqttTry > mqttRetryMs) {
       connectMQTT();
+      lastMqttTry = millis();
     }
     return;
   }
@@ -70,76 +104,99 @@ void updateConnections() {
 }
 
 void connectMQTT() {
-  Serial.print(F("WiFi: connected, IP "));
-  Serial.println(WiFi.localIP());
   Serial.print(F("MQTT: connecting as "));
   Serial.println(clientId);
-  if (mqtt.connect(clientId.c_str(), SECRET_MQTTUSER, SECRET_MQTTPASS)) {
+  // Last will: the broker publishes "0" for us if the machine disappears
+  if (mqtt.connect(clientId.c_str(), SECRET_MQTTUSER, SECRET_MQTTPASS, TOPIC_ONLINE, 1, true, "0")) {
     Serial.println(F("MQTT: connected"));
-    mqtt.subscribe(TOPIC_LIFTS);  // the retained message arrives straight away
-    publishMachine();
+    mqttRetryMs = MQTT_RETRY_MIN_MS;
+    mqtt.publish(TOPIC_ONLINE, "1", true);
+    mqtt.subscribe(TOPIC_LIFTS);  // the retained lift message arrives straight away
+    publishMachine(shown);
   } else {
     Serial.print(F("MQTT: failed, state "));
     Serial.print(mqtt.state());
     Serial.println(F(" (-2 = can't reach broker, 4 = wrong user/password, 5 = not allowed)"));
+    mqttRetryMs = min(mqttRetryMs * 2, MQTT_RETRY_MAX_MS);
   }
 }
 
-// Lift message from the bridge, for example:
-// {"t":1796740330,"src":"tfl","out":["HUBSRA"],"n":1,"all":24,"msg":"Stratford: ..."}
-void onMessage(char* topic, byte* payload, unsigned int length) {
+// Store the lift faults. No drawing, sound or publishing in here.
+void onLiftMessage(char* topic, byte* payload, unsigned int length) {
   JsonDocument doc;
-  if (deserializeJson(doc, payload, length)) {
-    Serial.println(F("lifts: bad JSON, ignored"));
+  DeserializationError error = deserializeJson(doc, (const char*)payload, length);
+  if (error) {
+    Serial.print(F("lifts: bad JSON, ignored: "));
+    Serial.println(error.c_str());
     return;
   }
-
-  bool fareBefore = isFare();
-  LiftStatus statusBefore = liftStatus();
 
   // A retained message can be hours old if the bridge stopped: check its time
-  long sent = doc["t"] | 0L;
+  long sentAt = doc["t"] | 0L;
   time_t now = time(nullptr);
-  bool old = now > 1000000000 && sent > 0 && now - sent > (long)(STALE_MS / 1000);
-  const char* src = doc["src"] | "error";
-  liftDataError = old || strcmp(src, "error") == 0;
+  bool clockSet = now > 1700000000;
+  bool old = clockSet && sentAt > 0 && (long)now - sentAt > (long)(STALE_MS / 1000);
+  const char* source = doc["src"] | "error";
 
-  liftsOut[0] = '\0';
+  liftsOutCount = 0;
   for (JsonVariant id : doc["out"].as<JsonArray>()) {
-    strlcat(liftsOut, id | "", sizeof(liftsOut));
-    strlcat(liftsOut, ",", sizeof(liftsOut));
+    if (liftsOutCount < MAX_LIFTS_OUT) {
+      strlcpy(liftsOut[liftsOutCount++], id | "", sizeof(liftsOut[0]));
+    }
   }
-  strlcpy(liftMessage, doc["msg"] | "", sizeof(liftMessage));
+  liftDataBad = old || strcmp(source, "error") == 0;
   lastLiftMs = millis();
 
-  Serial.printf("lifts: src %s, out [%s]%s\n", src, liftsOut, old ? " (old, ignored)" : "");
-
-  // Only redraw and sound when something the visitor sees has changed
-  if (isFare() != fareBefore || liftStatus() != statusBefore) {
-    resultSound(isFare());
-    showVenue();
-  }
+  Serial.printf("lifts: src %s, %d near the park%s\n", source, liftsOutCount,
+                old ? " (old message, not used)" : "");
 }
 
-// Machine state for the twin (retained, so the twin gets it on connect)
-void publishMachine() {
-  if (!mqtt.connected()) {
+// True while we hold a recent, good lift message
+bool liftDataFresh() {
+  return lastLiftMs != 0 && !liftDataBad && millis() - lastLiftMs <= STALE_MS;
+}
+
+// Is this station id in the latest list of faults?
+bool liftReportedOut(const char* station) {
+  for (int i = 0; i < liftsOutCount; i++) {
+    if (strcmp(liftsOut[i], station) == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// The view for the twin (retained, so the twin gets it as soon as it connects)
+void publishMachine(const View& view) {
+  if (!mqtt.connected() || view.venue < 0) {
     return;
   }
-  char msg[160];
-  snprintf(msg, sizeof(msg), "{\"venue\":\"%s\",\"result\":\"%s\",\"gap\":%d,\"status\":\"%s\",\"liftOut\":%s}",
-           venues[venue].slug, isFare() ? "FARE" : "FAIR", currentGap(),
-           statusName(liftStatus()), routeAffected() ? "true" : "false");
-  mqtt.publish(TOPIC_MACHINE, msg, true);
+  JsonDocument doc;
+  doc["venue"] = venues[view.venue].slug;
+  doc["result"] = view.fare ? "FARE" : "FAIR";
+  doc["gap"] = view.gap;
+  doc["status"] = statusName(view.status);
+  doc["liftOut"] = view.affected;
+  char message[160];
+  serializeJson(doc, message, sizeof(message));
+  mqtt.publish(TOPIC_MACHINE, message, true);
 }
 
 // One message per printed ticket, so the twin can count use
-void publishTicket() {
+void publishTicket(const View& view) {
   if (!mqtt.connected()) {
     return;
   }
-  char msg[96];
-  snprintf(msg, sizeof(msg), "{\"venue\":\"%s\",\"result\":\"%s\",\"gap\":%d}",
-           venues[venue].slug, isFare() ? "FARE" : "FAIR", currentGap());
-  mqtt.publish(TOPIC_TICKET, msg);
+  JsonDocument doc;
+  doc["venue"] = venues[view.venue].slug;
+  doc["result"] = view.fare ? "FARE" : "FAIR";
+  doc["gap"] = view.gap;
+  doc["status"] = statusName(view.status);
+  time_t now = time(nullptr);
+  if (now > 1700000000) {
+    doc["t"] = (long)now;
+  }
+  char message[160];
+  serializeJson(doc, message, sizeof(message));
+  mqtt.publish(TOPIC_TICKET, message);
 }

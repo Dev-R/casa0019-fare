@@ -2,83 +2,121 @@
  * screen.ino
  *
  * Purpose:
- * Draws the venue, the FAIR / FARE result and the live status on the TFT.
+ * Draws the venue, the FAIR / FARE result and the data status on the TFT.
  *
  * Functionality:
- * - Top bar: start point and data status (LIVE, DEMO or OFFLINE).
- * - Venue name, a large FAIR (teal) or FARE (orange) box with the extra metres.
- * - The lift fault behind a FARE, or "Step-free route open".
- * - Controls hint at the bottom.
+ * - Fixed parts (start point, controls hint) are drawn once.
+ * - drawView() repaints only the parts whose content changed, so turning
+ *   the dial does not flash the whole screen.
+ * - Top right badge: LIVE, DEMO or OFFLINE.
+ * - Result box: FAIR or FARE with the extra metres, then the reason in words.
  *
  * Notes:
- * Colours keep white text above 4.5:1 contrast on both result boxes.
+ * - Nothing the visitor has to read is smaller than text size 2 (12 x 16 px).
+ * - Fill colours are chosen for white text: contrast 6.3:1 on the teal and
+ *   5.7:1 on the orange (WCAG AA needs 4.5:1). Check again if they change.
+ * - The result is never colour alone: the word, the metres, the needle and
+ *   the tune all carry it.
+ * - Screen is 320 x 240 in rotation 1. Size 2 text fits 24 characters
+ *   between the 12 px margins.
  */
 
-#define NAVY 0x08A5
-#define WHITE 0xFFFF
-#define GREY 0xBDF7
-#define TEAL 0x0534
-#define ORANGE 0xFB45
+const uint16_t NAVY = 0x08A5;    // background
+const uint16_t WHITE = 0xFFFF;
+const uint16_t GREY = 0xBDF7;    // secondary text on navy
+const uint16_t TEAL = 0x036D;    // FAIR and LIVE, rgb(0, 108, 104)
+const uint16_t ORANGE = 0xB220;  // FARE and DEMO, rgb(176, 68, 0)
+
+const int MARGIN = 12;
 
 void setupScreen() {
   tftSPI.begin(PIN_TFT_SCK, PIN_TFT_MISO, PIN_TFT_MOSI, PIN_TFT_CS);
   tft.begin(4000000);
   tft.setRotation(1);
   tft.setTextWrap(false);
+
+  // Fixed parts
   tft.fillScreen(NAVY);
+  tft.setTextSize(2);
+  tft.setTextColor(GREY);
+  tft.setCursor(MARGIN, 8);
+  tft.print("FROM STRATFORD");
+  tft.setCursor(MARGIN, 216);
+  tft.print("Turn: venue");
+  tft.setCursor(152, 216);
+  tft.print("Press: ticket");
 }
 
-void drawVenue() {
-  const Venue& v = venues[venue];
-  bool fare = isFare();
-  LiftStatus status = liftStatus();
+// Repaint the parts of the screen that differ between old and now
+void drawView(const View& now, const View& old) {
+  bool all = old.venue < 0;  // first draw
 
-  tft.fillScreen(NAVY);
+  if (all || now.status != old.status) {
+    drawBadge(now.status);
+  }
+  if (all || now.venue != old.venue) {
+    drawName(venues[now.venue].name);
+  }
+  if (all || now.gap != old.gap || now.fare != old.fare) {
+    drawResult(now.fare, now.gap);
+  }
+  drawReason(now);
+}
 
-  // Top bar
-  tft.setTextSize(1);
-  tft.setTextColor(GREY);
-  tft.setCursor(12, 12);
-  tft.print("FROM STRATFORD");
-  uint16_t statusColour = status == STATUS_LIVE ? TEAL : (status == STATUS_DEMO ? ORANGE : GREY);
-  tft.fillRoundRect(240, 6, 70, 18, 4, statusColour);
-  tft.setTextColor(status == STATUS_OFFLINE ? NAVY : WHITE);
-  tft.setCursor(250, 11);
-  tft.print(statusName(status));
-
-  // Venue
-  tft.setTextColor(WHITE);
-  tft.setTextSize(3);
-  tft.setCursor(12, 44);
-  tft.print(v.name);
-
-  // Result box
-  tft.fillRoundRect(12, 88, 296, 70, 8, fare ? ORANGE : TEAL);
-  tft.setTextSize(4);
-  tft.setCursor(28, 106);
-  tft.print(fare ? "FARE" : "FAIR");
+void drawBadge(LiftStatus status) {
+  uint16_t fill = status == STATUS_LIVE ? TEAL : (status == STATUS_DEMO ? ORANGE : GREY);
+  tft.fillRoundRect(216, 4, 92, 24, 4, fill);
   tft.setTextSize(2);
-  tft.setCursor(170, 114);
-  tft.printf("+%d m", currentGap());
+  tft.setTextColor(status == STATUS_OFFLINE ? NAVY : WHITE);
+  // Centre the word in the badge (each character is 12 px wide)
+  const char* word = statusName(status);
+  tft.setCursor(216 + (92 - (int)strlen(word) * 12) / 2, 8);
+  tft.print(word);
+}
 
-  // Why
-  tft.setTextSize(1);
-  tft.setCursor(12, 172);
-  if (routeAffected()) {
-    tft.setTextColor(ORANGE);
-    tft.print("LIFT OUT: ");
-    tft.setTextColor(WHITE);
-    tft.print(demoMode ? "Stratford (demo)" : liftMessage);
-  } else if (status == STATUS_OFFLINE) {
-    tft.setTextColor(GREY);
-    tft.print("No live lift data: showing usual routes");
+void drawName(const char* name) {
+  tft.fillRect(0, 38, 320, 28, NAVY);
+  tft.setTextSize(3);
+  tft.setTextColor(WHITE);
+  tft.setCursor(MARGIN, 40);
+  tft.print(name);
+}
+
+void drawResult(bool fare, int gap) {
+  tft.fillRoundRect(MARGIN, 76, 296, 70, 8, fare ? ORANGE : TEAL);
+  tft.setTextColor(WHITE);
+  tft.setTextSize(4);
+  tft.setCursor(28, 95);
+  tft.print(fare ? "FARE" : "FAIR");
+  tft.setTextSize(3);
+  tft.setCursor(172, 99);
+  tft.printf("+%d m", gap);
+}
+
+// Two lines that say why, in plain words
+void drawReason(const View& now) {
+  const Venue& v = venues[now.venue];
+  char line1[25] = "";
+  const char* line2 = "";
+
+  if (now.affected) {
+    snprintf(line1, sizeof(line1), "Lift out: %s", v.liftName);
+    line2 = now.status == STATUS_DEMO ? "Demo fault, not real" : "Backup route in use";
+  } else if (now.status == STATUS_OFFLINE) {
+    snprintf(line1, sizeof(line1), "No live lift data");
+    line2 = "Showing usual routes";
+  } else if (now.gap > 0) {
+    snprintf(line1, sizeof(line1), "Step-free way is longer");
   } else {
-    tft.setTextColor(WHITE);
-    tft.print("Step-free route open");
+    snprintf(line1, sizeof(line1), "Step-free way is open");
   }
 
-  // Controls
+  tft.fillRect(0, 154, 320, 40, NAVY);
+  tft.setTextSize(2);
+  tft.setTextColor(WHITE);
+  tft.setCursor(MARGIN, 156);
+  tft.print(line1);
   tft.setTextColor(GREY);
-  tft.setCursor(12, 222);
-  tft.print("TURN: VENUE   PRESS: TICKET   HOLD: DEMO");
+  tft.setCursor(MARGIN, 176);
+  tft.print(line2);
 }

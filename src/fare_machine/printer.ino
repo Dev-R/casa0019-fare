@@ -6,31 +6,44 @@
  *
  * Functionality:
  * - Raw ESC/POS commands over serial (no library), as in printer_v2_qr.
+ * - The ticket is printed from one View, so it cannot change half way if a
+ *   lift message arrives while it prints.
  * - The QR code is made on the ESP32 (ESP-IDF qrcode component) and printed
  *   as a bitmap; it opens the twin at this venue.
  *
  * Notes:
- * HEATING_DOTS is kept at 3: higher values draw over 2 A and trip the supply.
- * Printer TX is not connected (5 V logic).
+ * - HEATING_DOTS stays at 3: higher values draw over 2 A and trip the supply.
+ * - Printer TX is not connected (5 V logic).
+ * - Printing blocks for about 15 s. mqtt.loop() is called between lines to
+ *   keep the broker connection alive; its callback only stores data.
  */
 
-#define PRINTER_BAUD 9600
-#define HEATING_DOTS 3
-#define HEATING_TIME 80
-#define HEATING_INTERVAL 40
-#define BITMAP_DELAY 300
-#define IMG_W 384
-#define BYTES_PER_ROW (IMG_W / 8)
-#define QR_SCALE 7
-#define MAX_H 300
+const int PRINTER_BAUD = 9600;
+const uint8_t HEATING_DOTS = 3;
+const uint8_t HEATING_TIME = 80;
+const uint8_t HEATING_INTERVAL = 40;
+const int LINE_DELAY_MS = 250;
+const int BITMAP_DELAY_MS = 300;  // between 8-row chunks; raise if it stalls
 
-uint8_t bitmap[BYTES_PER_ROW * MAX_H];
-int imgH = 0;
+const int PAPER_DOTS = 384;       // 58 mm paper
+const int BYTES_PER_ROW = PAPER_DOTS / 8;
+const int QR_SCALE = 7;           // dots per QR module
+const int QR_MAX_ROWS = 300;
+
+uint8_t qrBitmap[BYTES_PER_ROW * QR_MAX_ROWS];
+int qrRows = 0;
 
 void setupPrinter() {
   printer.begin(PRINTER_BAUD, SERIAL_8N1, -1, PIN_PRINTER_TX);
 }
 
+void printerCommand(uint8_t a, uint8_t b, uint8_t c) {
+  printer.write(a);
+  printer.write(b);
+  printer.write(c);
+}
+
+// Wake, reset, then set the heating: ESC 7 dots time interval
 void configurePrinter() {
   printer.write((uint8_t)0xFF);
   printer.flush();
@@ -39,112 +52,136 @@ void configurePrinter() {
   printer.write((uint8_t)0x40);
   printer.flush();
   delay(200);
-  printer.write((uint8_t)0x1B);
-  printer.write((uint8_t)0x37);
-  printer.write((uint8_t)HEATING_DOTS);
-  printer.write((uint8_t)HEATING_TIME);
-  printer.write((uint8_t)HEATING_INTERVAL);
+  printerCommand(0x1B, 0x37, HEATING_DOTS);
+  printer.write(HEATING_TIME);
+  printer.write(HEATING_INTERVAL);
   printer.flush();
   delay(200);
 }
 
-void printerAlign(uint8_t a) {
-  printer.write((uint8_t)0x1B);
-  printer.write((uint8_t)0x61);
-  printer.write(a);
+void printerAlignCentre() {
+  printerCommand(0x1B, 0x61, 1);
 }
 
 void printerBold(bool on) {
-  printer.write((uint8_t)0x1B);
-  printer.write((uint8_t)0x45);
-  printer.write((uint8_t)on);
+  printerCommand(0x1B, 0x45, on ? 1 : 0);
 }
 
-void printerTextSize(uint8_t s) {
-  printer.write((uint8_t)0x1D);
-  printer.write((uint8_t)0x21);
-  printer.write(s);
+// 0x00 normal, 0x11 double, 0x22 triple (width and height)
+void printerTextSize(uint8_t size) {
+  printerCommand(0x1D, 0x21, size);
 }
 
-void printLine(const char* t) {
-  printer.println(t);
+void printLine(const char* text) {
+  printer.println(text);
   printer.flush();
-  delay(250);
-  mqtt.loop();  // keep the broker connection alive during a long print
+  delay(LINE_DELAY_MS);
+  mqtt.loop();
 }
 
-// QR to bitmap: 1 = black, MSB is the leftmost dot
+// One black dot in the bitmap; the MSB is the leftmost dot
 void setDot(int x, int y) {
-  bitmap[y * BYTES_PER_ROW + x / 8] |= (0x80 >> (x % 8));
+  qrBitmap[y * BYTES_PER_ROW + x / 8] |= (0x80 >> (x % 8));
 }
 
+// Called by esp_qrcode_generate: scale the code up and centre it on the paper
 void drawQr(esp_qrcode_handle_t qr) {
-  int n = esp_qrcode_get_size(qr);
-  int px = n * QR_SCALE;
-  imgH = min(px, MAX_H);
-  int left = (IMG_W - px) / 2;
-  memset(bitmap, 0, sizeof(bitmap));
-  for (int my = 0; my < n; my++)
-    for (int mx = 0; mx < n; mx++)
-      if (esp_qrcode_get_module(qr, mx, my))
-        for (int dy = 0; dy < QR_SCALE; dy++)
-          for (int dx = 0; dx < QR_SCALE; dx++)
-            if (my * QR_SCALE + dy < MAX_H) setDot(left + mx * QR_SCALE + dx, my * QR_SCALE + dy);
+  int modules = esp_qrcode_get_size(qr);
+  int size = modules * QR_SCALE;
+  int left = (PAPER_DOTS - size) / 2;
+  qrRows = min(size, QR_MAX_ROWS);
+  memset(qrBitmap, 0, sizeof(qrBitmap));
+
+  for (int my = 0; my < modules; my++) {
+    for (int mx = 0; mx < modules; mx++) {
+      if (!esp_qrcode_get_module(qr, mx, my)) {
+        continue;
+      }
+      for (int dy = 0; dy < QR_SCALE; dy++) {
+        int y = my * QR_SCALE + dy;
+        if (y >= QR_MAX_ROWS) {
+          continue;
+        }
+        for (int dx = 0; dx < QR_SCALE; dx++) {
+          setDot(left + mx * QR_SCALE + dx, y);
+        }
+      }
+    }
+  }
 }
 
-void makeQr(const char* text) {
-  esp_qrcode_config_t cfg = ESP_QRCODE_CONFIG_DEFAULT();
-  cfg.display_func = drawQr;
-  cfg.max_qrcode_version = 6;
-  cfg.qrcode_ecc_level = ESP_QRCODE_ECC_MED;
-  esp_qrcode_generate(&cfg, text);
+bool makeQr(const char* text) {
+  esp_qrcode_config_t config = ESP_QRCODE_CONFIG_DEFAULT();
+  config.display_func = drawQr;
+  config.max_qrcode_version = 6;                 // up to 41 x 41 modules: fits 300 rows
+  config.qrcode_ecc_level = ESP_QRCODE_ECC_MED;  // survives a smudge
+  qrRows = 0;
+  return esp_qrcode_generate(&config, text) == ESP_OK && qrRows > 0;
 }
 
-void printBitmap() {
-  for (int y = 0; y < imgH; y += 8) {
-    int rows = min(8, imgH - y);
+// DC2 * rows bytesPerRow data, 8 rows at a time so the printer keeps up
+void printQr() {
+  for (int y = 0; y < qrRows; y += 8) {
+    int rows = min(8, qrRows - y);
     printer.write((uint8_t)0x12);
     printer.write((uint8_t)0x2A);
     printer.write((uint8_t)rows);
     printer.write((uint8_t)BYTES_PER_ROW);
-    printer.write(bitmap + y * BYTES_PER_ROW, rows * BYTES_PER_ROW);
+    printer.write(qrBitmap + y * BYTES_PER_ROW, rows * BYTES_PER_ROW);
     printer.flush();
-    delay(BITMAP_DELAY);
+    delay(BITMAP_DELAY_MS);
+    mqtt.loop();
   }
 }
 
-void printTicket() {
-  const Venue& v = venues[venue];
-  bool fare = isFare();
+void printTicket(const View& view) {
+  const Venue& v = venues[view.venue];
   char line[72];
 
   snprintf(line, sizeof(line), "%s%s", TWIN_URL, v.slug);
-  makeQr(line);
+  bool hasQr = makeQr(line);
+  Serial.printf("printing %s ticket for %s%s\n", view.fare ? "FARE" : "FAIR", v.name,
+                hasQr ? "" : " (QR failed)");
 
   configurePrinter();
-  printerAlign(1);
+  printerAlignCentre();
   printerBold(true);
   printerTextSize(0x11);
   printLine("FARE / FAIR");
   printerTextSize(0x00);
   printerBold(false);
-  snprintf(line, sizeof(line), "Stratford -> %s", v.name);
+
+  snprintf(line, sizeof(line), "Stratford to %s", v.name);
   printLine(line);
   printerTextSize(0x22);
-  printLine(fare ? "FARE" : "FAIR");
+  printLine(view.fare ? "FARE" : "FAIR");
   printerTextSize(0x00);
-  snprintf(line, sizeof(line), "Step-free route: +%d m", currentGap());
+  snprintf(line, sizeof(line), "Step-free route: +%d m", view.gap);
   printLine(line);
-  if (routeAffected()) {
-    printLine(demoMode ? "Lift out: Stratford (demo)" : "Lift out on the usual route");
+
+  if (view.affected) {
+    snprintf(line, sizeof(line), "Lift out: %s%s", v.liftName,
+             view.status == STATUS_DEMO ? " (demo)" : "");
+    printLine(line);
   }
-  snprintf(line, sizeof(line), "Lift data: %s", statusName(liftStatus()));
+  snprintf(line, sizeof(line), "Lift data: %s", statusName(view.status));
   printLine(line);
+
+  // Date and time, once the clock has been set over WiFi
+  struct tm now;
+  if (getLocalTime(&now, 0)) {
+    strftime(line, sizeof(line), "%d %b %Y %H:%M", &now);
+    printLine(line);
+  }
+
   printLine("");
-  printBitmap();
+  if (hasQr) {
+    printQr();
+    printLine("");
+    printLine("Scan for the map and What If");
+  }
   printLine("");
-  printLine("Scan for the map and What If");
   printLine("");
   printLine("");
-  printLine("");
+  Serial.println(F("ticket done"));
 }
