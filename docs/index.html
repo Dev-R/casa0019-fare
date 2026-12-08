@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<!--
+  Data Device Information leaflet for FARE / FAIR.
+  Layout and class names follow the module template by vsigno:
+  https://codepen.io/vsigno/pen/bGJKRYz
+  The ticket QR opens this page with ?v=<venue>; the "Your ticket" block
+  then shows that venue's routes. Venue numbers match src/fare_machine.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FARE / FAIR - Data Device</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+            line-height: 1.45;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: auto auto auto auto;
+            gap: 1px;
+            padding: 1px;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 70vw;
+            margin: 0 auto;
+        }
+        .title, .footer {
+            grid-column: 1 / -1;
+            background-color: #0b2545; /* navy, as the machine's screen */
+            color: #fff;
+            padding-left: 10px;
+        }
+        .title p {
+            margin-top: 0;
+        }
+        .ticket {
+            grid-column: 1 / -1;
+            padding: 10px;
+            background-color: #fff4e5;
+            color: #000;
+            display: none;
+        }
+        .ticket table {
+            border-collapse: collapse;
+            margin-top: 6px;
+        }
+        .ticket td, .ticket th {
+            text-align: left;
+            padding: 3px 12px 3px 0;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background-color: #e6f2f1;
+            color: #000;
+        }
+        .text-description {
+            word-wrap: break-word;
+            padding: 10px;
+        }
+        .media {
+            display: grid;
+            grid-template-rows: auto auto;
+            padding: 4px;
+            gap: 5px;
+            align-items: start;
+        }
+        .footer {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            background-color: #006c68; /* the machine's FAIR teal */
+            color: #fff;
+        }
+        .footer > div {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        img, video {
+            max-width: 100%;
+            height: auto;
+        }
+        a {
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .text-description a, .ticket a {
+            color: #00504d;
+        }
+        .title_content {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .fare { color: #b04400; font-weight: bold; }
+        .fair { color: #006c68; font-weight: bold; }
+        @media (max-width: 700px) {
+            .grid-container { width: 100vw; }
+            .content { grid-template-columns: 1fr; }
+            .footer { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-container">
+        <div class="title">
+            <h1>FARE / FAIR</h1>
+            <p>How much further is the step-free way? A ticket machine for Queen Elizabeth Olympic Park.</p>
+        </div>
+
+        <!-- Shown only when the page is opened from a ticket QR (?v=venue) -->
+        <div class="ticket" id="ticket" aria-live="polite"></div>
+
+        <div class="content">
+            <div class="text-description">
+
+    <p><span class="title_content">DATASET <br/></span>
+    Walking routes from the Pudding Mill Lane entrance to five park venues, from
+    OpenStreetMap, routed twice with Valhalla: the shortest walk, and the
+    wheelchair route that avoids steps. The difference is the extra distance a
+    step-free visitor has to travel. Live lift faults come from Transport for
+    London's lift disruption feed and reach the device over MQTT.</p>
+
+    <p><span class="title_content">DATA DEVICE (Physical)<br/></span>
+    Turn the dial to choose a venue. A needle swings to the extra metres
+    (0 to 500 m), the screen says <span class="fair">FAIR</span> when both routes
+    are the same and <span class="fare">FARE</span> when the step-free way is
+    longer, and a tune rises for FAIR and falls for FARE, so the result never
+    relies on sight alone. Press PRINT for a ticket with a QR code. If a lift
+    that a route depends on breaks, the result changes live.</p>
+
+    <p><span class="title_content">DATA DEVICE (Digital)<br/></span>
+    The digital twin shows the same live state as the machine, the routes on a
+    3D model of the park, and a What If mode: switch a lift or a path off and
+    see how far a wheelchair user would have to go round.</p>
+
+    <p><span class="title_content">HOW TO<br/></span>
+    Turn the dial, read the needle, press PRINT and scan the QR on your ticket
+    to come back to this page for your venue.</p>
+
+    <p><span class="title_content">LIMITS<br/></span>
+    Distances come from map data, not a measured walk, and slopes are not in
+    the data. TfL's feed does not cover lifts inside the park.</p>
+            </div>
+            <div class="media">
+                <img src="images/screen_stadium_live_2026-12-08.jpg" alt="The FARE / FAIR screen showing London Stadium: FARE, plus 43 metres, live lift data">
+                <img src="images/ticket_stadium_2026-12-08.jpg" alt="A printed FARE / FAIR ticket from Pudding Mill Lane to London Stadium, FARE, step-free route plus 43 metres, with a QR code">
+            </div>
+        </div>
+        <div class="footer">
+            <div class="footer-title">
+                <h2>CE 2026 - 2027</h2>
+            </div>
+            <div class="group-name">
+                <p>Group FARE / FAIR</p>
+            </div>
+            <div class="github-link">
+                <a target="_blank" href="https://github.com/Dev-R/casa0019-fare">GitHub Link</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Same numbers as the venue table in src/fare_machine/fare_machine.ino
+        const VENUES = {
+            aquatics:  { name: "Aquatics Centre",  shortest: 1113, stepFree: 1292, noLift: 1328 },
+            stadium:   { name: "London Stadium",   shortest: 667,  stepFree: 710,  noLift: 1140 },
+            orbit:     { name: "The Orbit",        shortest: 888,  stepFree: 976,  noLift: null },
+            velopark:  { name: "VeloPark",         shortest: 2226, stepFree: 2260, noLift: null },
+            copperbox: { name: "Copper Box Arena", shortest: 1616, stepFree: 1616, noLift: null }
+        };
+
+        const slug = new URLSearchParams(location.search).get("v");
+        const venue = VENUES[slug];
+        if (venue) {
+            const gap = venue.stepFree - venue.shortest;
+            const result = gap > 0
+                ? `<span class="fare">FARE</span>: the step-free way is ${gap} m longer.`
+                : `<span class="fair">FAIR</span>: the step-free way is the shortest way.`;
+            const liftRow = venue.noLift
+                ? `<tr><th>If the park lift near the Stadium is out</th><td>${venue.noLift} m (+${venue.noLift - venue.shortest} m)</td></tr>`
+                : "";
+            const box = document.getElementById("ticket");
+            box.innerHTML = `
+                <span class="title_content">YOUR TICKET: Pudding Mill Lane to ${venue.name}</span>
+                <p>${result}</p>
+                <table>
+                    <tr><th>Shortest walk</th><td>${venue.shortest} m</td></tr>
+                    <tr><th>Step-free route</th><td>${venue.stepFree} m</td></tr>
+                    ${liftRow}
+                </table>`;
+            box.style.display = "block";
+        }
+    </script>
+</body>
+</html>
