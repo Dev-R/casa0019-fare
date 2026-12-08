@@ -71,7 +71,10 @@ async function fetchFaults() {
     // TfL refuses some unkeyed requests with 403; a free app key fixes it
     const key = process.env.TFL_APP_KEY;
     const url = key ? `${TFL_URL}?app_key=${encodeURIComponent(key)}` : TFL_URL;
-    const response = await fetch(url);
+    // An honest name for this script, so TfL can see what is calling
+    const response = await fetch(url, {
+        headers: { "User-Agent": "FareFairBridge/1.0 (UCL CASA0019 student project)" }
+    });
     if (!response.ok) {
         // Say whether the key was sent and what TfL said, to tell a bad key
         // (TfL's own JSON error) from a block in front of TfL (an HTML page)
