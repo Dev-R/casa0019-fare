@@ -6,6 +6,8 @@
  *
  * Functionality:
  * - Fixed parts (start point, controls hint) are drawn once.
+ * - Until a venue is chosen, a start screen says YOU ARE HERE and asks the
+ *   visitor to turn the dial.
  * - drawView() repaints only the parts whose content changed, so turning
  *   the dial does not flash the whole screen.
  * - Top right badge: LIVE, DEMO or OFFLINE.
@@ -49,10 +51,20 @@ void setupScreen() {
 
 // Repaint the parts of the screen that differ between old and now
 void drawView(const View& now, const View& old) {
-  bool all = old.venue < 0;  // first draw
+  // Everything below the header changes when the start screen comes or goes
+  bool all = old.venue < 0;
 
-  if (all || now.status != old.status) {
+  if (old.venue == NOT_DRAWN || now.status != old.status) {
     drawBadge(now.status);
+  }
+  if (now.venue == NO_VENUE) {
+    if (old.venue != NO_VENUE) {
+      drawStart();
+    }
+    return;
+  }
+  if (old.venue == NO_VENUE) {
+    tft.fillRect(0, 34, 320, 176, NAVY);  // wipe the start screen
   }
   if (all || now.venue != old.venue) {
     drawName(venues[now.venue].name);
@@ -61,6 +73,23 @@ void drawView(const View& now, const View& old) {
     drawResult(now.fare, now.gap);
   }
   drawReason(now);
+}
+
+// Shown at power-on, until the dial is turned
+void drawStart() {
+  tft.fillRect(0, 34, 320, 176, NAVY);
+  tft.fillRoundRect(MARGIN, 44, 296, 78, 8, TEAL);
+  tft.setTextColor(WHITE);
+  tft.setTextSize(3);
+  tft.setCursor(52, 54);
+  tft.print("YOU ARE HERE");
+  tft.setTextSize(2);
+  tft.setCursor(58, 92);
+  tft.print("Pudding Mill Lane");
+  tft.setCursor(34, 140);
+  tft.print("Turn the dial to pick");
+  tft.setCursor(88, 164);
+  tft.print("a park venue");
 }
 
 void drawBadge(LiftStatus status) {

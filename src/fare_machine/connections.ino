@@ -168,12 +168,14 @@ bool liftReportedOut(const char* station) {
 
 // The view for the twin (retained, so the twin gets it as soon as it connects)
 void publishMachine(const View& view) {
-  if (!mqtt.connected() || view.venue < 0) {
+  if (!mqtt.connected() || view.venue == NOT_DRAWN) {
     return;
   }
   JsonDocument doc;
-  doc["venue"] = venues[view.venue].slug;
-  doc["result"] = view.fare ? "FARE" : "FAIR";
+  // On the start screen the venue is empty, and the twin shows its overview
+  bool start = view.venue == NO_VENUE;
+  doc["venue"] = start ? "" : venues[view.venue].slug;
+  doc["result"] = start ? "START" : (view.fare ? "FARE" : "FAIR");
   doc["gap"] = view.gap;
   doc["status"] = statusName(view.status);
   doc["liftOut"] = view.affected;

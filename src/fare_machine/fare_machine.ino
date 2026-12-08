@@ -24,6 +24,8 @@
  * - connections.ino  WiFi, MQTT, lift messages and publishing to the twin.
  *
  * User Flow:
+ * 0. At power-on the screen says YOU ARE HERE (Pudding Mill Lane) and asks
+ *    the visitor to turn the dial; no venue is chosen yet.
  * 1. User turns the dial to choose a venue; the screen and needle follow.
  * 2. The machine shows FAIR (no extra distance) or FARE (+N m step free).
  * 3. User presses PRINT: a tune plays and a ticket prints with a QR code
@@ -99,7 +101,7 @@ enum LiftStatus { STATUS_OFFLINE, STATUS_LIVE, STATUS_DEMO };
 
 // Everything the visitor can see or hear, worked out in one place
 struct View {
-  int venue;         // index into venues[]
+  int venue;         // index into venues[], or NO_VENUE on the start screen
   int gap;           // extra metres shown
   bool fare;         // true = FARE, false = FAIR
   bool affected;     // a lift fault changed this route
@@ -119,10 +121,14 @@ HardwareSerial printer(1);
 WiFiClient wifiClient;
 PubSubClient mqtt(wifiClient);
 
+// Venue values that are not a row of the table
+const int NO_VENUE = -1;   // start screen: nothing chosen yet
+const int NOT_DRAWN = -2;  // only for "shown": the outputs show nothing yet
+
 // Shared state
-int venue = 0;           // chosen venue
+int venue = NO_VENUE;    // chosen venue
 bool demoMode = false;   // fake fault on the park lift
-View shown = { -1, 0, false, false, STATUS_OFFLINE };  // what the outputs show now
+View shown = { NOT_DRAWN, 0, false, false, STATUS_OFFLINE };  // what the outputs show now
 String clientId;
 
 void setup() {
@@ -139,7 +145,7 @@ void setup() {
   setupPrinter();
   setupConnections();
 
-  Serial.println(F("FARE / FAIR ready: turn the dial, press PRINT"));
+  Serial.println(F("You are here: Pudding Mill Lane. Turn the dial."));
 }
 
 void loop() {
@@ -149,6 +155,10 @@ void loop() {
   bool userAction = false;
   int steps = takeEncoderSteps();
   if (steps != 0) {
+    if (venue == NO_VENUE) {
+      // Leaving the start screen: one way begins at the first venue, the other at the last
+      venue = steps > 0 ? -1 : 0;
+    }
     // Wrap round, so turning past the last venue returns to the first
     venue = ((venue + steps) % VENUE_COUNT + VENUE_COUNT) % VENUE_COUNT;
     clickSound();
@@ -166,18 +176,26 @@ void loop() {
   View now = currentView();
   if (!sameView(now, shown)) {
     // A flip the visitor did not cause (a live fault) gets its own tune
-    if (!userAction && shown.venue >= 0 && now.fare != shown.fare) {
+    if (!userAction && shown.venue >= 0 && now.venue >= 0 && now.fare != shown.fare) {
       resultSound(now.fare);
     }
     moveNeedle(now.gap);
     drawView(now, shown);
     publishMachine(now);
-    Serial.printf("%s: %s +%d m, %s\n", venues[now.venue].name, now.fare ? "FARE" : "FAIR",
-                  now.gap, statusName(now.status));
+    if (now.venue == NO_VENUE) {
+      Serial.printf("Start screen, %s\n", statusName(now.status));
+    } else {
+      Serial.printf("%s: %s +%d m, %s\n", venues[now.venue].name, now.fare ? "FARE" : "FAIR",
+                    now.gap, statusName(now.status));
+    }
     shown = now;
   }
 
-  if (press == PRESS_SHORT) {
+  if (press == PRESS_SHORT && now.venue == NO_VENUE) {
+    // Nothing to print yet
+    errorSound();
+    Serial.println(F("Choose a venue first"));
+  } else if (press == PRESS_SHORT) {
     resultSound(now.fare);
     publishTicket(now);
     printTicket(now);
@@ -198,13 +216,20 @@ bool liftIsOut(const char* lift) {
 
 // Work out what the machine should show right now
 View currentView() {
-  const Venue& v = venues[venue];
   View view;
   view.venue = venue;
+  view.status = demoMode ? STATUS_DEMO : (liftDataFresh() ? STATUS_LIVE : STATUS_OFFLINE);
+  if (venue == NO_VENUE) {
+    // Start screen: no route, needle at rest
+    view.gap = 0;
+    view.fare = false;
+    view.affected = false;
+    return view;
+  }
+  const Venue& v = venues[venue];
   view.affected = liftIsOut(v.lift);
   view.gap = view.affected ? v.faultGap : v.gap;
   view.fare = view.gap > 0;
-  view.status = demoMode ? STATUS_DEMO : (liftDataFresh() ? STATUS_LIVE : STATUS_OFFLINE);
   return view;
 }
 

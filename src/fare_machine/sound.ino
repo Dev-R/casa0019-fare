@@ -8,6 +8,7 @@
  * - A short tick per dial click.
  * - Rising notes for FAIR, falling notes for FARE.
  * - A high double beep when DEMO turns on, a low one when it turns off.
+ * - One long low note when PRINT is pressed before a venue is chosen.
  *
  * Notes:
  * The buzzer has its own LEDC channel (2, so timer 1). tone() picked the
@@ -44,6 +45,11 @@ void resultSound(bool fare) {
     delay(30);
     beep(880, 250);
   }
+}
+
+// PRINT pressed with nothing to print
+void errorSound() {
+  beep(220, 300);
 }
 
 void modeSound(bool on) {
