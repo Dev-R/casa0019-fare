@@ -30,12 +30,19 @@ Board: ESP32-S3 (N16R8). Arduino IDE settings: ESP32S3 Dev Module, USB CDC On Bo
 |------|---------|
 | `servo_v1_sweep` | Steps 0-180 degrees in 30-degree steps |
 
+## Screen Tests
+| Test | Purpose |
+|------|---------|
+| `screen_v1_hello` | Colour fills and text on the 2.8" ILI9341 TFT |
+
 ## Wiring
 - **Board**: USB-C (COM7 on RX's laptop)
 - **Button**: GPIO 7 to GND
 - **Rotary encoder (EC11, 3 pins)**: A to GPIO 4, middle (C) to GND, B to GPIO 5
 - **Buzzer**: signal to GPIO 15, GND to GND (passive piezo, PKM22EPP-40)
 - **Servo**: signal to GPIO 16, red to bench supply +5 V, black to supply - AND an ESP32 GND (needs the ESP32Servo library)
+- **Screen (2.8" ILI9341, SPI)**: VCC and LED to 3V3, GND to GND, DC 8, RESET 9, CS 10, MOSI 11, SCK 12, MISO 13
+- **Printer**: ESP32 GPIO 17 (TX) to printer RX; printer TX left unconnected (5 V logic)
 
 ## Power note
 This board's 5V pin is not powered from USB (it reads about 2.5 V because the IN-OUT pad is not bridged). The servo therefore runs from a separate 5 V supply, with its ground joined to the ESP32's GND so the signal has a shared reference.
