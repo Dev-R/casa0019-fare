@@ -1,0 +1,16 @@
+{
+  "name": "fare-fair-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Publishes TfL lift faults near the Olympic Park to MQTT for the FARE / FAIR machine and twin",
+  "main": "lift_bridge.js",
+  "scripts": {
+    "start": "node lift_bridge.js",
+    "once": "node lift_bridge.js --once",
+    "fault": "node lift_bridge.js --once --fault HUBSRA"
+  },
+  "dependencies": {
+    "mqtt": "^5.16.0"
+  },
+  "type": "module"
+}

@@ -72,3 +72,5 @@ secrets.h
 arduino_secrets.h
 config.local.h
 .env
+# Node
+node_modules/
