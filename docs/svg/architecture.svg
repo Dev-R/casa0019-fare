@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="720" viewBox="0 0 1600 720" xmlns:c2pa="http://c2pa.org/manifest">
+    <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#444" />
+        </marker>
+    </defs>
+    <rect x="0" y="0" width="1600" height="720" fill="#ffffff" />
+    <text x="20" y="30" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#222" text-anchor="start">System Diagram</text>
+    <rect x="20" y="102" width="260" height="598" rx="10" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-dasharray="6,5" />
+    <text x="34" y="124" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555" text-anchor="start">1 Data</text>
+    <rect x="300" y="102" width="220" height="598" rx="10" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-dasharray="6,5" />
+    <text x="314" y="124" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555" text-anchor="start">2 Network</text>
+    <rect x="540" y="102" width="520" height="598" rx="10" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-dasharray="6,5" />
+    <text x="554" y="124" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555" text-anchor="start">3 Ticket machine</text>
+    <rect x="1080" y="102" width="160" height="598" rx="10" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-dasharray="6,5" />
+    <text x="1094" y="124" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555" text-anchor="start">4 Visitor</text>
+    <rect x="1260" y="102" width="300" height="598" rx="10" fill="none" stroke="#9a9a9a" stroke-width="1.2" stroke-dasharray="6,5" />
+    <text x="1274" y="124" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#555" text-anchor="start">5 Web (GitHub Pages)</text>
+    <rect x="35" y="150" width="230" height="80" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.2" />
+    <text x="150.0" y="174" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">GitHub Action</text>
+    <text x="150.0" y="193" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">every 2 hours</text>
+    <text x="150.0" y="212" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">(or a laptop / Pi)</text>
+    <rect x="35" y="280" width="230" height="95" rx="8" fill="#E1F5EE" stroke="#085041" stroke-width="1.2" />
+    <text x="150.0" y="304" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">Lift bridge</text>
+    <text x="150.0" y="323" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">lift_bridge.js</text>
+    <text x="150.0" y="342" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">faults near the park</text>
+    <text x="150.0" y="361" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">+ closure notice</text>
+    <rect x="35" y="440" width="110" height="95" rx="8" fill="#FCEFD6" stroke="#633806" stroke-width="1.2" />
+    <text x="90.0" y="464" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">TfL API</text>
+    <text x="90.0" y="483" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">lift faults</text>
+    <text x="90.0" y="502" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">Lifts/v2</text>
+    <rect x="155" y="440" width="110" height="95" rx="8" fill="#FCEFD6" stroke="#633806" stroke-width="1.2" />
+    <text x="210.0" y="464" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">closures</text>
+    <text x="210.0" y="483" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">closures.json</text>
+    <text x="210.0" y="502" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">kept by hand</text>
+    <path d="M150 230 L150 280" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <text x="158" y="260" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222" text-anchor="start">runs</text>
+    <path d="M90 440 L90 375" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <path d="M210 440 L210 375" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <rect x="315" y="290" width="190" height="110" rx="8" fill="#E9E7FB" stroke="#3C3489" stroke-width="1.2" />
+    <text x="410.0" y="314" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">MQTT broker</text>
+    <text x="410.0" y="333" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">mqtt.cetools.org</text>
+    <text x="410.0" y="352" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">run by UCL CASA</text>
+    <text x="410.0" y="371" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">keeps retained msgs</text>
+    <text x="410" y="440" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555" text-anchor="middle">student/CASA0019/</text>
+    <text x="410" y="456" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#555" text-anchor="middle">fare-fair/ topics:</text>
+    <rect x="325" y="470" width="170" height="36" rx="8" fill="#ffffff" stroke="#3C3489" stroke-width="1.2" />
+    <text x="410.0" y="494" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle"></text>
+    <text x="410" y="493" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#222" text-anchor="middle">lifts: bridge, retained</text>
+    <rect x="325" y="514" width="170" height="36" rx="8" fill="#ffffff" stroke="#3C3489" stroke-width="1.2" />
+    <text x="410.0" y="538" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle"></text>
+    <text x="410" y="537" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#222" text-anchor="middle">machine: machine, retained</text>
+    <rect x="325" y="558" width="170" height="36" rx="8" fill="#ffffff" stroke="#3C3489" stroke-width="1.2" />
+    <text x="410.0" y="582" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle"></text>
+    <text x="410" y="581" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#222" text-anchor="middle">ticket: one per print</text>
+    <rect x="325" y="602" width="170" height="36" rx="8" fill="#ffffff" stroke="#3C3489" stroke-width="1.2" />
+    <text x="410.0" y="626" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle"></text>
+    <text x="410" y="625" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#222" text-anchor="middle">online: machine, 1 / 0</text>
+    <path d="M265 330 L315 330" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <text x="290" y="322" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222" text-anchor="middle">lifts</text>
+    <rect x="555" y="150" width="150" height="75" rx="8" fill="#E9E7FB" stroke="#3C3489" stroke-width="1.2" />
+    <text x="630.0" y="174" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">Dial</text>
+    <text x="630.0" y="193" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">EC11 encoder</text>
+    <text x="630.0" y="212" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">picks a venue</text>
+    <rect x="555" y="240" width="150" height="75" rx="8" fill="#E1F5EE" stroke="#085041" stroke-width="1.2" />
+    <text x="630.0" y="264" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">PRINT button</text>
+    <text x="630.0" y="283" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">press: ticket</text>
+    <text x="630.0" y="302" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">hold 3 s: DEMO</text>
+    <rect x="720" y="140" width="180" height="440" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.4" />
+    <text x="810" y="164" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#0C447C" text-anchor="middle">ESP32-S3</text>
+    <rect x="732" y="180" width="156" height="56" rx="6" fill="#ffffff" stroke="#85B7EB" stroke-width="1.1" />
+    <text x="810.0" y="201" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#0C447C" text-anchor="middle">dial.ino</text>
+    <text x="810.0" y="219" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#333" text-anchor="middle">dial + button</text>
+    <rect x="732" y="258" width="156" height="56" rx="6" fill="#ffffff" stroke="#85B7EB" stroke-width="1.1" />
+    <text x="810.0" y="279" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#0C447C" text-anchor="middle">connections.ino</text>
+    <text x="810.0" y="297" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#333" text-anchor="middle">WiFi + MQTT</text>
+    <rect x="732" y="336" width="156" height="56" rx="6" fill="#ffffff" stroke="#85B7EB" stroke-width="1.1" />
+    <text x="810.0" y="357" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#0C447C" text-anchor="middle">fare_machine.ino</text>
+    <text x="810.0" y="375" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#333" text-anchor="middle">FAIR or FARE</text>
+    <rect x="732" y="414" width="156" height="56" rx="6" fill="#ffffff" stroke="#85B7EB" stroke-width="1.1" />
+    <text x="810.0" y="435" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#0C447C" text-anchor="middle">screen / gauge</text>
+    <text x="810.0" y="453" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#333" text-anchor="middle">sound.ino</text>
+    <rect x="732" y="492" width="156" height="56" rx="6" fill="#ffffff" stroke="#85B7EB" stroke-width="1.1" />
+    <text x="810.0" y="513" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#0C447C" text-anchor="middle">printer.ino</text>
+    <text x="810.0" y="531" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#333" text-anchor="middle">ticket + QR</text>
+    <rect x="915" y="150" width="130" height="80" rx="8" fill="#FCEFD6" stroke="#633806" stroke-width="1.2" />
+    <text x="980.0" y="174" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">Screen</text>
+    <text x="980.0" y="193" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">2.8" TFT</text>
+    <text x="980.0" y="212" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">venue + result</text>
+    <path d="M900 190 L915 190" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <rect x="915" y="250" width="130" height="80" rx="8" fill="#FCEFD6" stroke="#633806" stroke-width="1.2" />
+    <text x="980.0" y="274" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">Needle</text>
+    <text x="980.0" y="293" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">servo</text>
+    <text x="980.0" y="312" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">0 to 500 m</text>
+    <path d="M900 290 L915 290" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <rect x="915" y="350" width="130" height="80" rx="8" fill="#FCEFD6" stroke="#633806" stroke-width="1.2" />
+    <text x="980.0" y="374" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">Buzzer</text>
+    <text x="980.0" y="393" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">rising: FAIR</text>
+    <text x="980.0" y="412" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">falling: FARE</text>
+    <path d="M900 390 L915 390" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <rect x="915" y="450" width="130" height="80" rx="8" fill="#FCEFD6" stroke="#633806" stroke-width="1.2" />
+    <text x="980.0" y="474" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">Printer</text>
+    <text x="980.0" y="493" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">CSN-A3</text>
+    <text x="980.0" y="512" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">ticket + QR</text>
+    <path d="M900 490 L915 490" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <path d="M705 187 L720 187" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <path d="M705 277 L720 277" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <path d="M505 340 L720 340" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <text x="680" y="332" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222" text-anchor="middle">lifts</text>
+    <path d="M720 380 L505 380" fill="none" stroke="#444" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arr)" />
+    <text x="665" y="396" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222" text-anchor="middle">machine, ticket</text>
+    <rect x="1095" y="300" width="130" height="90" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.2" />
+    <text x="1160.0" y="324" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">Visitor</text>
+    <text x="1160.0" y="343" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">picks a venue,</text>
+    <text x="1160.0" y="362" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">sees the result</text>
+    <path d="M1045 290 L1095 330" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <text x="1050" y="272" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222" text-anchor="start">sees, hears</text>
+    <path d="M1045 490 L1095 370" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <text x="1078" y="470" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222" text-anchor="start">ticket</text>
+    <path d="M1160 390 L1160 640 L630 640 L630 315" fill="none" stroke="#444" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arr)" />
+    <text x="895" y="632" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222" text-anchor="middle">turns the dial, presses PRINT</text>
+    <rect x="1275" y="290" width="250" height="80" rx="8" fill="#E1F5EE" stroke="#085041" stroke-width="1.2" />
+    <text x="1400.0" y="314" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">Leaflet page</text>
+    <text x="1400.0" y="333" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">docs/index.html?v=venue</text>
+    <text x="1400.0" y="352" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">summary + link</text>
+    <rect x="1275" y="420" width="250" height="100" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.2" />
+    <text x="1400.0" y="444" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">Digital twin</text>
+    <text x="1400.0" y="463" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">3D map, both routes</text>
+    <text x="1400.0" y="482" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">directions, What If</text>
+    <text x="1400.0" y="501" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">reads lifts + machine</text>
+    <rect x="1275" y="570" width="250" height="70" rx="8" fill="#E9E7FB" stroke="#3C3489" stroke-width="1.2" />
+    <text x="1400.0" y="594" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#111" text-anchor="middle">AR view</text>
+    <text x="1400.0" y="613" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#333" text-anchor="middle">phone on the printed panel</text>
+    <path d="M1225 330 L1275 330" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <text x="1250" y="322" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222" text-anchor="middle">scan QR</text>
+    <path d="M1400 370 L1400 420" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <text x="1408" y="400" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222" text-anchor="start">link</text>
+    <path d="M1400 520 L1400 570" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <text x="1408" y="550" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222" text-anchor="start">AR button</text>
+    <path d="M410 290 L410 75 L1545 75 L1545 470 L1525 470" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arr)" />
+    <text x="980" y="67" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#222" text-anchor="middle">lifts, machine (read only, no login)</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo2OWVkZGFiNS01ODg1LTQwMjYtOGI5My03MmZhZjcwY2UzM2YAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaL6X0R5YyevIZ+ANv968sdoAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkYWI0ZWRkMS03Y2NlLTRjZGMtOWNmNi04ZDg4YTRlMzRiODBscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoqxFioxnbAK9ShVsJ6bSsxgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggSZbnNPimcGFBzMhZOPdza0WHPz+HPXZJGMlgGTKalWOkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJmAc1Ik8sUgDZbJykQIZKAAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIAoRPJS3lwYGVHSWRYSxCmJc59lzfl6RiKRk3kXFaONhZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUxdZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjY5ZWRkYWI1LTU4ODUtNDAyNi04YjkzLTcyZmFmNzBjZTMzZi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmQxZjgxOTc2LWIyMzYtNDJmYy05NjY1LTI0MmJiZGRlYjRlMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBJluc0+KZwYUHMyFk493NrRYc/P4c9dkkYyWAZMpqVY6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgggjD7laeLGOCD1mWBUhyr5ocsNh4HwiUzsOQcNf/UxTqiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggJQmvyKIJsA0teYiSBchF2s1SKrfKksjXFOC8ZiO+yIJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQLkn/ufIyIthXYVt7VWYqc9jBxA53o8iD4OclwhNgTjEBj3F3436rajjpe1WsnTxqEjc8OEGgtUiXk9HOKWWtL0=</c2pa:manifest></metadata></svg>

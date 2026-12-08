@@ -36,18 +36,7 @@ to 1328 m and 1140 m.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    cron["GitHub Action<br/>every 2 hours"] -->|runs| bridge["Lift bridge<br/>(Node)"]
-    tfl["TfL lift faults API"] -->|faults| bridge
-    notes["closures.json"] -->|notices| bridge
-    bridge -->|"lifts (retained)"| broker[("MQTT broker<br/>mqtt.cetools.org")]
-    broker -->|lifts| machine["Ticket machine<br/>(ESP32-S3)"]
-    machine -->|"machine, ticket"| broker
-    broker -->|"lifts, machine"| twin["Digital twin<br/>(GitHub Pages)"]
-    machine -->|"printed QR"| leaflet["Leaflet page<br/>(GitHub Pages)"]
-    leaflet -->|link| twin
-```
+![System diagram](docs/svg/architecture.svg)
 
 1. **Fetch.** A scheduled GitHub Action runs the lift bridge every 2 hours. The bridge
    asks Transport for London (TfL) for lift faults [3], keeps the ones near the park,
