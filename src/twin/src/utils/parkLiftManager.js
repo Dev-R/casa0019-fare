@@ -111,38 +111,97 @@ const BUGGY_TEXT = {
     no_service_event: ["red", "No service (event day)"]
 };
 
-function renderPark(list) {
-    if (!park) return;
-    const when = clock(park.t);
-    const light = (name) => ({ ...STATES.in_service, light: name, word: "" });
+// The panel groups rows by category. Each group is a collapsed section with one summary light
+// (green: nothing wrong, red: something needs attention, grey: no report yet); opening it shows
+// the rows. Groups the user opened stay open when new data arrives.
+const openGroups = new Set();
 
-    // Park Mobility buggy
-    const [colour, word] = BUGGY_TEXT[park.buggy?.status] ?? ["grey", "No report"];
-    addRow(list, { ...light(colour), word }, "Park Mobility buggy", `From ${park.buggy?.from ?? "Information Point"}`,
-        "Mobility service (simulated)", park.buggy?.next ? `next ${park.buggy.next}, at ${when}` : `at ${when}`);
-
-    // Event closures
-    const zoneClosed = park.events?.zone === "closed";
-    addRow(list, { ...light(zoneClosed ? "red" : "green"), word: zoneClosed ? "Closed" : "Open" },
-        "Stadium island and towpaths", park.events?.name ?? "London Stadium", "Event closure (simulated)", `at ${when}`);
-    const roadsClosed = park.events?.roads && park.events.roads !== "open";
-    addRow(list, { ...light(roadsClosed ? "red" : "green"), word: roadsClosed ? "Closed to vehicles" : "Open" },
-        "Event road closures", "12 roads around the stadium", "Taxis and drop-off (simulated)", `at ${when}`);
-
-    // Blue badge bays
-    const reason = { closed_event: "Closed (event day)", closed_match_days_only: "West Ham match days only" };
-    for (const bay of park.bluebadge ?? []) {
-        const open = bay.status === "open";
-        const word = open ? `${bay.free} of ${bay.capacity}${bay.plus ? "+" : ""} free` : reason[bay.status] ?? "Closed";
-        addRow(list, { ...light(open && bay.free > 0 ? "green" : "red"), word }, "Blue badge bays", bay.name,
-            "Blue badge parking (simulated)", `at ${when}`);
-    }
-}
+/** A row's light state for a simple green/red/grey light with its own word. */
+const light = (name, word) => ({ ...STATES.in_service, light: name, word });
 
 function parkState(lift) {
     const known = lift.known ?? (lift.status in STATES ? lift.status : null);
     const at = lift.at ?? (known ? dabo?.t : null);
     return { state: STATES[known] ?? STATES.none, at, confirmed: lift.status === known };
+}
+
+/** Station lifts (TfL, live): one row per station. */
+function stationGroup() {
+    const tflOld = tfl && Date.now() / 1000 - tfl.t > STALE_S;
+    const rows = STATIONS.map((station) => {
+        const out = tfl?.out.some((id) => station.ids.includes(id));
+        const state = !tfl ? STATES.none : out ? STATES.out_of_service : STATES.in_service;
+        return { state, name: `${station.name} lifts`, location: `${station.name} station`, type: "Station lift (TfL, live)",
+            when: tfl ? `${tflOld ? "last known " : ""}${clock(tfl.t)}` : "" };
+    });
+    return { id: "stations", title: "Station lifts", rows, unit: ["station", "stations"], problem: "with a lift out" };
+}
+
+/** Park lifts (simulated): last confirmed status per lift. */
+function parkLiftGroup() {
+    const rows = (dabo?.lifts ?? []).map((lift) => {
+        const { state, at, confirmed } = parkState(lift);
+        const info = PARK[lift.id] ?? { name: lift.name, location: "" };
+        return { state, name: info.name, location: info.location, type: "Park lift (simulated)",
+            when: at ? `${confirmed ? "" : "last known "}${clock(at)}` : "" };
+    });
+    return { id: "parklifts", title: "Park lifts", rows, unit: ["lift", "lifts"], problem: "not working" };
+}
+
+/** Blue badge bays (simulated): free bays per car park. */
+function parkingGroup() {
+    if (!park) return { id: "parking", title: "Blue badge parking", rows: [] };
+    const when = `at ${clock(park.t)}`;
+    const reason = { closed_event: "Closed (event day)", closed_match_days_only: "West Ham match days only" };
+    const rows = (park.bluebadge ?? []).map((bay) => {
+        const open = bay.status === "open";
+        const word = open ? `${bay.free} of ${bay.capacity}${bay.plus ? "+" : ""} free` : reason[bay.status] ?? "Closed";
+        // A car park that only opens on match days is expected to be shut: not a problem
+        const expected = bay.status === "closed_match_days_only";
+        return { state: light(open && bay.free > 0 ? "green" : "red", word), name: bay.name, location: "",
+            type: "Blue badge parking (simulated)", when, ignore: expected };
+    });
+    const free = (park.bluebadge ?? []).filter((b) => b.status === "open").reduce((n, b) => n + b.free, 0);
+    return { id: "parking", title: "Blue badge parking", rows, unit: ["car park", "car parks"], problem: "full or closed",
+        okText: `${free} bays free` };
+}
+
+/** Event closures (simulated): stadium island and towpaths, and road closures for vehicles. */
+function eventGroup() {
+    if (!park) return { id: "events", title: "Events and closures", rows: [] };
+    const when = `at ${clock(park.t)}`;
+    const zoneClosed = park.events?.zone === "closed";
+    const roadsClosed = Boolean(park.events?.roads) && park.events.roads !== "open";
+    const rows = [
+        { state: light(zoneClosed ? "red" : "green", zoneClosed ? "Closed" : "Open"), name: "Stadium island and towpaths",
+            location: park.events?.name ?? "London Stadium", type: "Event closure (simulated)", when },
+        { state: light(roadsClosed ? "red" : "green", roadsClosed ? "Closed to vehicles" : "Open"), name: "Event road closures",
+            location: "12 roads around the stadium", type: "Taxis and drop-off (simulated)", when }
+    ];
+    return { id: "events", title: "Events and closures", rows, unit: ["closure", "closures"], problem: "in place",
+        okText: "No closures", badText: park.events?.name ? `${park.events.name}: closures in place` : null };
+}
+
+/** Park Mobility buggy (simulated). */
+function buggyGroup() {
+    if (!park) return { id: "buggy", title: "Park Mobility buggy", rows: [] };
+    const [colour, word] = BUGGY_TEXT[park.buggy?.status] ?? ["grey", "No report"];
+    const when = park.buggy?.next ? `next ${park.buggy.next}, at ${clock(park.t)}` : `at ${clock(park.t)}`;
+    const rows = [{ state: light(colour, word), name: "Park Mobility buggy", location: `From ${park.buggy?.from ?? "Information Point"}`,
+        type: "Mobility service (simulated)", when }];
+    return { id: "buggy", title: "Park Mobility buggy", rows, okText: word, badText: word };
+}
+
+/** The summary light and words for a group, from its rows. */
+function summarise(group) {
+    if (!group.rows.length || group.rows.every((r) => r.state.light === "grey")) {
+        return { light: "grey", text: "Waiting for first report" };
+    }
+    const bad = group.rows.filter((r) => r.state.light === "red" && !r.ignore);
+    if (!bad.length) return { light: "green", text: group.okText ?? "All working" };
+    if (group.badText) return { light: "red", text: group.badText };
+    const [one, many] = group.unit ?? ["item", "items"];
+    return { light: "red", text: `${bad.length} ${bad.length === 1 ? one : many} ${group.problem}` };
 }
 
 function render() {
@@ -153,27 +212,41 @@ function render() {
     document.getElementById("lifts").hidden = false;
     list.replaceChildren();
 
-    // Station lifts (TfL)
-    const tflOld = tfl && Date.now() / 1000 - tfl.t > STALE_S;
-    for (const station of STATIONS) {
-        const out = tfl?.out.some((id) => station.ids.includes(id));
-        const state = !tfl ? STATES.none : out ? STATES.out_of_service : STATES.in_service;
-        addRow(list, state, `${station.name} lifts`, `${station.name} station`, "Station lift (TfL, live)",
-            tfl ? `${tflOld ? "last known " : ""}${clock(tfl.t)}` : "");
+    for (const group of [stationGroup(), parkLiftGroup(), parkingGroup(), eventGroup(), buggyGroup()]) {
+        if (!group.rows.length && group.id !== "stations") continue;   // no park data yet: no empty sections
+        addGroup(list, group);
     }
-
-    // Park lifts (Dabo)
-    for (const lift of dabo?.lifts ?? []) {
-        const { state, at, confirmed } = parkState(lift);
-        const info = PARK[lift.id] ?? { name: lift.name, location: "" };
-        addRow(list, state, info.name, info.location, "Park lift (simulated)",
-            at ? `${confirmed ? "" : "last known "}${clock(at)}` : "");
-    }
-
-    renderPark(list);
 }
 
-function addRow(list, state, name, location, type, when) {
+function addGroup(list, group) {
+    const summary = summarise(group);
+    const item = document.createElement("li");
+    item.className = "access-group";
+
+    const details = document.createElement("details");
+    details.open = openGroups.has(group.id);
+    details.addEventListener("toggle", () => {
+        if (details.open) openGroups.add(group.id); else openGroups.delete(group.id);
+    });
+
+    const head = document.createElement("summary");
+    head.className = "access-summary";
+    head.innerHTML = `<span class="lift-light lift-${summary.light}" aria-hidden="true"></span>
+        <span class="access-title"></span><span class="access-status"></span>`;
+    head.querySelector(".access-title").textContent = group.title;
+    head.querySelector(".access-status").textContent = summary.text;
+    details.append(head);
+
+    const rows = document.createElement("ul");
+    rows.className = "access-rows";
+    for (const row of group.rows) addRow(rows, row);
+    details.append(rows);
+
+    item.append(details);
+    list.append(item);
+}
+
+function addRow(list, { state, name, location, type, when }) {
     const item = document.createElement("li");
     item.className = "lift-row";
     item.innerHTML = `<span class="lift-light lift-${state.light}" aria-hidden="true"></span>

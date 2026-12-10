@@ -295,3 +295,15 @@ button[aria-pressed="true"]::before {
 .lift-meta { font-size: 0.85em; opacity: 0.75; }
 .lift-state { display: flex; flex-direction: column; align-items: flex-end; font-size: 0.9em; line-height: 1.25; }
 .lift-when { font-size: 0.85em; opacity: 0.75; }
+
+/* Live access groups: one summary light per category; open a group to see each item */
+.access-group { border-bottom: 1px solid rgba(0,0,0,0.12); }
+.access-summary { display: flex; align-items: center; gap: 0.6em; padding: 0.5em 0; cursor: pointer; list-style: none; }
+.access-summary::-webkit-details-marker { display: none; }
+.access-summary::after { content: "\25B8"; margin-left: 0.2em; opacity: 0.6; transition: transform 0.15s; }
+details[open] > .access-summary::after { transform: rotate(90deg); }
+.access-summary:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+.access-title { flex: 1; font-weight: 600; }
+.access-status { font-size: 0.9em; text-align: right; }
+.access-rows { list-style: none; margin: 0 0 0.4em; padding: 0 0 0 1.7em; }
+.access-rows .lift-row:last-child { border-bottom: none; }
