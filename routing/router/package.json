@@ -1,0 +1,18 @@
+{
+  "name": "fairfares-router",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "table": "node table.js",
+    "live": "node live.js"
+  },
+  "dependencies": {
+    "@turf/turf": "^7.2.0",
+    "aedes": "^0.51.3",
+    "graphology": "^0.26.0",
+    "graphology-shortest-path": "^2.1.0",
+    "mqtt": "^5.10.0",
+    "osmtogeojson": "^2.2.12"
+  }
+}

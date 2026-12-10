@@ -1,0 +1,29 @@
+{
+  "_about": "Shared by the Dabo add-on (to force conditions live) and the router (offline impact table). Keys are GeoJSON feature ids; * is a wildcard. Anything not listed falls back to the random/scheduled simulation (Dabo) or to 'normal' (router).",
+  "normal": {
+    "LIFT-*": "in_service",
+    "EVENT-ZONE-*": "open",
+    "EVENT-ROAD-*": "open",
+    "FLOOD-*": "dry"
+  },
+  "liftsdown": {
+    "LIFT-*": "out_of_service"
+  },
+  "liftunknown": {
+    "LIFT-AQUATICS": "unknown"
+  },
+  "matchday": {
+    "EVENT-ZONE-*": "closed",
+    "EVENT-ROAD-*": "closed_to_vehicles"
+  },
+  "flood": {
+    "FLOOD-N-*": "flooded",
+    "FLOOD-C-*": "flooded"
+  },
+  "worstcase": {
+    "LIFT-*": "out_of_service",
+    "EVENT-ZONE-*": "closed",
+    "EVENT-ROAD-*": "closed_to_vehicles",
+    "FLOOD-*": "flooded"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "fare-fair-park-sim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic park conditions (lifts, blue badge bays, Park Mobility buggy, event closures) published to MQTT",
+  "type": "module",
+  "scripts": {
+    "once": "node park_sim.js --once",
+    "local": "node park_sim.js --broker localhost --every 900"
+  },
+  "dependencies": {
+    "mqtt": "^5.16.0"
+  }
+}
