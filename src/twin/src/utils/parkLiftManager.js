@@ -12,6 +12,7 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { toLocal } from "./geoManager.js";
 import { createLabel, setLabelText } from "./labelManager.js";
 import { showClosures } from "./closureManager.js";
+import { infoButton } from "./infoManager.js";
 
 const STATES = {
     in_service: { word: "Working", light: "green", color: new Color3(0.1, 0.65, 0.25), label: "rgba(0, 108, 60, 0.95)" },
@@ -460,6 +461,7 @@ function addGroup(list, group) {
         <span class="access-title"></span><span class="access-status"></span>`;
     head.querySelector(".access-title").textContent = group.title;
     head.querySelector(".access-status").textContent = summary.text;
+    head.querySelector(".access-title").after(infoButton(group.id, group.title));
     details.append(head);
 
     const rows = document.createElement("ul");

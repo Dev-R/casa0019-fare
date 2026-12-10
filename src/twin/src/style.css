@@ -388,3 +388,7 @@ details[open] > .access-summary::after { transform: rotate(90deg); }
 #numbers-list { list-style: none; padding: 0; margin: 8px 0; }
 #numbers-list li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 #numbers-list a { font-weight: 700; color: var(--blue); white-space: nowrap; }
+
+/* "?" buttons that open an information pop-up (infoManager.js) */
+.info-btn { flex: none; box-sizing: border-box; width: 22px; height: 22px; min-width: 0; min-height: 0; aspect-ratio: 1; padding: 0; margin: 0; border: 2px solid var(--blue); border-radius: 50%; background: #fff; color: var(--blue); font-family: inherit; font-weight: 700; font-size: 0.8em; line-height: 1; cursor: pointer; }
+.info-btn:hover, .info-btn:focus-visible { background: var(--blue); color: #fff; outline: none; }

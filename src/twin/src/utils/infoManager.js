@@ -45,9 +45,63 @@ function bayHtml(id) {
         <p class="info-source">Sources: ${esc(b.source)}. ${CHECKED}</p>`;
 }
 
+const SIMULATED = "Live status here comes from the project's park simulator: the park publishes no live feed for it.";
+
+function stationsHtml() {
+    return `<h3>Station lifts</h3>
+        <p>Lift status for the five stations around the park: Stratford, Stratford DLR, Stratford International, Pudding Mill Lane and Hackney Wick. Only these count towards the top-bar badge.</p>
+        <p>The project's lift bridge reads it from TfL and passes it on every 2 minutes from a laptop, or every 2 hours online. Older than 3 hours shows as no recent report.</p>
+        <p class="info-source">Source: Transport for London open data (lift disruptions).</p>`;
+}
+
+function parkLiftsHtml() {
+    return `<h3>Park lifts</h3>
+        <p>The seven public lifts on the park's bridges and paths, such as the Bridge 4 lift by the London Stadium. The step-free routes depend on some of them.</p>
+        <p>${SIMULATED}</p>
+        <p class="info-source">Sources: Queen Elizabeth Olympic Park website and AccessAble (which lifts, and where; some positions approximate); OpenStreetMap. ${CHECKED}</p>`;
+}
+
+function parkingHtml() {
+    const n = Object.keys(facts?.bays ?? {}).length || 8;
+    return `<h3>Blue Badge parking</h3>
+        <p>${n} car parks with Blue Badge bays. On event days some close or cannot be reached by car; the multi-storey car park in the north of the park stays open. Hover or tap a blue sign on the map for that car park's bays and rules.</p>
+        <p>Free spaces: ${SIMULATED.toLowerCase()}</p>
+        <p class="info-source">Sources: Queen Elizabeth Olympic Park getting-here page and event travel notice; AccessAble. ${CHECKED}</p>`;
+}
+
+const BY_KEY = { event: eventHtml, events: eventHtml, buggy: buggyHtml, stations: stationsHtml, parklifts: parkLiftsHtml, parking: parkingHtml };
+
+/**
+ * Open the pop-up for a "?" button, next to it; it stays until the next click elsewhere.
+ *
+ * @param {string} key events, buggy, stations, parklifts or parking
+ * @param {HTMLElement} anchor The button
+ */
+export function showInfo(key, anchor) {
+    if (!box) return;
+    const r = anchor.getBoundingClientRect();
+    show(BY_KEY[key]?.() ?? "", { clientX: r.right, clientY: r.top });
+    pinned = true;
+}
+
+/** A small round "?" button that opens the pop-up for key. */
+export function infoButton(key, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "info-btn";
+    button.textContent = "?";
+    button.setAttribute("aria-label", `About ${label}`);
+    button.addEventListener("click", (event) => {
+        event.preventDefault();      // inside a <summary>: do not fold the section
+        event.stopPropagation();
+        showInfo(key, button);
+    });
+    return button;
+}
+
 function htmlFor(meta) {
     if (meta.info === "event") return eventHtml();
-    if (meta.info === "buggy") return buggyHtml();
+    if (meta.info === "buggy") return buggyHtml() + `<p class="info-source">${SIMULATED}</p>`;
     if (meta.info === "bay") return bayHtml(meta.id);
     return "";
 }
@@ -77,6 +131,11 @@ function hide() {
 export function initInfo(scene) {
     box = document.getElementById("map-info");
     if (!box) return;
+    // A click anywhere else closes a pinned pop-up
+    document.addEventListener("click", (event) => {
+        if (!box.hidden && !box.contains(event.target) && !event.target.closest(".info-btn")) hide();
+    });
+    document.querySelectorAll("[data-info]").forEach((el) => el.replaceWith(infoButton(el.dataset.info, el.dataset.label ?? el.dataset.info)));
     fetch(`${import.meta.env.BASE_URL}data/parkinfo.json`)
         .then((r) => r.json()).then((d) => { facts = d; })
         .catch((err) => console.warn("[info] could not load park info:", err));
