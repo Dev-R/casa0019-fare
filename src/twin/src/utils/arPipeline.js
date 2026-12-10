@@ -2,9 +2,10 @@
 import { Quaternion } from "@babylonjs/core/Maths/math.vector";
 
 import { createARScene } from "./arScene.js";
-import { createARContent, adoptMeshes } from "./arContent.js";
+import { createARContent, adoptMeshes, fitView } from "./arContent.js";
+import { toLocal } from "./geoManager.js";
 import { highlightVenue, setLiftOut } from "./mapManager.js";
-import { showRoutes, clearRoutes } from "./routeManager.js";
+import { showRoutes, clearRoutes, routePoints } from "./routeManager.js";
 import { createMQTTController } from "./mqttController.js";
 
 const TARGET_NAME = "fare-fair-ticket";
@@ -14,8 +15,8 @@ const LIFT_STALE_MS = 3 * 60 * 60 * 1000;  // as in index.js
 
 /**
  * Create the 8th Wall camera pipeline module for the FARE / FAIR AR view.
- * When the phone sees the panel on the machine, a small model of the park
- * appears on it and shows the route the machine is showing right now.
+ * When the phone sees the picture on the ticket, a small model of the park
+ * appears on it with the ticket's route (or, without ?v=, the machine's).
  *
  * @param {Object} config
  * @param {Object[]} config.imageTargets Targets from imageTargets.js
@@ -70,8 +71,12 @@ export function createImageTargetPipeline({
             setLiftOut(liftOut);
             highlightVenue(venueSlug);
 
+            const start = toLocal(data.start.lat, data.start.lon);
+
             if (!venue) {
                 clearRoutes();
+                // Overview: the entrance and every venue
+                fitView([start, ...Object.values(data.venues).map((v) => toLocal(v.lat, v.lon))]);
                 document.getElementById("ar-result").textContent =
                     "You are here: Pudding Mill Lane. Turn the dial on the machine.";
                 return;
@@ -86,6 +91,9 @@ export function createImageTargetPipeline({
 
             showRoutes(scene, routes, "step");
             adoptMeshes(scene);
+
+            // Zoom to this walk: both routes, start to door
+            fitView([...routePoints(routes.foot), ...routePoints(routes.step)]);
 
             document.getElementById("ar-result").textContent =
                 `${venue.name}: ${gap > 0 ? "FARE" : "FAIR"} +${gap} m` +
@@ -170,7 +178,11 @@ export function createImageTargetPipeline({
                 event.rotation.w
             );
 
-            anchor.scaling.setAll(userScale);
+            // The model is 1 unit wide; make it the picture's width
+            // (8th Wall: width in the scene = scaledWidth x scale)
+            const width = (event.scale ?? 1) * (event.scaledWidth ?? 1);
+
+            anchor.scaling.setAll(width * userScale);
         });
 
         // Run when the image target is no longer visible

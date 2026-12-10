@@ -31,7 +31,9 @@ export async function createARScene({
     canvas,
     imageTargets
 }) {
-    const engine = new Engine(canvas, true);
+    // Render at the phone's real pixel density (capped at 2), or it looks blurry
+    const engine = new Engine(canvas, true, {}, true);
+    engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, 2));
     const scene = new Scene(engine);
     const camera = new FreeCamera(
         "camera",
