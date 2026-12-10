@@ -301,6 +301,16 @@ const openGroups = new Set();
 
 // The same summaries as pills in the top bar; a pill opens its section. ?bar=0 turns them off.
 const SHOW_BAR = new URLSearchParams(location.search).get("bar") !== "0";
+// Preview: ?live=right puts Live access in its own panel on the right of the map, open by default
+const LIVE_RIGHT = new URLSearchParams(location.search).get("live") === "right";
+if (LIVE_RIGHT) {
+    const side = document.createElement("aside");
+    side.id = "live-panel";
+    side.setAttribute("aria-label", "Live access");
+    side.append(document.getElementById("lifts"));
+    document.body.append(side);
+    document.body.classList.add("live-right");
+}
 const SHORT = { stations: "Station lifts", parklifts: "Park lifts", parking: "Blue Badge parking", events: "Events", buggy: "Park Mobility buggy" };
 
 /** A row's light state for a simple green/red/grey light with its own word. */
@@ -349,8 +359,9 @@ function parkingGroup() {
             type: "Blue badge parking (simulated)", when, ignore: expected };
     });
     const free = (park.bluebadge ?? []).filter((b) => b.status === "open").reduce((n, b) => n + b.free, 0);
+    const bad = rows.filter((r) => r.state.light === "red" && !r.ignore).length;
     return { id: "parking", title: "Blue Badge parking", rows, unit: ["car park", "car parks"], problem: "full or closed",
-        okText: `${free} bays free` };
+        okText: `${free} bays free`, barText: `${bad} full or closed` };
 }
 
 /** Event closures (simulated): stadium island and towpaths, and road closures for vehicles. */
@@ -376,7 +387,9 @@ function buggyGroup() {
     const when = park.buggy?.next ? `next ${park.buggy.next}, at ${clock(park.t)}` : `at ${clock(park.t)}`;
     const rows = [{ state: light(colour, word), name: "Park Mobility buggy", location: `From ${park.buggy?.from ?? "Information Point"}`,
         type: "Mobility service (simulated)", when }];
-    return { id: "buggy", title: "Park Mobility buggy", rows, okText: word, badText: word };
+    // Shorter in the top bar on event days
+    const barText = park.buggy?.status === "no_service_event" ? "No service today" : word;
+    return { id: "buggy", title: "Park Mobility buggy", rows, okText: word, badText: word, barText };
 }
 
 /** The summary light and words for a group, from its rows. */
@@ -400,7 +413,7 @@ function render() {
     if (section.hidden) {
         section.hidden = false;
         // The top-bar pills already give the summary, so the panel's list starts closed then
-        document.getElementById("lifts-box").open = !SHOW_BAR;
+        document.getElementById("lifts-box").open = LIVE_RIGHT || !SHOW_BAR;
     }
     list.replaceChildren();
 
