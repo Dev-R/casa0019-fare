@@ -131,6 +131,19 @@ function hide() {
 export function initInfo(scene) {
     box = document.getElementById("map-info");
     if (!box) return;
+    // Phone button, bottom right: opens the two call links
+    const call = document.getElementById("call-button"), menu = document.getElementById("call-menu");
+    call?.addEventListener("click", () => {
+        menu.hidden = !menu.hidden;
+        call.setAttribute("aria-expanded", String(!menu.hidden));
+    });
+    document.addEventListener("click", (event) => {
+        if (menu && !menu.hidden && !event.target.closest("#call-box")) {
+            menu.hidden = true;
+            call.setAttribute("aria-expanded", "false");
+        }
+    });
+
     // A click anywhere else closes a pinned pop-up
     document.addEventListener("click", (event) => {
         if (!box.hidden && !box.contains(event.target) && !event.target.closest(".info-btn")) hide();

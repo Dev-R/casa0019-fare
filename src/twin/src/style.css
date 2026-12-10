@@ -366,7 +366,7 @@ details[open] > .access-summary::after { transform: rotate(90deg); }
 #lifts-summary:focus-visible { outline: 3px solid var(--rail); outline-offset: 2px; }
 
 /* Event closure key, bottom right over the map */
-#closure-key { position: fixed; right: 16px; bottom: 16px; z-index: 5; max-width: 290px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); font-size: 0.85em; color: var(--ink); }
+#closure-key { position: fixed; right: 16px; bottom: 88px; z-index: 5; max-width: 290px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); font-size: 0.85em; color: var(--ink); }
 #closure-key p { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
 #closure-key .key-title { font-weight: 700; margin-top: 0; }
 #closure-key [hidden] { display: none; }
@@ -392,3 +392,16 @@ details[open] > .access-summary::after { transform: rotate(90deg); }
 /* "?" buttons that open an information pop-up (infoManager.js) */
 .info-btn { flex: none; box-sizing: border-box; width: 22px; height: 22px; min-width: 0; min-height: 0; aspect-ratio: 1; padding: 0; margin: 0; border: 2px solid var(--blue); border-radius: 50%; background: #fff; color: var(--blue); font-family: inherit; font-weight: 700; font-size: 0.8em; line-height: 1; cursor: pointer; }
 .info-btn:hover, .info-btn:focus-visible { background: var(--blue); color: #fff; outline: none; }
+
+/* Phone button, bottom right, with the call links above it */
+#call-box { position: fixed; right: 16px; bottom: 16px; z-index: 7; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+#call-button { width: 60px; height: 60px; min-height: 0; padding: 0; border: 3px solid #fff; border-radius: 50%; background: var(--blue); color: #fff; box-shadow: 0 3px 12px rgba(0,0,0,0.3); cursor: pointer; display: grid; place-items: center; }
+#call-button:hover, #call-button[aria-expanded="true"] { background: #164a94; }
+#call-button:focus-visible { outline: 3px solid var(--rail); outline-offset: 3px; }
+#call-menu { width: 280px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+#call-menu[hidden] { display: none; }
+#call-menu .call-title { margin: 0 0 6px; font-weight: 700; }
+.call-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0; padding: 10px 12px; border-radius: 8px; background: var(--blue); color: #fff; text-decoration: none; }
+.call-link small { display: block; font-size: 0.8em; opacity: 0.85; }
+.call-link:hover, .call-link:focus-visible { background: #164a94; outline: none; }
+.call-link strong { white-space: nowrap; }
