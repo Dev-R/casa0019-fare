@@ -70,14 +70,16 @@ export function showRoutes(scene, routes, active) {
         routeMeshes.push(tube);
 
         // Name stairs and escalators on the route, so colour is not the only clue
-        // (the park lift has its own marker)
+        // (the park lift has its own marker). Both routes are drawn and often share a path,
+        // so say which route the obstacle is on: the step-free route never has stairs.
         routes[kind].steps.forEach((step) => {
             const word = obstacleWord(step.type);
 
             if (!word) return;
 
             const point = points[step.at];
-            const label = createLabel(scene, word, 50);
+            const text = kind === "foot" ? `${word} (shortest route)` : word;
+            const label = createLabel(scene, text, 50);
             label.position = new Vector3(point.x, 30, point.z);
 
             routeMeshes.push(label);
