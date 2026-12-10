@@ -40,7 +40,7 @@ import {
     setText
 } from "./utils/panelManager.js";
 import { createMQTTController } from "./utils/mqttController.js";
-import { showPark, showParkLifts, showStationLifts, stationsWithLiftOut } from "./utils/parkLiftManager.js";
+import { showPark, showParkLifts, showStationLifts, stationsWithLiftOut, setEventWhatIf } from "./utils/parkLiftManager.js";
 
 // The machine and the lift bridge publish under this topic.
 // The twin only listens, so it connects without a user name or password.
@@ -250,6 +250,11 @@ function initPanel(scene) {
     document.getElementById("what-if").addEventListener("change", (event) => {
         whatIf = event.target.checked;
         update();
+    });
+
+    // Match day what-if: closures, car parks and buggy as on an event day (parkLiftManager.js)
+    document.getElementById("event-what-if").addEventListener("change", (event) => {
+        setEventWhatIf(event.target.checked);
     });
 
     document.getElementById("follow-machine").addEventListener("change", () => {

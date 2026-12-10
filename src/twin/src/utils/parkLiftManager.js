@@ -110,6 +110,40 @@ export function showParkLifts(scene, message) {
  */
 export function showPark(scene, message) {
     if (!message?.lifts) return;
+    reported = { scene, message };
+    drawPark();
+}
+
+/**
+ * The "What if there's an event on?" switch: shows the latest park report as a West Ham match day
+ * (closure zone and roads closed, car parks at risk closed, no buggy), the way the simulator does it.
+ */
+export function setEventWhatIf(on) {
+    eventWhatIf = on;
+    if (reported) drawPark();
+}
+
+let reported = null;      // last park report and its scene
+let eventWhatIf = false;
+// Car parks marked event_day_status "at_risk" in routing/data/park.geojson; BB-08 opens on match days
+const AT_RISK_BAYS = ["BB-04", "BB-06", "BB-07"];
+
+function asMatchDay(m) {
+    return {
+        ...m,
+        event: "West Ham match day (what if)",
+        events: { zone: "closed", roads: "closed_to_vehicles", name: "West Ham match day (what if)" },
+        bluebadge: (m.bluebadge ?? []).map((b) =>
+            AT_RISK_BAYS.includes(b.id) ? { ...b, status: "closed_event", free: 0 }
+                : b.status === "closed_match_days_only" ? { ...b, status: "open", free: b.capacity }
+                    : b),
+        buggy: m.buggy && { ...m.buggy, status: "no_service_event", next: null }
+    };
+}
+
+function drawPark() {
+    const { scene } = reported;
+    const message = eventWhatIf ? asMatchDay(reported.message) : reported.message;
     park = message;
     showParkLifts(scene, { t: message.t, lifts: message.lifts });
     showBays(scene, message);
