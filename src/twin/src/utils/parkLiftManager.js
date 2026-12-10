@@ -110,6 +110,35 @@ export function showPark(scene, message) {
     park = message;
     showParkLifts(scene, { t: message.t, lifts: message.lifts });
     showBays(scene, message);
+    showBuggyStart(scene, message);
+}
+
+// Park Mobility buggy start point: a post with the buggy's live status. Green when running or in
+// service, red otherwise (no service on event days, out of service, finished for today).
+// Older park messages have no position: the Information Point, from park.geojson stop 1.
+const BUGGY_START = { lat: 51.541709, lon: -0.009937 };
+let buggyMarker = null;
+
+function showBuggyStart(scene, message) {
+    if (!scene || !message.buggy) return;
+    const lat = message.buggy.lat ?? BUGGY_START.lat, lon = message.buggy.lon ?? BUGGY_START.lon;
+    if (!buggyMarker) {
+        const point = toLocal(lat, lon);
+        const mesh = CreateCylinder("buggy-start", { diameterTop: 0, diameterBottom: 22, height: 28, tessellation: 3 }, scene);
+        mesh.position = new Vector3(point.x, 14, point.z);
+        mesh.isPickable = false;
+        mesh.material = new StandardMaterial("buggyMat", scene);
+        mesh.material.disableLighting = true;
+        const label = createLabel(scene, "", 46);
+        label.position = new Vector3(point.x, 60, point.z);
+        buggyMarker = { mesh, label };
+    }
+    const [colour, word] = BUGGY_TEXT[message.buggy.status] ?? ["grey", "No report"];
+    const state = colour === "green" ? STATES.in_service : colour === "red" ? STATES.out_of_service : STATES.none;
+    buggyMarker.mesh.material.diffuseColor = state.color;
+    buggyMarker.mesh.material.emissiveColor = state.color;
+    const next = message.buggy.next ? `, next ${message.buggy.next}` : "";
+    setLabelText(buggyMarker.label, `Buggy start: ${word}${next} ${clock(message.t)}`, state.label);
 }
 
 // Blue badge bays on the map: a blue square post per car park (square, so it never reads as a

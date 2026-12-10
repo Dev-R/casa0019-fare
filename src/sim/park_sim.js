@@ -179,8 +179,9 @@ function step(previous, now) {
     else if (nextDep !== undefined) buggyStatus = "waiting";
     else buggyStatus = "finished_for_today";
     const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    const start = stops.find((s) => s.properties.stop_number === 1)?.properties;
     const buggy = { status: buggyStatus, next: nextDep !== undefined && !eventDay && buggyState.up ? hm(nextDep) : null,
-        from: stops.find((s) => s.properties.stop_number === 1)?.properties.name ?? "Information Point" };
+        from: start?.name ?? "Information Point", lat: start?.lat ?? null, lon: start?.lon ?? null };
 
     return {
         t, src: "park_sim", scenario: sc, event: ev?.name ?? null,
