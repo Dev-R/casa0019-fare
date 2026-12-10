@@ -69,6 +69,7 @@ let whatIf = false;          // the What If switch on this page
 let machineLiftOut = false;  // the machine says so (DEMO or a live fault)
 let feedLiftOut = false;     // the lift bridge says so
 let daboLiftOut = false;     // Dabo's simulated lift that stands for this one is out
+let daboLiftAt = null;       // when that lift's status was last confirmed (for the map tag)
 
 const createScene = async () => {
     const scene = new Scene(engine);
@@ -180,7 +181,7 @@ function showOverview() {
     clearRoutes();
     clearGuide();
     highlightVenue(null);
-    setLiftOut(liftIsOut());
+    setLiftOut(liftIsOut(), whatIf ? null : daboLiftAt);   // a what-if has no report time
     showStart();
 
     focusPoint(scene, { x: 0, z: 0 }, 2800);
@@ -194,7 +195,7 @@ function showOverview() {
 function update(moveCamera = false) {
     const scene = engine.scenes[0];
 
-    setLiftOut(liftIsOut());
+    setLiftOut(liftIsOut(), whatIf ? null : daboLiftAt);   // a what-if has no report time
 
     if (!venueSlug) return;
 
@@ -315,7 +316,7 @@ function initMQTT() {
         undefined,
         {
             onDisconnect: () => {
-                setBadge("machine-status", "Machine: no connection", false);
+                setBadge("machine-status", "Ticket machine: no connection", false);
                 setBadge("data-status", "Lift data: no connection", false);
             }
         }
@@ -379,13 +380,14 @@ function onPark(name, payload) {
     daboLiftOut = message.lifts.some(
         (lift) => lift.twinId === data?.lift.id && lift.status === "out_of_service"
     );
+    daboLiftAt = message.lifts.find((lift) => lift.twinId === data?.lift.id)?.at ?? message.t ?? null;
     if (data) update();
 }
 
 function onMachineOnline(payload) {
     const online = payload === "1";
 
-    setBadge("machine-status", online ? "Machine: online" : "Machine: offline", online);
+    setBadge("machine-status", online ? "Ticket machine: online" : "Ticket machine: offline", online);
 }
 
 /**

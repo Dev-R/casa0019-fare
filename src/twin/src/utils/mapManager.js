@@ -225,7 +225,7 @@ export function createLift(scene, lift) {
     liftMesh.material = material;
 
     liftName = lift.label ?? "Lift";
-    liftLabel = createLabel(scene, `${liftName}: working`, 55);
+    liftLabel = createLabel(scene, `${liftName}: Working`, 55);
     liftLabel.position = new Vector3(point.x, 60, point.z);
 
     return liftMesh;
@@ -236,17 +236,19 @@ export function createLift(scene, lift) {
  * The label carries the state in words, not only the colour.
  *
  * @param {boolean} out
+ * @param {number|null} [at] When the status was last reported (unix seconds), shown like the other lift posts
  */
-export function setLiftOut(out) {
+export function setLiftOut(out, at = null) {
     if (!liftMesh) return;
 
     const color = out ? COLOR_LIFT_OUT : COLOR_LIFT_OK;
     liftMesh.material.diffuseColor = color;
     liftMesh.material.emissiveColor = color;
 
+    const time = at ? " " + new Date(at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
     setLabelText(
         liftLabel,
-        out ? `${liftName}: OUT` : `${liftName}: working`,
+        `${liftName}: ${out ? "Not working" : "Working"}${time}`,
         out ? "rgba(176, 20, 20, 0.95)" : "rgba(0, 108, 60, 0.95)"
     );
 }
