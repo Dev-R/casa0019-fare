@@ -329,9 +329,41 @@ button[aria-pressed="true"]::before {
         border-radius: 14px 14px 0 0;
     }
 
-    body.panel-hidden #info-panel { top: auto; bottom: 0; }
-    #panel-toggle { top: auto; bottom: calc(46% + 6px); left: 12px; border-radius: 8px; }
-    body.panel-hidden #panel-toggle { display: none; }
+    body.panel-hidden #info-panel { top: auto; bottom: 0; padding-top: 8px; }
+    body.panel-hidden #info-panel > :first-child + * { margin-top: 0; }
+
+    /* The fold button is the sheet's handle, at its top */
+    #info-panel > #panel-toggle { position: sticky; top: -14px; left: auto; z-index: 2; width: 100%; justify-content: center;
+        margin: -6px 0 8px; padding: 6px; border-radius: 8px; box-shadow: none; transition: none; }
+    #info-panel > #panel-toggle .toggle-text { position: static; width: auto; height: auto; clip: auto; }
+
+    /* Top bar: name on the first row, the status pills in one scrolling row under it */
+    #top-bar { flex-wrap: wrap; row-gap: 6px; padding: 6px 10px; }
+    #top-bar #status-bar { order: 3; flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    #top-bar #status-bar .status-pill { flex: none; }
+    #brand { margin-right: auto; gap: 8px; }
+    #brand svg { width: 34px; height: 34px; }
+    #top-bar #machine-status { min-height: 28px; padding: 2px 8px; font-size: 0.75rem; }
+
+    /* Minimised sheet on a phone: as short as it can be, so the route shows above it */
+    body.panel-hidden #result-box { padding: 6px 14px; }
+    body.panel-hidden #result-word { font-size: 1.6rem; }
+    body.panel-hidden #result-gap { font-size: 1.15rem; }
+    body.panel-hidden #route-buttons .route-button { padding: 4px 8px; }
+    body.panel-hidden #guide-section h2 { display: none; }
+    body.panel-hidden #guide-step { margin: 8px 0 4px; padding: 6px 10px; font-size: 1rem; }
+    body.panel-hidden #guide-progress { margin: 0 0 6px; font-size: 0.85rem; }
+    body.panel-hidden #guide-buttons { flex-wrap: nowrap; gap: 6px; }
+    body.panel-hidden #guide-buttons button { flex: 1 1 auto; padding: 6px 4px; font-size: 0.85rem; min-height: 40px; }
+    body.panel-hidden #ar-row { margin-top: 8px; }
+    body.panel-hidden .ar-button { padding: 6px 12px; }
+
+    /* Phone button: top right of the map, clear of the sheet; its menu opens below it */
+    #call-box { top: 104px; bottom: auto; right: 10px; flex-direction: column-reverse; }
+    #call-button { width: 48px; height: 48px; }
+
+    /* Event day key: top left of the map, small, clear of the sheet */
+    body #closure-key, body.live-right #closure-key { top: 100px; bottom: auto; left: 8px; right: auto; max-width: 220px; padding: 6px 8px; font-size: 0.72rem; }
 
     #top-bar h1 {
         font-size: 1.05rem;

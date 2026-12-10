@@ -20,14 +20,18 @@ export function focusPoint(scene, point, radius) {
     const target = new Vector3(point.x, 0, point.z);
     let distance = radius ?? camera.radius;
 
-    // On a phone held upright the panel covers the lower half of the map:
-    // stand further back and aim nearer the camera, so the point sits in the upper half
+    // On a phone held upright the panel covers the lower half of the map (the camera keeps its
+    // view width there): stand a little further back and aim nearer the camera, so the point
+    // sits in the clear upper half
     const engine = scene.getEngine();
 
     if (engine.getRenderHeight() > engine.getRenderWidth()) {
-        distance *= 1.8;
-        target.x += Math.cos(camera.alpha) * distance * 0.25;
-        target.z += Math.sin(camera.alpha) * distance * 0.25;
+        // How much of the screen the bottom sheet covers: a minimised sheet covers less
+        const sheet = document.getElementById("info-panel")?.offsetHeight ?? 0;
+        const covered = Math.min(sheet / engine.getRenderHeight(), 0.6);
+        distance *= 1 + covered * 0.4;
+        target.x += Math.cos(camera.alpha) * distance * covered * 0.9;
+        target.z += Math.sin(camera.alpha) * distance * covered * 0.9;
     }
 
     Animation.CreateAndStartAnimation(

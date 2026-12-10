@@ -94,6 +94,7 @@ const createScene = async () => {
     camera.wheelPrecision = 0.4;
     camera.panningSensibility = 6;
     camera.maxZ = 20000;
+    fitFov(camera);
 
     new HemisphericLight("light", new Vector3(0.3, 1, 0.2), scene);
 
@@ -141,7 +142,18 @@ createScene().then((scene) => {
 
 window.addEventListener("resize", () => {
     engine.resize();
+    if (scene?.activeCamera) fitFov(scene.activeCamera);
 });
+
+/**
+ * On a phone held upright, fix the camera's view width instead of its height,
+ * so the map shows as much ground side to side as it does on a wide screen.
+ */
+function fitFov(camera) {
+    camera.fovMode = engine.getRenderHeight() > engine.getRenderWidth()
+        ? ArcRotateCamera.FOVMODE_HORIZONTAL_FIXED
+        : ArcRotateCamera.FOVMODE_VERTICAL_FIXED;
+}
 
 /**
  * Is the park lift out for any reason?
@@ -283,13 +295,27 @@ function initPanel(scene) {
     });
 
     // Minimise the side panel to the essentials: FARE, route buttons, directions, AR view
+    // On a phone the panel is a sheet along the bottom and the button is its handle, at the top of the sheet
     const toggle = document.getElementById("panel-toggle");
-    toggle.addEventListener("click", () => {
-        const hidden = document.body.classList.toggle("panel-hidden");
+    const panel = document.getElementById("info-panel");
+    const phone = matchMedia("(max-width: 700px)");
+    const showToggle = () => {
+        const hidden = document.body.classList.contains("panel-hidden");
+        if (phone.matches) panel.prepend(toggle); else panel.before(toggle);
         toggle.setAttribute("aria-expanded", String(!hidden));
-        toggle.querySelector(".toggle-text").textContent = hidden ? "Show all" : "Minimise panel";
-        toggle.querySelector(".toggle-arrow").textContent = hidden ? "\u25B6" : "\u25C0";
+        toggle.querySelector(".toggle-text").textContent = hidden ? "Show all" : (phone.matches ? "Show less" : "Minimise panel");
+        toggle.querySelector(".toggle-arrow").textContent = phone.matches
+            ? (hidden ? "\u25B2" : "\u25BC")
+            : (hidden ? "\u25B6" : "\u25C0");
+    };
+    toggle.addEventListener("click", () => {
+        document.body.classList.toggle("panel-hidden");
+        showToggle();
+        // On a phone the sheet changes height: frame the route again in the map left above it
+        if (phone.matches) update(true);
     });
+    phone.addEventListener("change", showToggle);
+    showToggle();
 
     document.getElementById("follow-machine").addEventListener("change", () => {
         update();
