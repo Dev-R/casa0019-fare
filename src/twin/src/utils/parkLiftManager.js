@@ -115,8 +115,9 @@ export function showPark(scene, message) {
     showBuggyStart(scene, message);
 }
 
-// Park Mobility buggy start point: a post with the buggy's live status. Green when running or in
-// service, red otherwise (no service on event days, out of service, finished for today).
+// Park Mobility buggy start point: an information-point sign (white "i", own drawing) at the
+// Information Point, with the buggy's live status. Green when running or in service, red otherwise
+// (no service on event days, out of service, finished for today).
 // Older park messages have no position: the Information Point, from park.geojson stop 1.
 const BUGGY_START = { lat: 51.541709, lon: -0.009937 };
 let buggyMarker = null;
@@ -126,19 +127,24 @@ function showBuggyStart(scene, message) {
     const lat = message.buggy.lat ?? BUGGY_START.lat, lon = message.buggy.lon ?? BUGGY_START.lon;
     if (!buggyMarker) {
         const point = toLocal(lat, lon);
-        const mesh = CreateCylinder("buggy-start", { diameterTop: 0, diameterBottom: 22, height: 28, tessellation: 3 }, scene);
-        mesh.position = new Vector3(point.x, 14, point.z);
-        mesh.isPickable = false;
-        mesh.material = new StandardMaterial("buggyMat", scene);
-        mesh.material.disableLighting = true;
+        const texture = createSign(scene, "buggy-start", point);
         const label = createLabel(scene, "", 46);
-        label.position = new Vector3(point.x, 60, point.z);
-        buggyMarker = { mesh, label };
+        label.position = new Vector3(point.x, 66, point.z);
+        buggyMarker = { texture, label, colour: null };
     }
     const [colour, word] = BUGGY_TEXT[message.buggy.status] ?? ["grey", "No report"];
     const state = colour === "green" ? STATES.in_service : colour === "red" ? STATES.out_of_service : STATES.none;
-    buggyMarker.mesh.material.diffuseColor = state.color;
-    buggyMarker.mesh.material.emissiveColor = state.color;
+    const face = { green: "#1aa640", red: "#b01414" }[colour] ?? "#5a5a5a";
+    if (buggyMarker.colour !== face) {
+        const ctx = signFace(buggyMarker.texture, face);
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(64, 34, 11, 0, Math.PI * 2); ctx.fill();   // dot of the i
+        ctx.beginPath(); ctx.roundRect(54, 54, 20, 50, 4); ctx.fill();      // stem
+        ctx.fillRect(46, 54, 16, 9);                                         // serif
+        ctx.fillRect(46, 96, 36, 9);                                         // foot
+        buggyMarker.texture.update();
+        buggyMarker.colour = face;
+    }
     const next = message.buggy.next ? `, next ${message.buggy.next}` : "";
     setLabelText(buggyMarker.label, `Buggy start: ${word}${next} ${clock(message.t)}`, state.label);
 }
@@ -154,8 +160,33 @@ const BAY_COLOURS = {
 };
 const bayMarkers = {};   // bay id -> { sign, texture, label, kind }
 
-/** Draw the sign: rounded square in the state colour with a white wheelchair user (own drawing). */
-function drawBaySign(texture, colour) {
+/** A map sign: a square that faces the camera, on a short graphite post. */
+function createSign(scene, name, point) {
+    const post = CreateCylinder(`${name}Post`, { diameter: 3, height: 18 }, scene);
+    post.position = new Vector3(point.x, 9, point.z);
+    post.isPickable = false;
+    post.material = new StandardMaterial(`${name}PostMat`, scene);
+    post.material.disableLighting = true;
+    post.material.emissiveColor = new Color3(0.12, 0.13, 0.14);
+
+    const sign = CreatePlane(name, { size: 30 }, scene);
+    sign.position = new Vector3(point.x, 32, point.z);
+    sign.billboardMode = Mesh.BILLBOARDMODE_ALL;
+    sign.isPickable = false;
+    const texture = new DynamicTexture(`${name}Tex`, { width: 128, height: 128 }, scene, true);
+    texture.hasAlpha = true;
+    const material = new StandardMaterial(`${name}Mat`, scene);
+    material.diffuseTexture = texture;
+    material.emissiveColor = Color3.White();
+    material.disableLighting = true;
+    material.backFaceCulling = false;
+    material.useAlphaFromDiffuseTexture = true;
+    sign.material = material;
+    return texture;
+}
+
+/** The sign's face: a rounded square in the state colour with a white edge; returns the context. */
+function signFace(texture, colour) {
     const ctx = texture.getContext();
     const s = 128;
     ctx.clearRect(0, 0, s, s);
@@ -166,7 +197,14 @@ function drawBaySign(texture, colour) {
     ctx.roundRect(4, 4, s - 8, s - 8, 18);
     ctx.fill();
     ctx.stroke();
+    return ctx;
+}
+
+/** Blue Badge sign: a white wheelchair user (own drawing). */
+function drawBaySign(texture, colour) {
+    const ctx = signFace(texture, colour);
     ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 9;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -187,30 +225,10 @@ function showBays(scene, message) {
         let marker = bayMarkers[bay.id];
         if (!marker) {
             const point = toLocal(bay.lat, bay.lon);
-            const post = CreateCylinder(`bayPost-${bay.id}`, { diameter: 3, height: 18 }, scene);
-            post.position = new Vector3(point.x, 9, point.z);
-            post.isPickable = false;
-            post.material = new StandardMaterial(`bayPostMat-${bay.id}`, scene);
-            post.material.disableLighting = true;
-            post.material.emissiveColor = new Color3(0.12, 0.13, 0.14);
-
-            const sign = CreatePlane(`bay-${bay.id}`, { size: 30 }, scene);
-            sign.position = new Vector3(point.x, 32, point.z);
-            sign.billboardMode = Mesh.BILLBOARDMODE_ALL;
-            sign.isPickable = false;
-            const texture = new DynamicTexture(`baySign-${bay.id}`, { width: 128, height: 128 }, scene, true);
-            texture.hasAlpha = true;
-            const material = new StandardMaterial(`bayMat-${bay.id}`, scene);
-            material.diffuseTexture = texture;
-            material.emissiveColor = Color3.White();
-            material.disableLighting = true;
-            material.backFaceCulling = false;
-            material.useAlphaFromDiffuseTexture = true;
-            sign.material = material;
-
+            const texture = createSign(scene, `bay-${bay.id}`, point);
             const label = createLabel(scene, "", 46);
             label.position = new Vector3(point.x, 66, point.z);
-            marker = bayMarkers[bay.id] = { sign, texture, label, kind: null };
+            marker = bayMarkers[bay.id] = { texture, label, kind: null };
         }
         const open = bay.status === "open";
         const kind = open && bay.free > 0 ? "free" : bay.status === "closed_match_days_only" ? "shut" : "none";
