@@ -7,7 +7,7 @@ import { highlightVenue, setLiftOut } from "./mapManager.js";
 import { showRoutes, clearRoutes } from "./routeManager.js";
 import { createMQTTController } from "./mqttController.js";
 
-const TARGET_NAME = "fare-fair-panel";
+const TARGET_NAME = "fare-fair-ticket";
 const MQTT_BROKER = "mqtt.cetools.org";
 const MQTT_TOPIC = "student/CASA0019/fare-fair";
 const LIFT_STALE_MS = 3 * 60 * 60 * 1000;  // as in index.js
@@ -29,7 +29,9 @@ export function createImageTargetPipeline({
     let started = false;
 
     let data = null;            // routes.json
-    let venueSlug = null;       // venue the machine shows, null = start screen
+    let venueSlug = null;       // venue shown, null = start screen
+    // Opened from a ticket (?v=stadium): keep that venue, do not follow the machine
+    const ticketSlug = new URLSearchParams(location.search).get("v");
     let machineLiftOut = false;
     let feedLiftOut = false;
     let userScale = 1;          // changed with the + and - buttons
@@ -54,12 +56,15 @@ export function createImageTargetPipeline({
         data = await response.json();
 
         const { anchor } = createARContent(scene, data);
+        const fromTicket = Boolean(data.venues[ticketSlug]);
+
+        if (fromTicket) venueSlug = ticketSlug;
 
         /**
          * Redraw the routes for the venue the machine shows.
          */
         function update() {
-            const liftOut = machineLiftOut || feedLiftOut;
+            const liftOut = feedLiftOut || (!fromTicket && machineLiftOut);
             const venue = data.venues[venueSlug];
 
             setLiftOut(liftOut);
@@ -110,6 +115,7 @@ export function createImageTargetPipeline({
                 }
 
                 if (name === "machine") {
+                    if (fromTicket) return;
                     venueSlug = data.venues[message.venue] ? message.venue : null;
                     machineLiftOut = Boolean(message.liftOut);
                 } else {

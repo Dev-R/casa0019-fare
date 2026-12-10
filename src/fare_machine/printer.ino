@@ -10,14 +10,18 @@
  * - The ticket is printed from one View, so it cannot change half way if a
  *   lift message arrives while it prints.
  * - The QR code is made on the ESP32 (ESP-IDF qrcode component) and printed
- *   as a bitmap; it opens TWIN_URL (the leaflet page) with this venue's slug.
+ *   as a bitmap; it opens TWIN_URL (the twin) at this venue.
+ * - Under the QR, every ticket carries the same picture (ar_target.h): the
+ *   twin's AR view tracks it and lays the park model on the ticket.
  *
  * Notes:
  * - HEATING_DOTS stays at 3: higher values draw over 2 A and trip the supply.
  * - Printer TX is not connected (5 V logic).
- * - Printing blocks for about 15 s. mqtt.loop() is called between lines to
+ * - Printing blocks for about 30 s. mqtt.loop() is called between lines to
  *   keep the broker connection alive; its callback only stores data.
  */
+
+#include "ar_target.h"
 
 const int PRINTER_BAUD = 9600;
 const uint8_t HEATING_DOTS = 3;
@@ -135,6 +139,21 @@ void printQr() {
   }
 }
 
+// The AR picture, 8 rows at a time like the QR
+void printArTarget() {
+  for (int y = 0; y < AR_TARGET_ROWS; y += 8) {
+    int rows = min(8, AR_TARGET_ROWS - y);
+    printer.write((uint8_t)0x12);
+    printer.write((uint8_t)0x2A);
+    printer.write((uint8_t)rows);
+    printer.write((uint8_t)BYTES_PER_ROW);
+    printer.write(AR_TARGET + y * BYTES_PER_ROW, rows * BYTES_PER_ROW);
+    printer.flush();
+    delay(BITMAP_DELAY_MS);
+    mqtt.loop();
+  }
+}
+
 void printTicket(const View& view) {
   const Venue& v = venues[view.venue];
   char line[72];
@@ -180,8 +199,12 @@ void printTicket(const View& view) {
   if (hasQr) {
     printQr();
     printLine("");
-    printLine("Scan for the map and What If");
+    printLine("Scan for your route in 3D");
   }
+  printLine("");
+  printLine("Then tap AR view and point");
+  printLine("your phone at this picture:");
+  printArTarget();
   printLine("");
   printLine("");
   printLine("");

@@ -50,7 +50,7 @@ Walks from Pudding Mill Lane, from OpenStreetMap [1] routed with Valhalla [2].
 |  2  | Network        | The bridge publishes to an MQTT broker, which keeps the latest message for anyone who connects.   |
 |  3  | Ticket machine | Reads the lift data, works out FAIR or FARE, and shows it on the screen, the needle and a sound.  |
 |  4  | Visitor        | Turns the dial, presses PRINT, and scans the ticket's QR code.                                    |
-|  5  | Web            | The leaflet page links to the digital twin: both routes on a 3D map, live, with an AR view.       |
+|  5  | Web            | The QR opens the digital twin at that venue: both routes on a 3D map, live. Its AR view lays the park on the picture printed on the ticket. |
 
 <!-- TODO: design choices (why a ticket, a needle and sound), with references. -->
 

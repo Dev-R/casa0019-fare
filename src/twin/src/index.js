@@ -108,6 +108,8 @@ createScene().then((scene) => {
         // The ticket holder keeps their own venue
         document.getElementById("follow-machine").checked = false;
         chooseVenue(linked);
+        // The AR view keeps the ticket's venue too
+        document.getElementById("ar-link").href = `./ar.html?v=${linked}`;
     } else {
         showOverview();
     }

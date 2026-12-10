@@ -42,9 +42,10 @@ update them too.
 `ar.html` uses image tracking from 8th Wall (the `@8thwall/engine-binary` and
 `@8thwall/xrextras` packages, copied into the build by `vite.config.js`),
 adapted from the CASA0019 workshop 7 example code (UCL CASA). Point a
-phone at the printed panel `public/targets/fare-fair-panel.jpg` on the front
-of the machine: a small model of the park appears on it and shows the route
-the machine is showing, live over MQTT. The + and - buttons resize the model.
+phone at the picture printed on the ticket (`public/targets/fare-fair-ticket.jpg`,
+the same image as `src/fare_machine/ar_target.h`): a small model of the park
+appears on it with the ticket's route, and lift faults live over MQTT. Opened
+without `?v=`, it follows the machine's dial instead. The + and - buttons resize the model.
 
 - `src/ar.js`, `src/ar.css`: the page.
 - `src/utils/arScene.js`, `arPipeline.js`, `arContent.js`: scene, tracking, park model.
