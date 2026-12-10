@@ -4,7 +4,7 @@ import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 
 import { toLocal, decodePolyline } from "./geoManager.js";
-import { createLabel } from "./labelManager.js";
+import { createLabel, setLabelText } from "./labelManager.js";
 
 // Valhalla maneuver types worth a label on the map
 const MANEUVER_STAIRS = 40;
@@ -78,8 +78,10 @@ export function showRoutes(scene, routes, active) {
             if (!word) return;
 
             const point = points[step.at];
-            const text = kind === "foot" ? `${word} (shortest route)` : word;
+            // On the shortest route: orange like that route, and say the step-free route avoids it
+            const text = kind === "foot" ? `${word}: shortest route only` : word;
             const label = createLabel(scene, text, 50);
+            if (kind === "foot") setLabelText(label, text, "rgba(168, 64, 15, 0.95)");
             label.position = new Vector3(point.x, 30, point.z);
 
             routeMeshes.push(label);
