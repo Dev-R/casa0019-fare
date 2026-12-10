@@ -115,7 +115,7 @@ h2 {
 /* Minimised panel: only FARE, the route buttons, the current direction with its buttons, and AR view */
 body.panel-hidden #info-panel { bottom: auto; max-height: calc(100% - 74px); }
 body.panel-hidden :is(#notice-text, #lifts, #start-section, #result-reason, #what-if-row, #event-what-if-row,
-    #guide-list, #locate-text, #numbers-box, #ticket-text, #credits) { display: none !important; }
+    #guide-more, #numbers-box, #ticket-text, #credits) { display: none !important; }
 body.panel-hidden #guide-section h2 { margin-top: 10px; }
 
 /* Panel fold button: on the panel's right edge, or at the left edge when folded */
@@ -259,10 +259,13 @@ button[aria-pressed="true"]::before {
     font-size: 0.9rem;
 }
 
+/* All the steps fold under "See all steps" */
+#guide-more { margin: 10px 0; }
+#guide-more > summary { cursor: pointer; font-weight: 600; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+#guide-more[open] > summary { margin-bottom: 4px; }
+
 #guide-list {
     position: relative;
-    max-height: 240px;
-    overflow-y: auto;
     margin: 10px 0;
     padding-left: 0;
     list-style: none;
@@ -338,7 +341,8 @@ button[aria-pressed="true"]::before {
 
     /* Top bar: name on the first row, the status pills in one scrolling row under it */
     #top-bar { flex-wrap: wrap; row-gap: 6px; padding: 6px 10px; }
-    #top-bar #status-bar { order: 3; flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    #top-bar #machine-status { order: 3; }
+    #top-bar #status-bar { order: 4; flex: 1 1 0; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     #top-bar #status-bar .status-pill { flex: none; }
     #brand { margin-right: auto; gap: 8px; }
     #brand svg { width: 34px; height: 34px; }
@@ -359,6 +363,8 @@ button[aria-pressed="true"]::before {
     /* Phone button: top right of the map, clear of the sheet; its menu opens below it */
     #call-box { top: 104px; bottom: auto; right: 10px; flex-direction: column-reverse; }
     #call-button { width: 48px; height: 48px; }
+    .locate-button .locate-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    #top-bar .locate-button { padding: 0; width: 34px; justify-content: center; }
     a.ar-fab { top: 160px; bottom: auto; right: 10px; height: 48px; padding: 0 14px 0 10px; }
     a.ar-fab small { display: none; }
 
@@ -404,17 +410,20 @@ details[open] > .access-summary::after { transform: rotate(90deg); }
 
 /* Live access summaries as pills in the top bar (?bar=0 hides them) */
 /* One row only: when space runs short the status texts shorten (full text in each pill's tooltip) */
-#status-bar { display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; flex: 0 1 auto; }
+#status-bar { display: flex; flex-wrap: nowrap; gap: 4px; min-width: 0; flex: 0 1 auto; }
 #brand, #machine-status { flex: none; }
 #status-bar .status-pill { min-width: 0; flex: 0 1 auto; }
 .status-pill .pill-name { white-space: nowrap; }
 .status-pill .pill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.status-pill { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 10px; border: 1px solid rgba(255,255,255,0.35);
-    border-radius: 16px; background: rgba(255,255,255,0.08); color: #ffffff; font-size: 0.85rem; font-weight: 600; }
+.status-pill { display: flex; align-items: center; gap: 5px; min-height: 32px; padding: 3px 9px; border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 16px; background: rgba(255,255,255,0.08); color: #ffffff; font-size: 0.82rem; font-weight: 600; }
 .status-pill .lift-light { width: 1em; height: 1em; border-width: 1px; border-color: rgba(255,255,255,0.8); }
 .status-pill .pill-text { font-weight: 400; opacity: 0.9; }
 .status-pill:hover { background: rgba(255,255,255,0.18); }
-@media (max-width: 1500px) { .status-pill .pill-text { display: none; } }
+/* Short of room, a green pill drops its words first (the green light says it, the tooltip has them);
+   red pills keep theirs, as they are the ones that matter */
+@media (max-width: 1800px) { .status-pill:has(.lift-green) .pill-text { display: none; } }
+@media (max-width: 1200px) { .status-pill .pill-text { display: none; } }
 
 /* The whole Live access block folds away (closed by default when the top-bar pills show) */
 #lifts-summary { display: flex; align-items: baseline; gap: 0.4em; cursor: pointer; list-style: none; }
@@ -497,3 +506,9 @@ body.live-top #lifts { display: none !important; }
 .ar-fab:hover, .ar-fab:focus-visible { background: var(--rail); }
 .ar-fab-text { display: flex; flex-direction: column; line-height: 1.1; }
 .ar-fab small { font-size: 0.72rem; font-weight: 500; opacity: 0.85; }
+
+/* Use my location: first control in the top bar, filled blue while it is following you */
+.locate-button { flex: none; display: flex; align-items: center; gap: 5px; min-height: 32px; padding: 3px 10px; border: 1px solid #ffffff;
+    border-radius: 16px; background: transparent; color: #ffffff; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.locate-button:hover { background: rgba(255,255,255,0.18); }
+.locate-button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); }

@@ -335,9 +335,10 @@ function initPanel(scene) {
     });
 
     document.getElementById("guide-locate").addEventListener("click", (event) => {
-        const on = event.target.getAttribute("aria-pressed") !== "true";
+        const button = event.currentTarget;   // the click may land on the icon inside it
+        const on = button.getAttribute("aria-pressed") !== "true";
 
-        event.target.setAttribute("aria-pressed", String(on));
+        button.setAttribute("aria-pressed", String(on));
 
         if (!on) {
             stopLocation();
@@ -361,7 +362,7 @@ function initPanel(scene) {
                 );
             },
             onError: (message) => {
-                event.target.setAttribute("aria-pressed", "false");
+                button.setAttribute("aria-pressed", "false");
                 setText("locate-text", message);
             }
         });

@@ -58,6 +58,11 @@
                 <p id="tagline">Advocating for equitable mobility</p>
             </div>
         </div>
+        <!-- Shows you on the map and follows you along the route (locationManager.js) -->
+        <button id="guide-locate" class="locate-button" aria-pressed="false" title="Show where you are on the map">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M21 3L3 10.5l7.5 2.5L13 21z"/></svg>
+            <span class="locate-label">Use my location</span>
+        </button>
         <nav id="status-bar" aria-label="Live access summary" hidden></nav>
         <span id="machine-status" class="status-pill"><span class="lift-light lift-grey" aria-hidden="true"></span><span class="pill-name">Ticket machine</span><span class="pill-text">Waiting</span></span>
         <span id="data-status" class="badge badge-off">Station lifts (TfL): waiting</span>
@@ -118,10 +123,12 @@
                 <button id="guide-back">Back</button>
                 <button id="guide-next">Next</button>
                 <button id="guide-speak" aria-pressed="false">Read aloud</button>
-                <button id="guide-locate" aria-pressed="false">Use my location</button>
             </div>
             <p id="locate-text" aria-live="polite"></p>
-            <ol id="guide-list"></ol>
+            <details id="guide-more">
+                <summary>See all steps</summary>
+                <ol id="guide-list"></ol>
+            </details>
         </section>
 
 
