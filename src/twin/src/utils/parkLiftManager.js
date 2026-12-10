@@ -47,6 +47,13 @@ let park = null;   // last simulator message: blue badge bays, buggy, events
 const clock = (t) => new Date(t * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 /**
+ * How many of the park's stations have a lift out, from the bridge's out[] list.
+ */
+export function stationsWithLiftOut(out) {
+    return STATIONS.filter((station) => out.some((id) => station.ids.includes(id))).length;
+}
+
+/**
  * New message from the lift bridge (or null on page load: use the stored report).
  */
 export function showStationLifts(lifts) {

@@ -39,7 +39,7 @@ import {
     setText
 } from "./utils/panelManager.js";
 import { createMQTTController } from "./utils/mqttController.js";
-import { showPark, showParkLifts, showStationLifts } from "./utils/parkLiftManager.js";
+import { showPark, showParkLifts, showStationLifts, stationsWithLiftOut } from "./utils/parkLiftManager.js";
 
 // The machine and the lift bridge publish under this topic.
 // The twin only listens, so it connects without a user name or password.
@@ -317,7 +317,7 @@ function initMQTT() {
         {
             onDisconnect: () => {
                 setBadge("machine-status", "Ticket machine: no connection", false);
-                setBadge("data-status", "Lift data: no connection", false);
+                setBadge("data-status", "Station lifts (TfL): no connection", false);
             }
         }
     );
@@ -436,11 +436,13 @@ function onLifts(payload) {
     }
     setText("notice-text", notice);
 
+    // Only the stations around the park count, not faults across the whole TfL network
+    const nearOut = stationsWithLiftOut(out);
     setBadge(
         "data-status",
         fresh
-            ? `TfL lift data: live (${lifts.all} faults across TfL)`
-            : failed ? "TfL lift data: not reachable" : "TfL lift data: old",
+            ? `Station lifts (TfL, live): ${nearOut ? `${nearOut} station${nearOut === 1 ? "" : "s"} with a lift out` : "all working"}`
+            : failed ? "Station lifts (TfL): not reachable" : "Station lifts (TfL): no recent report",
         fresh
     );
     showStationLifts(lifts);
