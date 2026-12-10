@@ -116,7 +116,7 @@ export function showPark(scene, message) {
 }
 
 // Park Mobility buggy start point: an information-point sign (white "i", own drawing) at the
-// Information Point, with the buggy's live status. Green when running or in service, red otherwise
+// Information Point, on a blue face. The live status is a dot in its corner: green when running or in service, red otherwise
 // (no service on event days, out of service, finished for today).
 // Older park messages have no position: the Information Point, from park.geojson stop 1.
 const BUGGY_START = { lat: 51.541709, lon: -0.009937 };
@@ -134,14 +134,18 @@ function showBuggyStart(scene, message) {
     }
     const [colour, word] = BUGGY_TEXT[message.buggy.status] ?? ["grey", "No report"];
     const state = colour === "green" ? STATES.in_service : colour === "red" ? STATES.out_of_service : STATES.none;
-    const face = { green: "#1aa640", red: "#b01414" }[colour] ?? "#5a5a5a";
+    // Blue information sign; the live status is the dot in its corner and the label colour
+    const face = { green: "#1aa640", red: "#b01414" }[colour] ?? "#8a8a8a";
     if (buggyMarker.colour !== face) {
-        const ctx = signFace(buggyMarker.texture, face);
+        const ctx = signFace(buggyMarker.texture, "#1d5bb5");
         ctx.fillStyle = "#ffffff";
         ctx.beginPath(); ctx.arc(64, 34, 11, 0, Math.PI * 2); ctx.fill();   // dot of the i
         ctx.beginPath(); ctx.roundRect(54, 54, 20, 50, 4); ctx.fill();      // stem
         ctx.fillRect(46, 54, 16, 9);                                         // serif
         ctx.fillRect(46, 96, 36, 9);                                         // foot
+        ctx.beginPath(); ctx.arc(104, 24, 17, 0, Math.PI * 2);               // status dot
+        ctx.fillStyle = face; ctx.fill();
+        ctx.lineWidth = 5; ctx.strokeStyle = "#ffffff"; ctx.stroke();
         buggyMarker.texture.update();
         buggyMarker.colour = face;
     }

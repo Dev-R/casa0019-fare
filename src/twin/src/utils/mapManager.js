@@ -1,6 +1,8 @@
 import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder";
 import { ExtrudePolygon } from "@babylonjs/core/Meshes/Builders/polygonBuilder";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
+import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder";
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
@@ -27,7 +29,6 @@ const TILE_URL = "https://tile.openstreetmap.org";
 
 const COLOR_BUILDING = new Color3(0.42, 0.42, 0.44);   // graphite, lighter than the panel ink
 const COLOR_SELECTED = new Color3(0.12, 0.13, 0.14);
-const COLOR_MACHINE = new Color3(0.12, 0.13, 0.14);
 // Same green/red as the park lift posts and the Live access list (parkLiftManager.js STATES)
 const COLOR_LIFT_OK = new Color3(0.1, 0.65, 0.25);
 const COLOR_LIFT_OUT = new Color3(0.8, 0.1, 0.1);
@@ -184,22 +185,43 @@ export function highlightVenue(slug) {
 export function createMachinePin(scene, start) {
     const point = toLocal(start.lat, start.lon);
 
-    const pin = CreateCylinder(
-        "machinePin",
-        { height: 40, diameterTop: 24, diameterBottom: 2 },
-        scene
-    );
-    pin.position = new Vector3(point.x, 20, point.z);
+    // A red map pin (own drawing) that always faces the camera, tip on the spot
+    const pin = CreatePlane("machinePin", { width: 39, height: 52 }, scene);
+    pin.position = new Vector3(point.x, 26, point.z);
+    pin.billboardMode = Mesh.BILLBOARDMODE_ALL;
     pin.isPickable = false;
 
+    const texture = new DynamicTexture("machinePinTex", { width: 96, height: 128 }, scene, true);
+    texture.hasAlpha = true;
+    const ctx = texture.getContext();
+    ctx.clearRect(0, 0, 96, 128);
+    ctx.beginPath();
+    ctx.moveTo(48, 126);                                     // tip
+    ctx.bezierCurveTo(36, 96, 6, 74, 6, 46);                 // left side
+    ctx.arc(48, 46, 42, Math.PI, 0);                         // round head
+    ctx.bezierCurveTo(90, 74, 60, 96, 48, 126);              // right side
+    ctx.closePath();
+    ctx.fillStyle = "#d4161b";
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(48, 46, 16, 0, Math.PI * 2);                     // white centre
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    texture.update();
+
     const material = new StandardMaterial("machineMaterial", scene);
-    material.diffuseColor = COLOR_MACHINE;
-    material.emissiveColor = COLOR_MACHINE;
+    material.diffuseTexture = texture;
+    material.useAlphaFromDiffuseTexture = true;
+    material.emissiveColor = Color3.White();
     material.disableLighting = true;
+    material.backFaceCulling = false;
     pin.material = material;
 
     const label = createLabel(scene, "You are here", 70);
-    label.position = new Vector3(point.x, 75, point.z);
+    label.position = new Vector3(point.x, 88, point.z);
 
     return pin;
 }
