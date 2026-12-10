@@ -93,6 +93,17 @@ body {
     line-height: 1.4;
 }
 
+.ar-button {
+    display: inline-block;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--navy);
+    color: #ffffff;
+    font-weight: bold;
+    text-decoration: none;
+}
+
 button {
     min-height: 44px;
     padding: 8px 12px;

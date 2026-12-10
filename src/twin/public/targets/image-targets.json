@@ -1,15 +1,15 @@
 [{
-  "imagePath": "targets/fare-fair-panel.jpg",
+  "imagePath": "targets/fare-fair-ticket.jpg",
   "metadata": {},
-  "name": "fare-fair-panel",
+  "name": "fare-fair-ticket",
   "type": "PLANAR",
   "properties": {
     "left": 0,
     "top": 0,
-    "width": 1200,
-    "height": 1600,
-    "originalWidth": 1200,
-    "originalHeight": 1600,
+    "width": 864,
+    "height": 1152,
+    "originalWidth": 864,
+    "originalHeight": 1152,
     "isRotated": false
   }
 }]

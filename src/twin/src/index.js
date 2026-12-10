@@ -55,7 +55,9 @@ const MQTT_TOPIC = "student/CASA0019/fare-fair";
 const LIFT_STALE_MS = 3 * 60 * 60 * 1000;
 
 const canvas = document.getElementById("renderCanvas");
-const engine = new Engine(canvas, true);
+// Render at the screen's real pixel density (capped at 2), or it looks blurry
+const engine = new Engine(canvas, true, {}, true);
+engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, 2));
 
 // What the twin is showing
 let data = null;           // routes.json
@@ -114,6 +116,8 @@ createScene().then((scene) => {
         // The ticket holder keeps their own venue
         document.getElementById("follow-machine").checked = false;
         chooseVenue(linked);
+        // The AR view keeps the ticket's venue too
+        document.getElementById("ar-link").href = `./ar.html?v=${linked}`;
     } else {
         showOverview();
     }

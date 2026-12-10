@@ -66,7 +66,7 @@ const char* TOPIC_LIFTS = "student/CASA0019/fare-fair/lifts";      // from the b
 const char* TOPIC_MACHINE = "student/CASA0019/fare-fair/machine";  // to the twin, retained
 const char* TOPIC_TICKET = "student/CASA0019/fare-fair/ticket";    // to the twin, one per print
 const char* TOPIC_ONLINE = "student/CASA0019/fare-fair/online";    // "1", or "0" if we drop off
-const char* TWIN_URL = "https://dev-r.github.io/casa0019-fare/?v=";  // ticket QR: the leaflet page, + venue slug
+const char* TWIN_URL = "https://dev-r.github.io/casa0019-fare/twin/?v=";  // ticket QR: the twin, + venue slug
 const char* UK_TIME = "GMT0BST,M3.5.0/1,M10.5.0";
 
 // The bridge publishes every 2 minutes on a laptop, or every 2 hours from the

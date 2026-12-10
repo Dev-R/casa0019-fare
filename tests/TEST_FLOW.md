@@ -84,15 +84,15 @@ After a push to `main`, wait for the "Deploy pages" workflow to show a green tic
 
 ## 5. AR view (first real test)
 
-Print `src/twin/public/targets/fare-fair-panel.jpg` at A5 or larger and fix it flat to the machine. On the phone open `https://dev-r.github.io/casa0019-fare/twin/ar.html` and allow the camera.
+Print a ticket. Scan its QR, tap AR view in the twin, and allow the camera.
 
 | # | Do | Expect | Saw | OK |
 |---|----|--------|-----|----|
-| 5.1 | Page loads | Camera picture, "Point at the panel on the machine" card | | [ ] |
-| 5.2 | Point at the panel, whole panel in view | Card disappears, a small park appears on the panel | | [ ] |
-| 5.3 | Note orientation | Map flat on the panel, buildings rising towards you, text readable. Write down if it is upside down, mirrored, edge-on or behind the panel | | [ ] |
-| 5.4 | Note size, then use + and − | Park roughly the width of the panel or a bit wider; buttons resize it | | [ ] |
-| 5.5 | Turn the machine's dial | Top bar and the route on the model change to the machine's venue | | [ ] |
+| 5.1 | Page loads | Camera picture, "Point at the picture on your ticket" card | | [ ] |
+| 5.2 | Lay the ticket flat, whole picture in view | Card disappears, a small park appears on the picture | | [ ] |
+| 5.3 | Note orientation | Map flat on the ticket, buildings rising towards you, text readable. Write down if it is upside down, mirrored, edge-on or behind the panel | | [ ] |
+| 5.4 | Note size, then use + and − | Park roughly the width of the ticket or a bit wider; buttons resize it | | [ ] |
+| 5.5 | Compare with the ticket | The model shows the ticket's venue, even after the dial is turned | | [ ] |
 | 5.6 | Move the phone away and back | Model hides, the card returns, then the model comes back | | [ ] |
 
 Orientation and size are expected to need one adjustment: use the "Saw" column for 5.3 and 5.4 to change the rotation and `MODEL_SCALE` in `src/twin/src/utils/arContent.js`.
