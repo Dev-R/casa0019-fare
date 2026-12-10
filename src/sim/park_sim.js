@@ -129,6 +129,8 @@ function step(previous, now) {
     const roads = roadForced ?? (ev?.roads ? "closed_to_vehicles" : "open");
     const eventDay = zone === "closed" || roads !== "open";
     const westHam = Boolean(ev?.westHam) || sc === "matchday";
+    // A forced match day has no calendar entry, so name it for the closure label and panel
+    const eventName = ev?.name ?? (sc === "matchday" ? "West Ham match day (demo)" : null);
 
     // Lifts (keep the last confirmed status when the report is "unknown")
     const liftState = st.lifts ?? {};
@@ -184,9 +186,9 @@ function step(previous, now) {
         from: start?.name ?? "Information Point", lat: start?.lat ?? null, lon: start?.lon ?? null };
 
     return {
-        t, src: "park_sim", scenario: sc, event: ev?.name ?? null,
+        t, src: "park_sim", scenario: sc, event: eventName,
         lifts, bluebadge, buggy,
-        events: { zone, roads, name: ev?.name ?? null },
+        events: { zone, roads, name: eventName },
         _state: { lifts: liftState, buggy: buggyState, scenario }
     };
 }

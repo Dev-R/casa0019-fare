@@ -11,6 +11,7 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 
 import { toLocal } from "./geoManager.js";
 import { createLabel, setLabelText } from "./labelManager.js";
+import { showClosures } from "./closureManager.js";
 
 const STATES = {
     in_service: { word: "Working", light: "green", color: new Color3(0.1, 0.65, 0.25), label: "rgba(0, 108, 60, 0.95)" },
@@ -113,6 +114,7 @@ export function showPark(scene, message) {
     showParkLifts(scene, { t: message.t, lifts: message.lifts });
     showBays(scene, message);
     showBuggyStart(scene, message);
+    showClosures(scene, message);
 }
 
 // Park Mobility buggy start point: an information-point sign (white "i", own drawing) at the
@@ -322,7 +324,7 @@ function eventGroup() {
             location: "12 roads around the stadium", type: "Taxis and drop-off (simulated)", when }
     ];
     return { id: "events", title: "Events and closures", rows, unit: ["closure", "closures"], problem: "in place",
-        okText: "No closures", badText: park.events?.name ? `${park.events.name}: closures in place` : null };
+        okText: "No closures", barText: "Closures in place", badText: park.events?.name ? `${park.events.name}: closures in place` : null };
 }
 
 /** Park Mobility buggy (simulated). */
@@ -387,7 +389,8 @@ function renderBar(groups) {
         pill.title = `${group.title}: ${summary.text}`;
         pill.innerHTML = `<span class="lift-light lift-${summary.light}" aria-hidden="true"></span><span class="pill-name"></span><span class="pill-text"></span>`;
         pill.querySelector(".pill-name").textContent = SHORT[group.id] ?? group.title;
-        pill.querySelector(".pill-text").textContent = summary.text;
+        // A short form in the bar where the panel text is long (the event name)
+        pill.querySelector(".pill-text").textContent = summary.light === "red" && group.barText ? group.barText : summary.text;
         pill.addEventListener("click", () => {
             document.getElementById("lifts-box").open = true;
             openGroups.add(group.id);
