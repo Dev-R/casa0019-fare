@@ -11,8 +11,8 @@ const MANEUVER_STAIRS = 40;
 const MANEUVER_ESCALATOR = 41;
 
 // The machine's teal and orange: teal for step-free, orange for the shortest walk
-const COLOR_STEP = new Color3(0, 0.42, 0.41);
-const COLOR_FOOT = new Color3(0.69, 0.27, 0);
+const COLOR_STEP = new Color3(0.11, 0.36, 0.71);   // accessibility blue (style.css --blue)
+const COLOR_FOOT = new Color3(0.91, 0.41, 0.16);   // the device's orange rail (--rail)
 const COLOR_CURRENT = new Color3(1, 0.85, 0.1);
 
 // The step-free line is wider and lower; the shortest line is thinner and on top

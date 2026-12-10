@@ -4,12 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FARE / FAIR digital twin</title>
+    <!-- Space Grotesk (headings) and Inter (text), SIL Open Font License, from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 </head>
 <body>
     <canvas id="renderCanvas" aria-label="3D map of Queen Elizabeth Olympic Park with the walking routes"></canvas>
 
     <header id="top-bar">
-        <h1>FARE / FAIR</h1>
+        <div id="brand">
+            <!-- Scales: equal journeys for everyone. Blue is the accessibility colour. -->
+            <svg viewBox="0 0 40 40" role="img" aria-label="Scales logo">
+                <circle cx="20" cy="20" r="19" fill="#1d5bb5"/>
+                <g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 9v20M14 30h12M10 13h20"/>
+                    <path d="M12 13l-4 9h8zM28 13l-4 9h8z"/>
+                </g>
+                <circle cx="20" cy="9" r="2" fill="#e8692a"/>
+            </svg>
+            <h1>FARE / FAIR</h1>
+        </div>
         <span id="machine-status" class="badge badge-off">Machine: waiting</span>
         <span id="data-status" class="badge badge-off">Lift data: waiting</span>
     </header>

@@ -87,7 +87,7 @@ export function createLabel(scene, text, size = 30) {
  * @param {string} text
  * @param {string} [background] CSS colour of the rounded box
  */
-export function setLabelText(plane, text, background = "rgba(11, 37, 69, 0.9)") {
+export function setLabelText(plane, text, background = "rgba(31, 32, 35, 0.92)") {
     const texture = plane.metadata.texture;
     const context = texture.getContext();
 

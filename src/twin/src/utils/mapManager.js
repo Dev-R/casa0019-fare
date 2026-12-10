@@ -25,9 +25,9 @@ const TILE_SIZE = 256;
 // Standard OpenStreetMap tiles, under the OSM tile usage policy: light use, attribution shown on the page
 const TILE_URL = "https://tile.openstreetmap.org";
 
-const COLOR_BUILDING = new Color3(0.36, 0.42, 0.52);
-const COLOR_SELECTED = new Color3(0.05, 0.15, 0.27);
-const COLOR_MACHINE = new Color3(0.05, 0.15, 0.27);
+const COLOR_BUILDING = new Color3(0.42, 0.42, 0.44);   // graphite, lighter than the panel ink
+const COLOR_SELECTED = new Color3(0.12, 0.13, 0.14);
+const COLOR_MACHINE = new Color3(0.12, 0.13, 0.14);
 // Same green/red as the park lift posts and the Live access list (parkLiftManager.js STATES)
 const COLOR_LIFT_OK = new Color3(0.1, 0.65, 0.25);
 const COLOR_LIFT_OUT = new Color3(0.8, 0.1, 0.1);

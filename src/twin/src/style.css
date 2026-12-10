@@ -1,12 +1,17 @@
-/* Colours match the ticket machine: navy, teal for FAIR, orange for FARE.
-   White text on each of them passes WCAG AA (4.5:1). */
+/* Colours follow the physical device (RISE): chalk body, graphite controls, orange rail.
+   Blue is the accessibility colour (as on the Blue Badge) and marks FAIR and the step-free route.
+   White text on graphite, blue and deep orange passes WCAG AA (4.5:1); --rail is for lines and
+   outlines only, never behind text. */
 :root {
-    --navy: #0b2545;
-    --teal: #006c68;
-    --orange: #b04400;
-    --yellow: #ffd91a;
-    --grey: #5a6472;
-    --panel: #ffffff;
+    --ink: #1f2023;        /* graphite */
+    --blue: #1d5bb5;       /* accessibility, FAIR, step-free */
+    --orange: #a8400f;     /* FARE, text-safe orange */
+    --rail: #e8692a;       /* the device's orange rail: lines and accents */
+    --yellow: #ffd91a;     /* the current direction on the map */
+    --grey: #5c5a55;
+    --chalk: #f3f1ec;
+    --panel: #fbfaf7;
+    --line: #e2ded5;
 }
 
 * {
@@ -19,9 +24,9 @@ body {
     height: 100%;
     margin: 0;
     overflow: hidden;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Inter, "Segoe UI", Arial, Helvetica, sans-serif;
     font-size: 16px;
-    color: var(--navy);
+    color: var(--ink);
 }
 
 #renderCanvas {
@@ -43,14 +48,34 @@ body {
     gap: 10px;
     flex-wrap: wrap;
     padding: 8px 14px;
-    background: var(--navy);
+    background: var(--ink);
+    border-bottom: 4px solid var(--rail);
     color: #ffffff;
 }
 
+#brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: auto;
+}
+
+#brand svg {
+    flex: none;
+    width: 34px;
+    height: 34px;
+}
+
 #top-bar h1 {
-    margin: 0 auto 0 0;
-    font-size: 1.25rem;
-    letter-spacing: 0.04em;
+    margin: 0;
+    font-family: "Space Grotesk", Inter, Arial, sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+h2 {
+    font-family: "Space Grotesk", Inter, Arial, sans-serif;
 }
 
 .badge {
@@ -61,24 +86,25 @@ body {
 }
 
 .badge-on {
-    background: var(--teal);
+    background: var(--blue);
     color: #ffffff;
 }
 
 .badge-off {
-    background: #dfe4ea;
-    color: var(--navy);
+    background: var(--chalk);
+    color: var(--ink);
 }
 
 #info-panel {
     position: absolute;
-    top: 58px;
+    top: 62px;
     left: 12px;
     bottom: 12px;
     width: 340px;
     padding: 14px;
     overflow-y: auto;
     background: var(--panel);
+    border: 1px solid var(--line);
     border-radius: 10px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
 }
@@ -98,7 +124,7 @@ body {
     min-height: 44px;
     padding: 10px 16px;
     border-radius: 8px;
-    background: var(--navy);
+    background: var(--ink);
     color: #ffffff;
     font-weight: bold;
     text-decoration: none;
@@ -107,10 +133,10 @@ body {
 button {
     min-height: 44px;
     padding: 8px 12px;
-    border: 2px solid var(--navy);
+    border: 2px solid var(--ink);
     border-radius: 8px;
     background: #ffffff;
-    color: var(--navy);
+    color: var(--ink);
     font: inherit;
     font-weight: bold;
     cursor: pointer;
@@ -118,7 +144,7 @@ button {
 
 button:focus-visible,
 input:focus-visible {
-    outline: 3px solid var(--yellow);
+    outline: 3px solid var(--rail);
     outline-offset: 2px;
 }
 
@@ -129,7 +155,7 @@ button:disabled {
 
 /* A pressed button is filled and gets a tick, so it is not colour alone */
 button[aria-pressed="true"] {
-    background: var(--navy);
+    background: var(--ink);
     color: #ffffff;
 }
 
@@ -149,6 +175,12 @@ button[aria-pressed="true"]::before {
 .route-button {
     flex: 1;
 }
+
+/* Each route button matches its line on the map: blue step-free, orange shortest */
+#route-step { border-color: var(--blue); color: var(--blue); }
+#route-step[aria-pressed="true"] { background: var(--blue); color: #ffffff; }
+#route-foot { border-color: var(--orange); color: var(--orange); }
+#route-foot[aria-pressed="true"] { background: var(--orange); color: #ffffff; }
 
 .switch {
     display: flex;
@@ -176,7 +208,7 @@ button[aria-pressed="true"]::before {
 }
 
 #result-box.fair {
-    background: var(--teal);
+    background: var(--blue);
 }
 
 #result-box.fare {
@@ -184,6 +216,7 @@ button[aria-pressed="true"]::before {
 }
 
 #result-word {
+    font-family: "Space Grotesk", Inter, Arial, sans-serif;
     font-size: 2.4rem;
 }
 
@@ -193,8 +226,8 @@ button[aria-pressed="true"]::before {
 
 #guide-step {
     padding: 10px 12px;
-    border-left: 6px solid var(--yellow);
-    background: #f3f5f8;
+    border-left: 6px solid var(--rail);
+    background: var(--chalk);
     font-size: 1.15rem;
     font-weight: bold;
 }
@@ -224,7 +257,7 @@ button[aria-pressed="true"]::before {
     width: 100%;
     min-height: 40px;
     border: 0;
-    border-bottom: 1px solid #dfe4ea;
+    border-bottom: 1px solid var(--line);
     border-radius: 0;
     text-align: left;
     font-weight: normal;
@@ -235,15 +268,15 @@ button[aria-pressed="true"]::before {
 }
 
 #guide-list li[aria-current="step"] button {
-    background: #fff6c2;
+    background: #fbe3d4;
     font-weight: bold;
 }
 
 #notice-text {
     margin: 0 0 10px;
     padding: 8px 10px;
-    border-left: 6px solid var(--orange);
-    background: #fdf0e6;
+    border-left: 6px solid var(--rail);
+    background: #fbe3d4;
     font-weight: bold;
 }
 
@@ -255,7 +288,7 @@ button[aria-pressed="true"]::before {
 
 #ticket-text {
     padding: 8px 10px;
-    border: 2px dashed var(--navy);
+    border: 2px dashed var(--ink);
     border-radius: 8px;
 }
 
@@ -287,7 +320,7 @@ button[aria-pressed="true"]::before {
 /* Lift traffic lights: TfL station lifts and Dabo park lifts in one list */
 #lift-list { list-style: none; margin: 0 0 0.8em; padding: 0; }
 .lift-row { display: flex; align-items: center; gap: 0.6em; padding: 0.35em 0; border-bottom: 1px solid rgba(0,0,0,0.08); }
-.lift-light { flex: none; width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid #222; }
+.lift-light { flex: none; width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid var(--ink); }
 .lift-green { background: #1aa640; }
 .lift-red { background: #cc1a1a; }
 .lift-grey { background: #8a8a8a; }
@@ -302,7 +335,7 @@ button[aria-pressed="true"]::before {
 .access-summary::-webkit-details-marker { display: none; }
 .access-summary::after { content: "\25B8"; margin-left: 0.2em; opacity: 0.6; transition: transform 0.15s; }
 details[open] > .access-summary::after { transform: rotate(90deg); }
-.access-summary:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+.access-summary:focus-visible { outline: 3px solid var(--rail); outline-offset: 2px; }
 .access-title { flex: 1; font-weight: 600; }
 .access-status { font-size: 0.9em; text-align: right; }
 .access-rows { list-style: none; margin: 0 0 0.4em; padding: 0 0 0 1.7em; }
