@@ -348,12 +348,20 @@ function render() {
 
     if (!list) return;
 
-    document.getElementById("lifts").hidden = false;
+    const section = document.getElementById("lifts");
+    if (section.hidden) {
+        section.hidden = false;
+        // The top-bar pills already give the summary, so the panel's list starts closed then
+        document.getElementById("lifts-box").open = !SHOW_BAR;
+    }
     list.replaceChildren();
 
     const groups = [stationGroup(), parkLiftGroup(), parkingGroup(), eventGroup(), buggyGroup()]
         .filter((group) => group.rows.length || group.id === "stations");   // no park data yet: no empty sections
     for (const group of groups) addGroup(list, group);
+    // How many sections need attention, on the closed Live access heading
+    const bad = groups.filter((group) => summarise(group).light === "red").length;
+    document.getElementById("lifts-hint").textContent = bad ? `${bad} need${bad === 1 ? "s" : ""} attention` : "All clear";
     if (SHOW_BAR) {
         renderBar(groups);
         document.getElementById("data-status")?.setAttribute("hidden", "");   // the Stations pill says the same
@@ -375,6 +383,7 @@ function renderBar(groups) {
         pill.querySelector(".pill-name").textContent = SHORT[group.id] ?? group.title;
         pill.querySelector(".pill-text").textContent = summary.text;
         pill.addEventListener("click", () => {
+            document.getElementById("lifts-box").open = true;
             openGroups.add(group.id);
             render();
             document.querySelector(`[data-group="${group.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });

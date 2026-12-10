@@ -349,3 +349,12 @@ details[open] > .access-summary::after { transform: rotate(90deg); }
 .status-pill .pill-text { font-weight: 400; opacity: 0.9; }
 .status-pill:hover { background: rgba(255,255,255,0.18); }
 @media (max-width: 1500px) { .status-pill .pill-text { display: none; } }
+
+/* The whole Live access block folds away (closed by default when the top-bar pills show) */
+#lifts-summary { display: flex; align-items: baseline; gap: 0.6em; cursor: pointer; list-style: none; }
+#lifts-summary::-webkit-details-marker { display: none; }
+#lifts-summary h2 { margin: 4px 0 6px; }
+#lifts-hint { flex: 1; text-align: right; font-size: 0.9em; color: var(--grey); }
+#lifts-summary::after { content: "\25B8"; opacity: 0.6; transition: transform 0.15s; }
+#lifts-box[open] > #lifts-summary::after { transform: rotate(90deg); }
+#lifts-summary:focus-visible { outline: 3px solid var(--rail); outline-offset: 2px; }
