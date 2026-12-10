@@ -31,7 +31,10 @@ const PORT = authenticated ? (WS_PROTOCOL === "wss" ? "8091" : "8090") : (WS_PRO
 
 // Build the complete MQTT broker URL using the address
 // received from the mqttController.
-const BROKER_URL =`${WS_PROTOCOL}://${brokerAddress}:${PORT}`;
+// FARE / FAIR change: a local test broker (routing/router/broker.js) speaks plain ws on 8080;
+// browsers allow ws://localhost from an https page.
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(brokerAddress);
+const BROKER_URL = LOCAL ? `ws://${brokerAddress}:8080` : `${WS_PROTOCOL}://${brokerAddress}:${PORT}`;
 
 const OPTIONS = {
     keepalive: 60,

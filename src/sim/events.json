@@ -1,0 +1,11 @@
+{
+  "_about": "London Stadium events that close the park. Times are London local. type west_ham: roads close 3 h before kick-off until 3 h after the end. type concert: the island and towpaths close for the whole day(s). The 2026 summer entries come from park.geojson (example_closures_2026). The December entries are EXAMPLES: replace them with the real fixtures before the showcase.",
+  "events": [
+    { "name": "Soccer Aid", "type": "concert", "start": "2026-05-30T12:00", "end": "2026-06-01T22:00" },
+    { "name": "Take That", "type": "concert", "start": "2026-06-24T12:00", "end": "2026-06-28T23:00" },
+    { "name": "Metallica", "type": "concert", "start": "2026-07-02T12:00", "end": "2026-07-06T23:00" },
+    { "name": "London Athletics Meet", "type": "concert", "start": "2026-07-17T12:00", "end": "2026-07-19T22:00" },
+    { "name": "EXAMPLE West Ham home game (replace)", "type": "west_ham", "start": "2026-12-13T15:00", "end": "2026-12-13T17:00" },
+    { "name": "EXAMPLE West Ham home game (replace)", "type": "west_ham", "start": "2026-12-26T15:00", "end": "2026-12-26T17:00" }
+  ]
+}

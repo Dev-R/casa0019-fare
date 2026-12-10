@@ -1,0 +1,61 @@
+# Runs the park simulator once every 15 minutes: steps the synthetic park conditions (lifts,
+# blue badge bays, Park Mobility buggy, event closures) on from the last retained message and
+# publishes the new one to the MQTT broker, then stops. No hosting needed.
+# "Run workflow" by hand to force a demo scenario for a few hours.
+# Needs repository secrets MQTT_USER and MQTT_PASS (the same ones the lift bridge uses).
+name: Park simulator
+
+on:
+  schedule:
+    # Every 15 minutes, off the hour (GitHub may start scheduled runs a few minutes late)
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: "Force a scenario (auto = back to simulation)"
+        type: choice
+        default: auto
+        options: [auto, normal, liftsdown, liftunknown, matchday, flood, worstcase]
+      hours:
+        description: "How long a forced scenario lasts (hours)"
+        default: "2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: park-sim
+  cancel-in-progress: false
+
+jobs:
+  step:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/sim/package-lock.json
+
+      - name: Install the simulator's packages
+        working-directory: src/sim
+        run: npm ci
+
+      - name: Step the park conditions once
+        working-directory: src/sim
+        env:
+          MQTT_USER: ${{ secrets.MQTT_USER }}
+          MQTT_PASS: ${{ secrets.MQTT_PASS }}
+          SCENARIO: ${{ inputs.scenario }}
+          HOURS: ${{ inputs.hours }}
+        run: |
+          if [ -n "$SCENARIO" ]; then
+            node park_sim.js --once --scenario "$SCENARIO" --hours "${HOURS:-2}"
+          else
+            node park_sim.js --once
+          fi

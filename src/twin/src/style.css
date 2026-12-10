@@ -272,3 +272,15 @@ button[aria-pressed="true"]::before {
         font-size: 0.8rem;
     }
 }
+
+/* Lift traffic lights: TfL station lifts and Dabo park lifts in one list */
+#lift-list { list-style: none; margin: 0 0 0.8em; padding: 0; }
+.lift-row { display: flex; align-items: center; gap: 0.6em; padding: 0.35em 0; border-bottom: 1px solid rgba(0,0,0,0.08); }
+.lift-light { flex: none; width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid #222; }
+.lift-green { background: #1aa640; }
+.lift-red { background: #cc1a1a; }
+.lift-grey { background: #8a8a8a; }
+.lift-text { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
+.lift-meta { font-size: 0.85em; opacity: 0.75; }
+.lift-state { display: flex; flex-direction: column; align-items: flex-end; font-size: 0.9em; line-height: 1.25; }
+.lift-when { font-size: 0.85em; opacity: 0.75; }

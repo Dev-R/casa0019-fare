@@ -1,0 +1,3684 @@
+{
+  "type": "FeatureCollection",
+  "name": "Queen Elizabeth Olympic Park - steps and lifts",
+  "metadata": {
+    "generated": "2026-12-07",
+    "crs": "WGS84 (EPSG:4326); GeoJSON coordinates are [longitude, latitude]",
+    "geometry_note": "Steps, terraces and lifts are Points, except the two long flights around the London Aquatics Centre (LineStrings). Flood zones and the event closure zone are Polygons. Event road closures are LineStrings.",
+    "counts": {
+      "steps": 36,
+      "stepped_terrace": 6,
+      "lift": 3,
+      "park_mobility_buggy_stop": 6,
+      "event_closure_zone": 1,
+      "event_road_closure": 12,
+      "blue_badge_parking": 8,
+      "taxi_rank": 1,
+      "flood_zone_stated_by_park": 6,
+      "flood_zone_possible": 5
+    },
+    "georeferencing": {
+      "method": "Positions read from the Sep 2024 park map PDF, converted with a 4-parameter similarity transform fitted to 7 landmarks",
+      "landmarks": [
+        "London Stadium",
+        "Aquatics Centre",
+        "Velodrome",
+        "Copper Box",
+        "Hackney Wick stn",
+        "Pudding Mill Lane",
+        "Here East"
+      ],
+      "landmark_coordinates": "approximate, from general reference knowledge; not surveyed",
+      "fit_rms_m": 22.5,
+      "fit_max_residual_m": 29.6,
+      "expected_position_error_m": "about 20-30; lifts are additionally approximate",
+      "map_units": "map_x_pt / map_y_pt are PDF points from the top-left of page 1"
+    },
+    "lift_status": {
+      "allowed_values": [
+        "in_service",
+        "out_of_service",
+        "unknown"
+      ],
+      "current_values": "All \"unknown\". No public live status feed for the park lifts was found on 2026-12-07.",
+      "how_to_update": "Set status, status_updated_at (ISO 8601) and status_source on each lift from an operator report or site check. Park customer services: 0800 0722 110.",
+      "routing_rule": "For a step-free route, treat a lift as usable only when status is \"in_service\"; treat \"unknown\" as not guaranteed."
+    },
+    "park_mobility": {
+      "source": "https://www.queenelizabetholympicpark.co.uk/plan-your-visit/access-and-safety/park-mobility",
+      "second_source": "https://www.accessable.co.uk/london-borough-of-newham/access-guides/queen-elizabeth-olympic-park (undated)",
+      "retrieved": "2026-12-07",
+      "operating_hours": {
+        "days": "daily",
+        "open": "11:00",
+        "close": "16:00",
+        "exceptions": "May not run in extreme winter weather; may close for major events or other extreme circumstances.",
+        "equipment_return_by": "15:45 (at least 15 minutes before close)"
+      },
+      "phone": {
+        "number": "0800 0722 110",
+        "number_source": "Park web page",
+        "alternative_number": "0333 800 8099",
+        "alternative_number_source": "AccessAble guide (undated, may be out of date)",
+        "lines_open": "09:00-18:00 daily",
+        "say": "Mention Park Mobility",
+        "booking": "Pre-booking strongly advised; walk-ins if not fully booked"
+      },
+      "base": "Information Point, Pavilion at Stratford Cross, 9 Endeavour Square, London E20 1JN",
+      "eligibility": "Visitors with mobility and/or visual impairment",
+      "payment": "Cashless",
+      "services": [
+        {
+          "service": "buggy",
+          "cost_gbp": 0,
+          "cost_note": "Free of charge according to the AccessAble guide; the park web page and map do not state a price",
+          "wheelchair_accessible": true,
+          "vehicles": null,
+          "seats": 6,
+          "departures_from_information_point": [
+            "11:00",
+            "12:00",
+            "14:00",
+            "15:00"
+          ],
+          "departures_apply": "Days with no special events",
+          "route": "Circular route past the major venues; stops are the BUGGY-1 to BUGGY-6 features",
+          "return_seats": "Subject to availability for passengers who get off"
+        },
+        {
+          "service": "mobility_scooter",
+          "cost_gbp": 5,
+          "cost_note": "Amount from the park web page; AccessAble confirms a hire charge applies",
+          "cost_basis": "full day, 11:00-16:00",
+          "number_available": 7,
+          "model": "Pride Colt Plus"
+        },
+        {
+          "service": "manual_wheelchair",
+          "cost_gbp": 3,
+          "cost_note": "Amount from the park web page; AccessAble confirms a hire charge applies",
+          "cost_basis": "full day, 11:00-16:00",
+          "number_available": 7,
+          "breakdown": {
+            "standard": 5,
+            "children": 1,
+            "bariatric": 1
+          }
+        },
+        {
+          "service": "sighted_guide",
+          "cost_gbp": 0,
+          "slot": "up to 2 hours",
+          "note": "Volunteer availability is limited; book early"
+        }
+      ],
+      "hire_terms": "Valid photo ID required; equipment must be returned to the Information Point",
+      "discrepancies": [
+        "The two sources give different booking numbers; the park web page number is used as the main one.",
+        "The Sep 2024 map leaflet gives stop times as minutes past each hour, implying an hourly loop. The web page lists four departures (no 13:00). This file uses the web page."
+      ]
+    },
+    "access_details": {
+      "source": "https://www.accessable.co.uk/london-borough-of-newham/access-guides/queen-elizabeth-olympic-park (undated)",
+      "retrieved": "2026-12-07",
+      "park_opening": "Open to the public 24 hours a day; individual venues vary",
+      "paths": "Surfaced paths throughout; no widths given",
+      "slopes": "Easy slopes along some paths; moderate slopes over some bridges. Gradients not given.",
+      "riverside_and_canalside_access": "15+ steps down to the paths (clearly marked, handrails both sides); easy and moderate slopes also lead down and avoid the steps",
+      "seating": "Benches about every 50 m",
+      "information_point_entrance": {
+        "stepped": "2 steps, not clearly marked, handrails both sides",
+        "step_free": "Permanent ramp with level landing and handrails both sides",
+        "reception": "Level access, portable hearing loop, desk has no lowered section"
+      },
+      "blue_badge_parking": [
+        {
+          "location": "London Aquatics Centre",
+          "bays": "10+"
+        },
+        {
+          "location": "Lee Valley Hockey and Tennis Centre",
+          "bays": "10+"
+        },
+        {
+          "location": "Lee Valley VeloPark",
+          "bays": "10+"
+        },
+        {
+          "location": "South Lawn",
+          "bays": 8
+        },
+        {
+          "location": "Next to Timber Lodge Cafe (on-street)",
+          "bays": 1
+        },
+        {
+          "location": "North Park multi-storey car park",
+          "bays": "10+",
+          "note": "Free for Blue Badge holders; cannot be booked in advance"
+        }
+      ],
+      "changing_places_and_accessible_toilets": {
+        "public_use": [
+          "East Twenty Bar and Restaurant",
+          "Timber Lodge Cafe"
+        ],
+        "venue_users_only": [
+          "London Aquatics Centre",
+          "Copper Box Arena",
+          "Lee Valley VeloPark",
+          "Lee Valley Hockey and Tennis Centre"
+        ]
+      },
+      "not_in_source": "No survey date, hire charge amounts, Park Mobility hours, path widths or gradients"
+    },
+    "event_days": {
+      "retrieved": "2026-12-07",
+      "who_is_affected": [
+        {
+          "group": "Everyone, disabled or not",
+          "what": "The stadium island and its towpaths (EVENT-ZONE-01) are closed to anyone without a ticket."
+        },
+        {
+          "group": "Anyone arriving by car or taxi",
+          "what": "The EVENT-ROAD features close to vehicles. The notices do not restrict walking or wheeling along them."
+        },
+        {
+          "group": "Disabled visitors in particular",
+          "what": "Road closures block door-to-door drop-off and the drive to some Blue Badge bays; Park Mobility may not run on major event days."
+        }
+      ],
+      "drop_off": "Neither the park nor the stadium lists a designated drop-off point. Minicabs can pick up outside the road closures.",
+      "accessible_shuttle": "Free shuttle for stadium guests with access requirements, from Stratford station platform 13 (stadium ticket holders).",
+      "blue_badge_event_day_parking": "A park travel notice names the multi-storey car park as the only event-day parking, for Blue Badge holders.",
+      "conflicting_bay_counts": "Aquatics Centre: 15 bays on the park page, 10+ on AccessAble. The park figure is used.",
+      "assumptions": [
+        "Road closures are treated as vehicle-only because the notices describe them as helping spectators walk in and out; they do not say so explicitly.",
+        "Event zone and road lines are traced by hand and are approximate.",
+        "Whether the Aquatics Centre and South Lawn bays can be reached during closures is not stated; they are marked at_risk, not closed."
+      ],
+      "sources": [
+        "https://www.queenelizabetholympicpark.co.uk/plan-your-visit/visitor-and-resident-information",
+        "https://www.london-stadium.com/plan-your-visit/gettinghere.html",
+        "https://www.london-stadium.com/assets/documents/8/1778737500_resident-letter-regarding-summer-2026-events.pdf",
+        "https://queenelizabetholympicpark.co.uk/node/119"
+      ]
+    },
+    "flood_zones": {
+      "method": "Each zone is the water plus a band beside it (see band_beyond_water_m), traced from the river on the park map and split wherever a bridge or road crosses.",
+      "allowed_status_values": [
+        "open",
+        "closed",
+        "unknown"
+      ],
+      "current_values": "All \"unknown\". No live closure feed was found.",
+      "routing_rule": "Apply only to paths at riverside level. A path on a bridge or road that crosses a zone is not affected. Riverside paths that pass under a bridge are affected even though the polygon is cut there.",
+      "accuracy_warning": "The band beside the water is narrower than the expected position error of this file (about 20-30 m). Match zones to riverside paths by name or by snapping, not by exact overlap.",
+      "not_surveyed": "Zone extent is an estimate; the park describes the affected paths in words only."
+    },
+    "routing_defaults_ASSUMED": {
+      "note": "Placeholder values chosen for this file, not measured. Replace with your own.",
+      "lift_wait_plus_ride_s": 90,
+      "steps_step_free_profile": "impassable",
+      "steps_walking_profile_extra_s": 20
+    },
+    "sources": [
+      "https://www.queenelizabetholympicpark.co.uk/plan-your-visit/visitor-and-resident-information",
+      "https://www.queenelizabetholympicpark.co.uk/sites/default/files/attachments/PARK%20MAP_SEP%202024%20update.pdf",
+      "https://www.accessable.co.uk/venues/queen-elizabeth-olympic-park",
+      "https://www.queenelizabetholympicpark.co.uk/sites/default/files/attachments/22-007.%20Wallis%20Road%20Bridge%20LLDC%20response.pdf"
+    ],
+    "limitations": [
+      "The park map is illustrative, not a survey.",
+      "Bridges are assumed to stay open because they sit above the riverside paths; this is not confirmed by the park.",
+      "The map does not give step counts.",
+      "The map may omit steps and lifts, including any at East Bank.",
+      "Does not include paths, slopes or gradients; a routing graph is needed separately."
+    ]
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "STEP-01",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.018537,
+          51.548232
+        ]
+      },
+      "properties": {
+        "id": "STEP-01",
+        "kind": "steps",
+        "area": "Knight Bridge, west bank of River Lea",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.548232,
+        "lon": -0.018537,
+        "map_x_pt": 249.4,
+        "map_y_pt": 204.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-02",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.014725,
+          51.546583
+        ]
+      },
+      "properties": {
+        "id": "STEP-02",
+        "kind": "steps",
+        "area": "Path south of Timber Lodge",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.546583,
+        "lon": -0.014725,
+        "map_x_pt": 313.6,
+        "map_y_pt": 303.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-03",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.019399,
+          51.544649
+        ]
+      },
+      "properties": {
+        "id": "STEP-03",
+        "kind": "steps",
+        "area": "Copper Box Arena, east side",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.544649,
+        "lon": -0.019399,
+        "map_x_pt": 173.7,
+        "map_y_pt": 331.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-04",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.017116,
+          51.543865
+        ]
+      },
+      "properties": {
+        "id": "STEP-04",
+        "kind": "steps",
+        "area": "River Lea road bridge south-east of Copper Box Arena, west bank",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.543865,
+        "lon": -0.017116,
+        "map_x_pt": 215.3,
+        "map_y_pt": 383.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-05",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.016921,
+          51.541978
+        ]
+      },
+      "properties": {
+        "id": "STEP-05",
+        "kind": "steps",
+        "area": "Carpenters Road Lock",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.541978,
+        "lon": -0.016921,
+        "map_x_pt": 190.7,
+        "map_y_pt": 456.4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-06",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.016193,
+          51.541563
+        ]
+      },
+      "properties": {
+        "id": "STEP-06",
+        "kind": "steps",
+        "area": "Carpenters Road Lock",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.541563,
+        "lon": -0.016193,
+        "map_x_pt": 201.4,
+        "map_y_pt": 479.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-07",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.013583,
+          51.54211
+        ]
+      },
+      "properties": {
+        "id": "STEP-07",
+        "kind": "steps",
+        "area": "V&A East, north side",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.54211,
+        "lon": -0.013583,
+        "map_x_pt": 271.3,
+        "map_y_pt": 483.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-08",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.014157,
+          51.541426
+        ]
+      },
+      "properties": {
+        "id": "STEP-08",
+        "kind": "steps",
+        "area": "Tallow Bridge, east end (East Bank)",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.541426,
+        "lon": -0.014157,
+        "map_x_pt": 247.2,
+        "map_y_pt": 503.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-09",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.013772,
+          51.541434
+        ]
+      },
+      "properties": {
+        "id": "STEP-09",
+        "kind": "steps",
+        "area": "Tallow Bridge, east end (East Bank)",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.541434,
+        "lon": -0.013772,
+        "map_x_pt": 256.4,
+        "map_y_pt": 507.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.013954,
+          51.541311
+        ]
+      },
+      "properties": {
+        "id": "STEP-10",
+        "kind": "steps",
+        "area": "Tallow Bridge, east end (East Bank)",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.541311,
+        "lon": -0.013954,
+        "map_x_pt": 250.2,
+        "map_y_pt": 510.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-11",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.013619,
+          51.541383
+        ]
+      },
+      "properties": {
+        "id": "STEP-11",
+        "kind": "steps",
+        "area": "Tallow Bridge, east end (East Bank)",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.541383,
+        "lon": -0.013619,
+        "map_x_pt": 259.2,
+        "map_y_pt": 510.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-12",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.014555,
+          51.541139
+        ]
+      },
+      "properties": {
+        "id": "STEP-12",
+        "kind": "steps",
+        "area": "Tallow Bridge, west end",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.541139,
+        "lon": -0.014555,
+        "map_x_pt": 233.4,
+        "map_y_pt": 510.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-13",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.014398,
+          51.541049
+        ]
+      },
+      "properties": {
+        "id": "STEP-13",
+        "kind": "steps",
+        "area": "Tallow Bridge, west end",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.541049,
+        "lon": -0.014398,
+        "map_x_pt": 235.7,
+        "map_y_pt": 515.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-14",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.014181,
+          51.540816
+        ]
+      },
+      "properties": {
+        "id": "STEP-14",
+        "kind": "steps",
+        "area": "Tessa Jowell Boulevard, 2012 Gardens",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.540816,
+        "lon": -0.014181,
+        "map_x_pt": 237.2,
+        "map_y_pt": 526.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-15",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.012977,
+          51.54102
+        ]
+      },
+      "properties": {
+        "id": "STEP-15",
+        "kind": "steps",
+        "area": "East Bank riverside, by boat tours",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.54102,
+        "lon": -0.012977,
+        "map_x_pt": 268.7,
+        "map_y_pt": 530.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-16",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.012881,
+          51.540835
+        ]
+      },
+      "properties": {
+        "id": "STEP-16",
+        "kind": "steps",
+        "area": "East Bank riverside, by boat tours",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.540835,
+        "lon": -0.012881,
+        "map_x_pt": 268.1,
+        "map_y_pt": 538.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-17",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.011583,
+          51.541072
+        ]
+      },
+      "properties": {
+        "id": "STEP-17",
+        "kind": "steps",
+        "area": "Sadler's Wells East, Stratford Walk corner",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.541072,
+        "lon": -0.011583,
+        "map_x_pt": 302.3,
+        "map_y_pt": 542.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-18",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.01329,
+          51.540392
+        ]
+      },
+      "properties": {
+        "id": "STEP-18",
+        "kind": "steps",
+        "area": "2012 Gardens, west bank of Waterworks River",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.540392,
+        "lon": -0.01329,
+        "map_x_pt": 251.6,
+        "map_y_pt": 551.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-19",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.01297,
+          51.540182
+        ]
+      },
+      "properties": {
+        "id": "STEP-19",
+        "kind": "steps",
+        "area": "2012 Gardens, west bank of Waterworks River",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.540182,
+        "lon": -0.01297,
+        "map_x_pt": 255.9,
+        "map_y_pt": 562.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-20",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.013163,
+          51.540074
+        ]
+      },
+      "properties": {
+        "id": "STEP-20",
+        "kind": "steps",
+        "area": "2012 Gardens, west bank of Waterworks River",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.540074,
+        "lon": -0.013163,
+        "map_x_pt": 249.7,
+        "map_y_pt": 564.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-21",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.011876,
+          51.540308
+        ]
+      },
+      "properties": {
+        "id": "STEP-21",
+        "kind": "steps",
+        "area": "London Aquatics Centre, north-west corner by Stratford Walk",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.540308,
+        "lon": -0.011876,
+        "map_x_pt": 283.6,
+        "map_y_pt": 568.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-22",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.012997,
+          51.539894
+        ]
+      },
+      "properties": {
+        "id": "STEP-22",
+        "kind": "steps",
+        "area": "2012 Gardens, near the fountains",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.539894,
+        "lon": -0.012997,
+        "map_x_pt": 250.8,
+        "map_y_pt": 572.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-23",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.012508,
+          51.53977
+        ]
+      },
+      "properties": {
+        "id": "STEP-23",
+        "kind": "steps",
+        "area": "2012 Gardens, west bank of Waterworks River",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.53977,
+        "lon": -0.012508,
+        "map_x_pt": 260.4,
+        "map_y_pt": 582.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-24",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.012561,
+          51.539476
+        ]
+      },
+      "properties": {
+        "id": "STEP-24",
+        "kind": "steps",
+        "area": "2012 Gardens, west bank of Waterworks River",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.539476,
+        "lon": -0.012561,
+        "map_x_pt": 254.6,
+        "map_y_pt": 592.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-25",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.0118,
+          51.538939
+        ]
+      },
+      "properties": {
+        "id": "STEP-25",
+        "kind": "steps",
+        "area": "Riverside East",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.538939,
+        "lon": -0.0118,
+        "map_x_pt": 264.2,
+        "map_y_pt": 620.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-26",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.017379,
+          51.537102
+        ]
+      },
+      "properties": {
+        "id": "STEP-26",
+        "kind": "steps",
+        "area": "London Stadium, south-west, near Bridge 4",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.537102,
+        "lon": -0.017379,
+        "map_x_pt": 104.5,
+        "map_y_pt": 636.0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-27",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.011728,
+          51.538305
+        ]
+      },
+      "properties": {
+        "id": "STEP-27",
+        "kind": "steps",
+        "area": "Thornton Bridge, west end",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.538305,
+        "lon": -0.011728,
+        "map_x_pt": 256.1,
+        "map_y_pt": 645.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-28",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.011462,
+          51.538366
+        ]
+      },
+      "properties": {
+        "id": "STEP-28",
+        "kind": "steps",
+        "area": "Thornton Bridge, west end",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.538366,
+        "lon": -0.011462,
+        "map_x_pt": 263.3,
+        "map_y_pt": 645.4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-29",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.014962,
+          51.537439
+        ]
+      },
+      "properties": {
+        "id": "STEP-29",
+        "kind": "steps",
+        "area": "London Stadium, near West Ham Store and Bridge 5",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.537439,
+        "lon": -0.014962,
+        "map_x_pt": 166.6,
+        "map_y_pt": 646.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-30",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.01137,
+          51.538143
+        ]
+      },
+      "properties": {
+        "id": "STEP-30",
+        "kind": "steps",
+        "area": "South of Thornton Bridge, west bank",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.538143,
+        "lon": -0.01137,
+        "map_x_pt": 262.0,
+        "map_y_pt": 654.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-31",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.011528,
+          51.537904
+        ]
+      },
+      "properties": {
+        "id": "STEP-31",
+        "kind": "steps",
+        "area": "South of Thornton Bridge, west bank",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.537904,
+        "lon": -0.011528,
+        "map_x_pt": 254.6,
+        "map_y_pt": 662.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-32",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.012413,
+          51.535934
+        ]
+      },
+      "properties": {
+        "id": "STEP-32",
+        "kind": "steps",
+        "area": "Greenway at City Mill River, near the View Tube",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.535934,
+        "lon": -0.012413,
+        "map_x_pt": 203.3,
+        "map_y_pt": 728.0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-33",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.017569,
+          51.543
+        ]
+      },
+      "properties": {
+        "id": "STEP-33",
+        "kind": "steps",
+        "area": "Marshgate Lane / Carpenters Road junction",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.543,
+        "lon": -0.017569,
+        "map_x_pt": 191.2,
+        "map_y_pt": 411.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-34",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.01726,
+          51.543145
+        ]
+      },
+      "properties": {
+        "id": "STEP-34",
+        "kind": "steps",
+        "area": "Marshgate Lane / Carpenters Road junction",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (steps symbol)",
+        "position_confidence": "map-derived",
+        "lat": 51.543145,
+        "lon": -0.01726,
+        "map_x_pt": 200.8,
+        "map_y_pt": 409.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TERR-01",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.018677,
+          51.54884
+        ]
+      },
+      "properties": {
+        "id": "TERR-01",
+        "kind": "stepped_terrace",
+        "area": "River Lea west bank, Hopkins Fields",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (terrace drawing, not the steps symbol)",
+        "position_confidence": "map-derived",
+        "note": "Interpreted as stepped terraces; not confirmed as a through route.",
+        "lat": 51.54884,
+        "lon": -0.018677,
+        "map_x_pt": 255.5,
+        "map_y_pt": 180.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TERR-02",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.018286,
+          51.547482
+        ]
+      },
+      "properties": {
+        "id": "TERR-02",
+        "kind": "stepped_terrace",
+        "area": "River Lea west bank, River Lea Walk",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (terrace drawing, not the steps symbol)",
+        "position_confidence": "map-derived",
+        "note": "Interpreted as stepped terraces; not confirmed as a through route.",
+        "lat": 51.547482,
+        "lon": -0.018286,
+        "map_x_pt": 243.7,
+        "map_y_pt": 235.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TERR-03",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.016648,
+          51.547853
+        ]
+      },
+      "properties": {
+        "id": "TERR-03",
+        "kind": "stepped_terrace",
+        "area": "River Lea east bank, near Tumbling Bay playground",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (terrace drawing, not the steps symbol)",
+        "position_confidence": "map-derived",
+        "note": "Interpreted as stepped terraces; not confirmed as a through route.",
+        "lat": 51.547853,
+        "lon": -0.016648,
+        "map_x_pt": 288,
+        "map_y_pt": 237.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TERR-04",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.016691,
+          51.547143
+        ]
+      },
+      "properties": {
+        "id": "TERR-04",
+        "kind": "stepped_terrace",
+        "area": "River Lea east bank, by London Blossom Garden",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (terrace drawing, not the steps symbol)",
+        "position_confidence": "map-derived",
+        "note": "Interpreted as stepped terraces; not confirmed as a through route.",
+        "lat": 51.547143,
+        "lon": -0.016691,
+        "map_x_pt": 276,
+        "map_y_pt": 263.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TERR-05",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.017728,
+          51.546446
+        ]
+      },
+      "properties": {
+        "id": "TERR-05",
+        "kind": "stepped_terrace",
+        "area": "River Lea west bank, near Agitos",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (terrace drawing, not the steps symbol)",
+        "position_confidence": "map-derived",
+        "note": "Interpreted as stepped terraces; not confirmed as a through route.",
+        "lat": 51.546446,
+        "lon": -0.017728,
+        "map_x_pt": 240.8,
+        "map_y_pt": 280
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TERR-06",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.010908,
+          51.539294
+        ]
+      },
+      "properties": {
+        "id": "TERR-06",
+        "kind": "stepped_terrace",
+        "area": "Waterworks River east bank, by London Aquatics Centre",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (terrace drawing, not the steps symbol)",
+        "position_confidence": "map-derived",
+        "note": "Interpreted as stepped terraces; not confirmed as a through route.",
+        "lat": 51.539294,
+        "lon": -0.010908,
+        "map_x_pt": 290.7,
+        "map_y_pt": 615.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LIFT-AQUATICS",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.011876,
+          51.540308
+        ]
+      },
+      "properties": {
+        "id": "LIFT-AQUATICS",
+        "kind": "lift",
+        "name": "Riverside lift, London Aquatics Centre",
+        "area": "Next to London Aquatics Centre",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "connects": [
+          "Main park pathway",
+          "Waterworks River riverside path",
+          "London Aquatics Centre main entrance"
+        ],
+        "bypasses": "15+ steps",
+        "staff_needed": false,
+        "lift_type": "platform lift, small level change",
+        "door_clear_width_cm": 110,
+        "interior_cm": [
+          140,
+          220
+        ],
+        "separate_entry_and_exit_doors": true,
+        "mirror": false,
+        "visual_floor_indicator": true,
+        "audible_announcer": true,
+        "controls_within_wheelchair_reach": true,
+        "tactile_markings": true,
+        "braille_markings": false,
+        "lighting": "bright",
+        "source": "AccessAble access guide (undated)",
+        "position_confidence": "approximate",
+        "note": "Source gives no exact position; placed at the steps by the Stratford Walk corner of the Aquatics Centre.",
+        "lat": 51.540308,
+        "lon": -0.011876,
+        "map_x_pt": 283.6,
+        "map_y_pt": 568.1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LIFT-WALLIS",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.022303,
+          51.544561
+        ]
+      },
+      "properties": {
+        "id": "LIFT-WALLIS",
+        "kind": "lift",
+        "name": "Wallis Road bridge lift (Hackney Wick entrance)",
+        "area": "Wallis Bridge entrance from Hackney Wick, near Copper Box Arena",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "connects": [
+          "Wallis Bridge level",
+          "Lower path level"
+        ],
+        "bypasses": "15+ steps",
+        "staff_needed": null,
+        "lift_type": "described by AccessAble only as similar to the Aquatics Centre riverside lift; no dimensions given",
+        "source": "AccessAble access guide (undated); LLDC FOI response 22-007 confirms a lift at Wallis Road bridge",
+        "position_confidence": "approximate",
+        "note": "Placed at the park end of the bridge; which end the lift is at is not confirmed. FOI records show past breakdowns.",
+        "lat": 51.544561,
+        "lon": -0.022303,
+        "map_x_pt": 104.0,
+        "map_y_pt": 307.0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-35",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.011167,
+            51.539711
+          ],
+          [
+            -0.010969,
+            51.539602
+          ],
+          [
+            -0.010752,
+            51.539512
+          ],
+          [
+            -0.010484,
+            51.539431
+          ],
+          [
+            -0.010199,
+            51.539372
+          ]
+        ]
+      },
+      "properties": {
+        "id": "STEP-35",
+        "kind": "steps",
+        "area": "London Aquatics Centre, south-west side (long curved flight)",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (long stepped strip along the building edge)",
+        "position_confidence": "map-derived",
+        "note": "Long flight: geometry is a LineString along its length; lat/lon are its midpoint.",
+        "lat": 51.539512,
+        "lon": -0.010752,
+        "map_x_pt": 297.7,
+        "map_y_pt": 609.0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "STEP-36",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.010084,
+            51.540253
+          ],
+          [
+            -0.009935,
+            51.54009
+          ],
+          [
+            -0.009822,
+            51.539918
+          ],
+          [
+            -0.009756,
+            51.539761
+          ],
+          [
+            -0.009726,
+            51.539597
+          ]
+        ]
+      },
+      "properties": {
+        "id": "STEP-36",
+        "kind": "steps",
+        "area": "London Aquatics Centre, east side (long curved flight)",
+        "step_free": false,
+        "step_count": null,
+        "source": "Park map Sep 2024 (long stepped strip along the building edge)",
+        "position_confidence": "map-derived",
+        "note": "Long flight: geometry is a LineString along its length; lat/lon are its midpoint.",
+        "lat": 51.539918,
+        "lon": -0.009822,
+        "map_x_pt": 325.9,
+        "map_y_pt": 602.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LIFT-CARPARK",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.022973,
+          51.549408
+        ]
+      },
+      "properties": {
+        "id": "LIFT-CARPARK",
+        "kind": "lift",
+        "name": "Multi-storey car park lift (North Park)",
+        "area": "Multi-storey car park in the north-west of the park, south of the A12, by Lesney Avenue and Here East",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "connects": [
+          "Ground",
+          "Level 1",
+          "Level 2",
+          "Level 3"
+        ],
+        "bypasses": "15+ steps between floors",
+        "staff_needed": null,
+        "lift_type": "standard lift",
+        "door_clear_width_cm": 100,
+        "interior_cm": [
+          140,
+          240
+        ],
+        "separate_entry_and_exit_doors": false,
+        "mirror": true,
+        "visual_floor_indicator": true,
+        "audible_announcer": true,
+        "controls_within_wheelchair_reach": true,
+        "tactile_markings": true,
+        "braille_markings": true,
+        "lighting": "bright",
+        "within_car_park": "At the side of the car park, about 10 m from the car park entrance",
+        "source": "AccessAble access guide (undated); car park location from the park website (south of the A12, north-west of the park)",
+        "position_confidence": "approximate",
+        "note": "Placed at the car park symbol on the map; position inside the building is not known. Links parking floors, not park paths.",
+        "lat": 51.549408,
+        "lon": -0.022973,
+        "map_x_pt": 163.2,
+        "map_y_pt": 117.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BUGGY-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.009937,
+          51.541709
+        ]
+      },
+      "properties": {
+        "id": "BUGGY-1",
+        "kind": "park_mobility_buggy_stop",
+        "name": "Information Point",
+        "stop_number": 1,
+        "minutes_after_departure": 0,
+        "scheduled_times_non_event_days": [
+          "11:00",
+          "12:00",
+          "14:00",
+          "15:00"
+        ],
+        "source": "Stop and minutes past the hour: park map Sep 2024. Departure times: Park Mobility web page.",
+        "position_confidence": "map-derived",
+        "lat": 51.541709,
+        "lon": -0.009937,
+        "map_x_pt": 350.9,
+        "map_y_pt": 533.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BUGGY-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.012224,
+          51.538878
+        ]
+      },
+      "properties": {
+        "id": "BUGGY-2",
+        "kind": "park_mobility_buggy_stop",
+        "name": "ArcelorMittal Orbit - Riverside East",
+        "stop_number": 2,
+        "minutes_after_departure": 5,
+        "scheduled_times_non_event_days": [
+          "11:05",
+          "12:05",
+          "14:05",
+          "15:05"
+        ],
+        "source": "Stop and minutes past the hour: park map Sep 2024. Departure times: Park Mobility web page.",
+        "position_confidence": "map-derived",
+        "lat": 51.538878,
+        "lon": -0.012224,
+        "map_x_pt": 253.3,
+        "map_y_pt": 618.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BUGGY-3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.02025,
+          51.544736
+        ]
+      },
+      "properties": {
+        "id": "BUGGY-3",
+        "kind": "park_mobility_buggy_stop",
+        "name": "Copper Box Arena",
+        "stop_number": 3,
+        "minutes_after_departure": 15,
+        "scheduled_times_non_event_days": [
+          "11:15",
+          "12:15",
+          "14:15",
+          "15:15"
+        ],
+        "source": "Stop and minutes past the hour: park map Sep 2024. Departure times: Park Mobility web page.",
+        "position_confidence": "map-derived",
+        "lat": 51.544736,
+        "lon": -0.02025,
+        "map_x_pt": 155.0,
+        "map_y_pt": 320.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BUGGY-4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.015823,
+          51.553445
+        ]
+      },
+      "properties": {
+        "id": "BUGGY-4",
+        "kind": "park_mobility_buggy_stop",
+        "name": "Lee Valley Hockey and Tennis Centre",
+        "stop_number": 4,
+        "minutes_after_departure": 25,
+        "scheduled_times_non_event_days": [
+          "11:25",
+          "12:25",
+          "14:25",
+          "15:25"
+        ],
+        "source": "Stop and minutes past the hour: park map Sep 2024. Departure times: Park Mobility web page.",
+        "position_confidence": "map-derived",
+        "lat": 51.553445,
+        "lon": -0.015823,
+        "map_x_pt": 393.9,
+        "map_y_pt": 34.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BUGGY-5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.01595,
+          51.549171
+        ]
+      },
+      "properties": {
+        "id": "BUGGY-5",
+        "kind": "park_mobility_buggy_stop",
+        "name": "Lee Valley VeloPark",
+        "stop_number": 5,
+        "minutes_after_departure": 30,
+        "scheduled_times_non_event_days": [
+          "11:30",
+          "12:30",
+          "14:30",
+          "15:30"
+        ],
+        "source": "Stop and minutes past the hour: park map Sep 2024. Departure times: Park Mobility web page.",
+        "position_confidence": "map-derived",
+        "lat": 51.549171,
+        "lon": -0.01595,
+        "map_x_pt": 324.8,
+        "map_y_pt": 194.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BUGGY-6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.015125,
+          51.546875
+        ]
+      },
+      "properties": {
+        "id": "BUGGY-6",
+        "kind": "park_mobility_buggy_stop",
+        "name": "Timber Lodge Cafe",
+        "stop_number": 6,
+        "minutes_after_departure": 35,
+        "scheduled_times_non_event_days": [
+          "11:35",
+          "12:35",
+          "14:35",
+          "15:35"
+        ],
+        "source": "Stop and minutes past the hour: park map Sep 2024. Departure times: Park Mobility web page.",
+        "position_confidence": "map-derived",
+        "lat": 51.546875,
+        "lon": -0.015125,
+        "map_x_pt": 308.7,
+        "map_y_pt": 288.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ZONE-01",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.019732,
+              51.538064
+            ],
+            [
+              -0.019723,
+              51.538438
+            ],
+            [
+              -0.019278,
+              51.539055
+            ],
+            [
+              -0.019007,
+              51.539548
+            ],
+            [
+              -0.018647,
+              51.539905
+            ],
+            [
+              -0.018254,
+              51.540535
+            ],
+            [
+              -0.017874,
+              51.541056
+            ],
+            [
+              -0.017555,
+              51.541217
+            ],
+            [
+              -0.016682,
+              51.54144
+            ],
+            [
+              -0.016184,
+              51.541329
+            ],
+            [
+              -0.015377,
+              51.541006
+            ],
+            [
+              -0.014847,
+              51.540717
+            ],
+            [
+              -0.01439,
+              51.54041
+            ],
+            [
+              -0.01431,
+              51.5399
+            ],
+            [
+              -0.013757,
+              51.539512
+            ],
+            [
+              -0.013915,
+              51.538782
+            ],
+            [
+              -0.013998,
+              51.53839
+            ],
+            [
+              -0.014183,
+              51.538025
+            ],
+            [
+              -0.014129,
+              51.537297
+            ],
+            [
+              -0.013314,
+              51.536445
+            ],
+            [
+              -0.012569,
+              51.535894
+            ],
+            [
+              -0.013006,
+              51.535782
+            ],
+            [
+              -0.013787,
+              51.536325
+            ],
+            [
+              -0.014536,
+              51.53714
+            ],
+            [
+              -0.01489,
+              51.537421
+            ],
+            [
+              -0.016026,
+              51.53721
+            ],
+            [
+              -0.016345,
+              51.537049
+            ],
+            [
+              -0.017334,
+              51.536743
+            ],
+            [
+              -0.01795,
+              51.536904
+            ],
+            [
+              -0.018863,
+              51.537518
+            ],
+            [
+              -0.019403,
+              51.538016
+            ],
+            [
+              -0.019732,
+              51.538064
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ZONE-01",
+        "kind": "event_closure_zone",
+        "name": "London Stadium island and surrounding towpaths",
+        "affects": "everyone_without_a_ticket",
+        "affects_disabled_people": true,
+        "affects_non_disabled_people": true,
+        "affects_note": "Closed to all non-ticket holders, disabled or not. Ticket holders enter by the stadium bridges.",
+        "when": "London Stadium event days. Around concerts and major events the island and towpaths stay closed for several days.",
+        "example_closures_2026": [
+          [
+            "Soccer Aid",
+            "2026-05-30",
+            "2026-06-01"
+          ],
+          [
+            "Take That",
+            "2026-06-24",
+            "2026-06-28"
+          ],
+          [
+            "Metallica",
+            "2026-07-02",
+            "2026-07-06"
+          ],
+          [
+            "London Athletics Meet",
+            "2026-07-17",
+            "2026-07-19"
+          ],
+          [
+            "Wing Fest (partial: Bridges 1 and 2 closed)",
+            "2026-07-20",
+            "2026-07-28"
+          ]
+        ],
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "London Stadium getting-here page and summer 2026 residents letter",
+        "position_confidence": "approximate",
+        "note": "Outline traced by hand from the map: the stadium podium, the waterways around it and the City Mill River towpath to the railway. The notices do not define the exact extent.",
+        "lat": 51.538615,
+        "lon": -0.016125,
+        "map_x_pt": 157.4,
+        "map_y_pt": 591.0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.017986,
+            51.543942
+          ],
+          [
+            -0.017032,
+            51.544106
+          ],
+          [
+            -0.016339,
+            51.544151
+          ],
+          [
+            -0.014485,
+            51.544175
+          ],
+          [
+            -0.013016,
+            51.544073
+          ],
+          [
+            -0.012109,
+            51.543987
+          ],
+          [
+            -0.011144,
+            51.543359
+          ],
+          [
+            -0.010055,
+            51.542736
+          ],
+          [
+            -0.008996,
+            51.542159
+          ],
+          [
+            -0.008185,
+            51.541572
+          ],
+          [
+            -0.007344,
+            51.540939
+          ],
+          [
+            -0.00702,
+            51.540704
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-01",
+        "kind": "event_road_closure",
+        "name": "Westfield Avenue",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": true,
+        "west_ham_timing": "About 3 hours before kick-off until 3 hours after the game",
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.543359,
+        "lon": -0.011144,
+        "map_x_pt": 348,
+        "map_y_pt": 460
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-02",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.008705,
+            51.538418
+          ],
+          [
+            -0.008024,
+            51.539387
+          ],
+          [
+            -0.007423,
+            51.540283
+          ],
+          [
+            -0.00702,
+            51.540704
+          ],
+          [
+            -0.005859,
+            51.541265
+          ],
+          [
+            -0.004672,
+            51.542045
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-02",
+        "kind": "event_road_closure",
+        "name": "Montfichet Road",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": true,
+        "west_ham_timing": "About 3 hours before kick-off until 3 hours after the game",
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.540704,
+        "lon": -0.00702,
+        "map_x_pt": 404,
+        "map_y_pt": 600
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-03",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.008844,
+            51.538436
+          ],
+          [
+            -0.009493,
+            51.538906
+          ],
+          [
+            -0.00899,
+            51.539564
+          ],
+          [
+            -0.008352,
+            51.539886
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-03",
+        "kind": "event_road_closure",
+        "name": "Pool Street",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": true,
+        "west_ham_timing": "About 3 hours before kick-off until 3 hours after the game",
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.539564,
+        "lon": -0.00899,
+        "map_x_pt": 340,
+        "map_y_pt": 624
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-04",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.012794,
+            51.535783
+          ],
+          [
+            -0.011501,
+            51.536273
+          ],
+          [
+            -0.010546,
+            51.536888
+          ],
+          [
+            -0.009432,
+            51.53765
+          ],
+          [
+            -0.008675,
+            51.538373
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-04",
+        "kind": "event_road_closure",
+        "name": "Sidings Street",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": true,
+        "west_ham_timing": "About 3 hours before kick-off until 3 hours after the game",
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.536888,
+        "lon": -0.010546,
+        "map_x_pt": 262,
+        "map_y_pt": 710
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-05",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.021709,
+            51.542752
+          ],
+          [
+            -0.02022,
+            51.542815
+          ],
+          [
+            -0.018819,
+            51.542881
+          ],
+          [
+            -0.017651,
+            51.542915
+          ],
+          [
+            -0.016599,
+            51.542866
+          ],
+          [
+            -0.015372,
+            51.542809
+          ],
+          [
+            -0.014346,
+            51.542541
+          ],
+          [
+            -0.013671,
+            51.542289
+          ],
+          [
+            -0.012705,
+            51.542112
+          ],
+          [
+            -0.012096,
+            51.541897
+          ],
+          [
+            -0.011235,
+            51.541428
+          ],
+          [
+            -0.010646,
+            51.541049
+          ],
+          [
+            -0.009838,
+            51.540725
+          ],
+          [
+            -0.009031,
+            51.540402
+          ],
+          [
+            -0.008296,
+            51.54006
+          ],
+          [
+            -0.008058,
+            51.539697
+          ],
+          [
+            -0.008097,
+            51.539369
+          ],
+          [
+            -0.007146,
+            51.538181
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-05",
+        "kind": "event_road_closure",
+        "name": "Carpenters Road",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": false,
+        "west_ham_timing": null,
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.541897,
+        "lon": -0.012096,
+        "map_x_pt": 303,
+        "map_y_pt": 506
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-06",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.017771,
+            51.543096
+          ],
+          [
+            -0.017846,
+            51.542176
+          ],
+          [
+            -0.01807,
+            51.541483
+          ],
+          [
+            -0.018182,
+            51.541137
+          ],
+          [
+            -0.01844,
+            51.540753
+          ],
+          [
+            -0.019058,
+            51.540012
+          ],
+          [
+            -0.019573,
+            51.539244
+          ],
+          [
+            -0.019685,
+            51.538898
+          ],
+          [
+            -0.019734,
+            51.538196
+          ],
+          [
+            -0.019353,
+            51.537552
+          ],
+          [
+            -0.018694,
+            51.536872
+          ],
+          [
+            -0.017843,
+            51.536613
+          ],
+          [
+            -0.016788,
+            51.5363
+          ],
+          [
+            -0.015689,
+            51.536051
+          ],
+          [
+            -0.014227,
+            51.535894
+          ],
+          [
+            -0.012794,
+            51.535783
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-06",
+        "kind": "event_road_closure",
+        "name": "Marshgate Lane",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": false,
+        "west_ham_timing": null,
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.538196,
+        "lon": -0.019734,
+        "map_x_pt": 66,
+        "map_y_pt": 572
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-07",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.010849,
+            51.542004
+          ],
+          [
+            -0.009966,
+            51.5426
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-07",
+        "kind": "event_road_closure",
+        "name": "Turing Street",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": false,
+        "west_ham_timing": null,
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.5426,
+        "lon": -0.009966,
+        "map_x_pt": 364,
+        "map_y_pt": 500
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-08",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.009256,
+            51.540874
+          ],
+          [
+            -0.008374,
+            51.54147
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-08",
+        "kind": "event_road_closure",
+        "name": "Layard Street",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": false,
+        "west_ham_timing": null,
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.54147,
+        "lon": -0.008374,
+        "map_x_pt": 384,
+        "map_y_pt": 558
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-09",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.010487,
+            51.541195
+          ],
+          [
+            -0.009836,
+            51.541627
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-09",
+        "kind": "event_road_closure",
+        "name": "Endeavour Square",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": false,
+        "west_ham_timing": null,
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.541627,
+        "lon": -0.009836,
+        "map_x_pt": 352,
+        "map_y_pt": 538
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-10",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.020102,
+            51.542765
+          ],
+          [
+            -0.019588,
+            51.541466
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-10",
+        "kind": "event_road_closure",
+        "name": "Sweetwater Place",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": false,
+        "west_ham_timing": null,
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.541466,
+        "lon": -0.019588,
+        "map_x_pt": 120,
+        "map_y_pt": 450
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-11",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.020312,
+            51.541016
+          ],
+          [
+            -0.019573,
+            51.541443
+          ],
+          [
+            -0.018202,
+            51.541555
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-11",
+        "kind": "event_road_closure",
+        "name": "Bassett Lane",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": false,
+        "west_ham_timing": null,
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.541443,
+        "lon": -0.019573,
+        "map_x_pt": 120,
+        "map_y_pt": 451
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "EVENT-ROAD-12",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.02085,
+            51.540799
+          ],
+          [
+            -0.020312,
+            51.541016
+          ]
+        ]
+      },
+      "properties": {
+        "id": "EVENT-ROAD-12",
+        "kind": "event_road_closure",
+        "name": "Monier Bus Bridge",
+        "affects": "vehicles",
+        "affects_note": "Closed to vehicles: cars, taxis, drop-offs. The notices do not restrict walking or wheeling, so pedestrians and wheelchair users are treated as unaffected.",
+        "blocks_walking_or_wheeling": false,
+        "blocks_vehicles": true,
+        "west_ham_home_games": false,
+        "west_ham_timing": null,
+        "concerts_and_major_events": true,
+        "concert_timing": "From a set time on the day (10:00 to 15:00 in summer 2026) until about 2 hours after the event",
+        "extent": "Full or partial closure; exact extent not given in the notices",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "source": "Park visitor information (match days); London Stadium summer 2026 residents letter (concerts)",
+        "position_confidence": "approximate",
+        "lat": 51.541016,
+        "lon": -0.020312,
+        "map_x_pt": 96,
+        "map_y_pt": 460
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BB-01",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.022973,
+          51.549408
+        ]
+      },
+      "properties": {
+        "id": "BB-01",
+        "kind": "blue_badge_parking",
+        "name": "Multi-storey car park (North Park)",
+        "bays": "10+",
+        "conditions": "Free for Blue Badge holders; cannot be booked in advance; no designated drop-off point",
+        "event_day_status": "available",
+        "event_day_note": "A park travel notice names this as the only event-day parking, for Blue Badge holders",
+        "source": "Park getting-here page; AccessAble guide; park event travel notice",
+        "position_confidence": "map-derived",
+        "lat": 51.549408,
+        "lon": -0.022973,
+        "map_x_pt": 163.2,
+        "map_y_pt": 117.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BB-02",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.016606,
+          51.553802
+        ]
+      },
+      "properties": {
+        "id": "BB-02",
+        "kind": "blue_badge_parking",
+        "name": "Lee Valley Hockey and Tennis Centre",
+        "bays": "10+",
+        "conditions": "Free while using the venue; register at reception on every visit; 3-hour limit for facility users",
+        "event_day_status": "available",
+        "event_day_note": "Not on a road named in the closure notices",
+        "source": "Park getting-here page; AccessAble guide; park event travel notice",
+        "position_confidence": "map-derived",
+        "lat": 51.553802,
+        "lon": -0.016606,
+        "map_x_pt": 381.0,
+        "map_y_pt": 13.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BB-03",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.014714,
+          51.549611
+        ]
+      },
+      "properties": {
+        "id": "BB-03",
+        "kind": "blue_badge_parking",
+        "name": "Lee Valley VeloPark",
+        "bays": "10+",
+        "conditions": "Free while using the venue; register at reception on every visit; 3-hour limit for facility users",
+        "event_day_status": "available",
+        "event_day_note": "Not on a road named in the closure notices",
+        "source": "Park getting-here page; AccessAble guide; park event travel notice",
+        "position_confidence": "map-derived",
+        "lat": 51.549611,
+        "lon": -0.014714,
+        "map_x_pt": 360.7,
+        "map_y_pt": 189.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BB-04",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.020632,
+          51.544715
+        ]
+      },
+      "properties": {
+        "id": "BB-04",
+        "kind": "blue_badge_parking",
+        "name": "Copper Box Arena",
+        "bays": "10",
+        "conditions": "Venue users only; register permit and registration number at reception",
+        "event_day_status": "at_risk",
+        "event_day_note": "Car park may close on major event days; use the multi-storey instead",
+        "source": "Park getting-here page; AccessAble guide; park event travel notice",
+        "position_confidence": "map-derived",
+        "lat": 51.544715,
+        "lon": -0.020632,
+        "map_x_pt": 145.7,
+        "map_y_pt": 317.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BB-05",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.014268,
+          51.547012
+        ]
+      },
+      "properties": {
+        "id": "BB-05",
+        "kind": "blue_badge_parking",
+        "name": "Olympic Park Avenue, by Timber Lodge Cafe (on-street)",
+        "bays": "1",
+        "conditions": "On-street bay, 200 cm x 600 cm",
+        "event_day_status": "available",
+        "event_day_note": "Not on a road named in the closure notices",
+        "source": "Park getting-here page; AccessAble guide; park event travel notice",
+        "position_confidence": "approximate",
+        "lat": 51.547012,
+        "lon": -0.014268,
+        "map_x_pt": 331.0,
+        "map_y_pt": 292.0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BB-06",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.009984,
+          51.539233
+        ]
+      },
+      "properties": {
+        "id": "BB-06",
+        "kind": "blue_badge_parking",
+        "name": "London Aquatics Centre",
+        "bays": "15",
+        "conditions": "Venue users only; register permit and registration number at reception",
+        "event_day_status": "at_risk",
+        "event_day_note": "Reached from Pool Street and Carpenters Road, both named in closure notices",
+        "source": "Park getting-here page; AccessAble guide; park event travel notice",
+        "position_confidence": "map-derived",
+        "lat": 51.539233,
+        "lon": -0.009984,
+        "map_x_pt": 311.5,
+        "map_y_pt": 626.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BB-07",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.012572,
+          51.538826
+        ]
+      },
+      "properties": {
+        "id": "BB-07",
+        "kind": "blue_badge_parking",
+        "name": "South Lawn, by the ArcelorMittal Orbit",
+        "bays": "8",
+        "conditions": "Bay count from AccessAble",
+        "event_day_status": "at_risk",
+        "event_day_note": "Inside the group of roads named in closure notices",
+        "source": "Park getting-here page; AccessAble guide; park event travel notice",
+        "position_confidence": "map-derived",
+        "lat": 51.538826,
+        "lon": -0.012572,
+        "map_x_pt": 244.3,
+        "map_y_pt": 617.3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "BB-08",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.018244,
+          51.537093
+        ]
+      },
+      "properties": {
+        "id": "BB-08",
+        "kind": "blue_badge_parking",
+        "name": "London Stadium, Car Park 1A",
+        "bays": "49",
+        "conditions": "West Ham home games only; apply by email to accessibility@westhamunited.co.uk; six of the spaces go to away supporters",
+        "event_day_status": "available",
+        "event_day_note": "Available on match days by application; position on the map is approximate (south-west corner of the stadium)",
+        "source": "Park getting-here page; AccessAble guide; park event travel notice",
+        "position_confidence": "approximate",
+        "lat": 51.537093,
+        "lon": -0.018244,
+        "map_x_pt": 84.0,
+        "map_y_pt": 628.0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TAXI-01",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.004977,
+          51.541862
+        ]
+      },
+      "properties": {
+        "id": "TAXI-01",
+        "kind": "taxi_rank",
+        "name": "Black taxi rank, Montfichet Road (outside Stratford station Northern Ticket Hall)",
+        "event_day_status": "at_risk",
+        "event_day_note": "Cannot be reached during road closures on concert dates. Alternatives: North Bus Station about 200 m east, or Meridian Square on the south side of Stratford station. Return black cabs use a temporary rank at Pool Street.",
+        "source": "London Stadium getting-here page and summer 2026 residents letter",
+        "position_confidence": "approximate",
+        "lat": 51.541862,
+        "lon": -0.004977,
+        "map_x_pt": 470.0,
+        "map_y_pt": 576.0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "FLOOD-N-01",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.019589,
+              51.550421
+            ],
+            [
+              -0.019486,
+              51.550103
+            ],
+            [
+              -0.018475,
+              51.550229
+            ],
+            [
+              -0.018515,
+              51.550663
+            ],
+            [
+              -0.018725,
+              51.550642
+            ],
+            [
+              -0.019589,
+              51.550421
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "FLOOD-N-01",
+        "kind": "flood_zone",
+        "confidence": "stated_by_park",
+        "basis": "Park visitor information: paths closest to the River Lea in the north can flood and close after heavy rain",
+        "applies_to": "Lower riverside paths only. Bridge decks and roads are cut out.",
+        "band_beyond_water_m": 22,
+        "area_m2": 3240,
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "lat": 51.550412,
+        "lon": -0.018958,
+        "map_x_pt": 273.2,
+        "map_y_pt": 118.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "FLOOD-N-02",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.019422,
+              51.549974
+            ],
+            [
+              -0.019374,
+              51.549867
+            ],
+            [
+              -0.018314,
+              51.549952
+            ],
+            [
+              -0.018411,
+              51.5501
+            ],
+            [
+              -0.019422,
+              51.549974
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "FLOOD-N-02",
+        "kind": "flood_zone",
+        "confidence": "stated_by_park",
+        "basis": "Park visitor information: paths closest to the River Lea in the north can flood and close after heavy rain",
+        "applies_to": "Lower riverside paths only. Bridge decks and roads are cut out.",
+        "band_beyond_water_m": 22,
+        "area_m2": 1064,
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "lat": 51.549973,
+        "lon": -0.01888,
+        "map_x_pt": 268.2,
+        "map_y_pt": 135.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "FLOOD-N-03",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.01825,
+              51.549823
+            ],
+            [
+              -0.019288,
+              51.549737
+            ],
+            [
+              -0.018688,
+              51.548453
+            ],
+            [
+              -0.017807,
+              51.548857
+            ],
+            [
+              -0.01825,
+              51.549823
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "FLOOD-N-03",
+        "kind": "flood_zone",
+        "confidence": "stated_by_park",
+        "basis": "Park visitor information: paths closest to the River Lea in the north can flood and close after heavy rain",
+        "applies_to": "Lower riverside paths only. Bridge decks and roads are cut out.",
+        "band_beyond_water_m": 22,
+        "area_m2": 9358,
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "lat": 51.549217,
+        "lon": -0.018508,
+        "map_x_pt": 265.3,
+        "map_y_pt": 167.9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "FLOOD-N-04",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.017693,
+              51.548588
+            ],
+            [
+              -0.01857,
+              51.548191
+            ],
+            [
+              -0.018274,
+              51.547677
+            ],
+            [
+              -0.018067,
+              51.5472
+            ],
+            [
+              -0.017832,
+              51.546552
+            ],
+            [
+              -0.017621,
+              51.545811
+            ],
+            [
+              -0.016684,
+              51.546196
+            ],
+            [
+              -0.01678,
+              51.546615
+            ],
+            [
+              -0.017078,
+              51.547506
+            ],
+            [
+              -0.017299,
+              51.54794
+            ],
+            [
+              -0.017693,
+              51.548588
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "FLOOD-N-04",
+        "kind": "flood_zone",
+        "confidence": "stated_by_park",
+        "basis": "Park visitor information: paths closest to the River Lea in the north can flood and close after heavy rain",
+        "applies_to": "Lower riverside paths only. Bridge decks and roads are cut out.",
+        "band_beyond_water_m": 22,
+        "area_m2": 20108,
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "lat": 51.547228,
+        "lon": -0.01759,
+        "map_x_pt": 256.1,
+        "map_y_pt": 251.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "FLOOD-N-05",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.013818,
+              51.545988
+            ],
+            [
+              -0.013937,
+              51.546057
+            ],
+            [
+              -0.01429,
+              51.546125
+            ],
+            [
+              -0.014735,
+              51.546171
+            ],
+            [
+              -0.014912,
+              51.546165
+            ],
+            [
+              -0.015034,
+              51.546141
+            ],
+            [
+              -0.015117,
+              51.546219
+            ],
+            [
+              -0.015212,
+              51.546267
+            ],
+            [
+              -0.015341,
+              51.546301
+            ],
+            [
+              -0.015481,
+              51.546305
+            ],
+            [
+              -0.015672,
+              51.546256
+            ],
+            [
+              -0.015768,
+              51.546191
+            ],
+            [
+              -0.015989,
+              51.545784
+            ],
+            [
+              -0.016135,
+              51.545634
+            ],
+            [
+              -0.016429,
+              51.54542
+            ],
+            [
+              -0.01649,
+              51.545351
+            ],
+            [
+              -0.016517,
+              51.545391
+            ],
+            [
+              -0.016601,
+              51.545859
+            ],
+            [
+              -0.016665,
+              51.545956
+            ],
+            [
+              -0.017578,
+              51.545583
+            ],
+            [
+              -0.017267,
+              51.544205
+            ],
+            [
+              -0.016351,
+              51.544234
+            ],
+            [
+              -0.016319,
+              51.544249
+            ],
+            [
+              -0.016235,
+              51.544251
+            ],
+            [
+              -0.016363,
+              51.544834
+            ],
+            [
+              -0.016113,
+              51.544858
+            ],
+            [
+              -0.015933,
+              51.544858
+            ],
+            [
+              -0.015712,
+              51.544894
+            ],
+            [
+              -0.015578,
+              51.544948
+            ],
+            [
+              -0.015414,
+              51.545103
+            ],
+            [
+              -0.015308,
+              51.545249
+            ],
+            [
+              -0.015185,
+              51.545612
+            ],
+            [
+              -0.014901,
+              51.545552
+            ],
+            [
+              -0.014766,
+              51.54554
+            ],
+            [
+              -0.014505,
+              51.545547
+            ],
+            [
+              -0.014137,
+              51.545601
+            ],
+            [
+              -0.013896,
+              51.54567
+            ],
+            [
+              -0.0138,
+              51.545734
+            ],
+            [
+              -0.01375,
+              51.54582
+            ],
+            [
+              -0.013753,
+              51.545905
+            ],
+            [
+              -0.013818,
+              51.545988
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "FLOOD-N-05",
+        "kind": "flood_zone",
+        "confidence": "stated_by_park",
+        "basis": "Park visitor information: paths closest to the River Lea in the north can flood and close after heavy rain",
+        "applies_to": "Lower riverside paths only. Bridge decks and roads are cut out.",
+        "band_beyond_water_m": 22,
+        "area_m2": 28061,
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "lat": 51.545546,
+        "lon": -0.015425,
+        "map_x_pt": 281.1,
+        "map_y_pt": 336.2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "FLOOD-N-06",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.017185,
+              51.542981
+            ],
+            [
+              -0.017144,
+              51.542952
+            ],
+            [
+              -0.016108,
+              51.542958
+            ],
+            [
+              -0.016112,
+              51.54303
+            ],
+            [
+              -0.0162,
+              51.54318
+            ],
+            [
+              -0.016186,
+              51.543369
+            ],
+            [
+              -0.016056,
+              51.543316
+            ],
+            [
+              -0.015851,
+              51.543262
+            ],
+            [
+              -0.015529,
+              51.543225
+            ],
+            [
+              -0.015312,
+              51.543235
+            ],
+            [
+              -0.014972,
+              51.543315
+            ],
+            [
+              -0.014505,
+              51.543494
+            ],
+            [
+              -0.014362,
+              51.543583
+            ],
+            [
+              -0.014293,
+              51.54372
+            ],
+            [
+              -0.01431,
+              51.543795
+            ],
+            [
+              -0.014366,
+              51.54388
+            ],
+            [
+              -0.014506,
+              51.543964
+            ],
+            [
+              -0.014729,
+              51.544013
+            ],
+            [
+              -0.015234,
+              51.54399
+            ],
+            [
+              -0.015838,
+              51.544067
+            ],
+            [
+              -0.015989,
+              51.544055
+            ],
+            [
+              -0.016175,
+              51.544014
+            ],
+            [
+              -0.016227,
+              51.544094
+            ],
+            [
+              -0.017194,
+              51.544045
+            ],
+            [
+              -0.017266,
+              51.543477
+            ],
+            [
+              -0.017246,
+              51.543204
+            ],
+            [
+              -0.017185,
+              51.542981
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "FLOOD-N-06",
+        "kind": "flood_zone",
+        "confidence": "stated_by_park",
+        "basis": "Park visitor information: paths closest to the River Lea in the north can flood and close after heavy rain",
+        "applies_to": "Lower riverside paths only. Bridge decks and roads are cut out.",
+        "band_beyond_water_m": 22,
+        "area_m2": 18813,
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "lat": 51.543547,
+        "lon": -0.015727,
+        "map_x_pt": 243.1,
+        "map_y_pt": 408.7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "FLOOD-C-01",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.026371,
+              51.547681
+            ],
+            [
+              -0.02539,
+              51.546899
+            ],
+            [
+              -0.025319,
+              51.546824
+            ],
+            [
+              -0.025233,
+              51.546773
+            ],
+            [
+              -0.025218,
+              51.546718
+            ],
+            [
+              -0.024682,
+              51.546291
+            ],
+            [
+              -0.024635,
+              51.546317
+            ],
+            [
+              -0.024598,
+              51.546373
+            ],
+            [
+              -0.024525,
+              51.546358
+            ],
+            [
+              -0.024395,
+              51.546371
+            ],
+            [
+              -0.024287,
+              51.546353
+            ],
+            [
+              -0.024323,
+              51.546423
+            ],
+            [
+              -0.025971,
+              51.547751
+            ],
+            [
+              -0.026076,
+              51.547717
+            ],
+            [
+              -0.026217,
+              51.547721
+            ],
+            [
+              -0.026371,
+              51.547681
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "FLOOD-C-01",
+        "kind": "flood_zone",
+        "confidence": "possible",
+        "basis": "Single news report of the canal overflowing in extreme weather; towpath (east bank) only",
+        "applies_to": "Lower riverside paths only. Bridge decks and roads are cut out.",
+        "band_beyond_water_m": 14,
+        "area_m2": 5135,
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "lat": 51.546838,
+        "lon": -0.025149,
+        "map_x_pt": 72.2,
+        "map_y_pt": 193.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "FLOOD-C-02",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.024122,
+              51.54615
+            ],
+            [
+              -0.024176,
+              51.54607
+            ],
+            [
+              -0.024133,
+              51.546054
+            ],
+            [
+              -0.024133,
+              51.546021
+            ],
+            [
+              -0.024189,
+              51.545993
+            ],
+            [
+              -0.024266,
+              51.546014
+            ],
+            [
+              -0.024317,
+              51.545994
+            ],
+            [
+              -0.023061,
+              51.545004
+            ],
+            [
+              -0.022798,
+              51.544766
+            ],
+            [
+              -0.022662,
+              51.544575
+            ],
+            [
+              -0.022349,
+              51.544649
+            ],
+            [
+              -0.022321,
+              51.544735
+            ],
+            [
+              -0.022388,
+              51.544837
+            ],
+            [
+              -0.02266,
+              51.545106
+            ],
+            [
+              -0.024022,
+              51.546175
+            ],
+            [
+              -0.024122,
+              51.54615
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "FLOOD-C-02",
+        "kind": "flood_zone",
+        "confidence": "possible",
+        "basis": "Single news report of the canal overflowing in extreme weather; towpath (east bank) only",
+        "applies_to": "Lower riverside paths only. Bridge decks and roads are cut out.",
+        "band_beyond_water_m": 14,
+        "area_m2": 5684,
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "lat": 51.545476,
+        "lon": -0.02344,
+        "map_x_pt": 91.4,
+        "map_y_pt": 261.5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "FLOOD-C-03",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.022243,
+              51.544504
+            ],
+            [
+              -0.022565,
+              51.544428
+            ],
+            [
+              -0.022264,
+              51.543743
+            ],
+            [
+              -0.02198,
+              51.542842
+            ],
+            [
+              -0.021893,
+              51.542904
+            ],
+            [
+              -0.021788,
+              51.542938
+            ],
+            [
+              -0.021651,
+              51.542939
+            ],
+            [
+              -0.021587,
+              51.542923
+            ],
+            [
+              -0.021743,
+              51.543419
+            ],
+            [
+              -0.02178,
+              51.543476
+            ],
+            [
+              -0.021823,
+              51.54367
+            ],
+            [
+              -0.022116,
+              51.54439
+            ],
+            [
+              -0.022164,
+              51.544464
+            ],
+            [
+              -0.022243,
+              51.544504
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "FLOOD-C-03",
+        "kind": "flood_zone",
+        "confidence": "possible",
+        "basis": "Single news report of the canal overflowing in extreme weather; towpath (east bank) only",
+        "applies_to": "Lower riverside paths only. Bridge decks and roads are cut out.",
+        "band_beyond_water_m": 14,
+        "area_m2": 5036,
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "lat": 51.543588,
+        "lon": -0.021969,
+        "map_x_pt": 96.8,
+        "map_y_pt": 347.0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "FLOOD-C-04",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.021443,
+              51.542655
+            ],
+            [
+              -0.021529,
+              51.542593
+            ],
+            [
+              -0.021617,
+              51.542564
+            ],
+            [
+              -0.02175,
+              51.542556
+            ],
+            [
+              -0.021861,
+              51.542581
+            ],
+            [
+              -0.021624,
+              51.542138
+            ],
+            [
+              -0.021624,
+              51.542026
+            ],
+            [
+              -0.021501,
+              51.541838
+            ],
+            [
+              -0.021217,
+              51.5416
+            ],
+            [
+              -0.021157,
+              51.541509
+            ],
+            [
+              -0.021047,
+              51.541246
+            ],
+            [
+              -0.020942,
+              51.540875
+            ],
+            [
+              -0.020868,
+              51.540907
+            ],
+            [
+              -0.020862,
+              51.540995
+            ],
+            [
+              -0.020777,
+              51.541076
+            ],
+            [
+              -0.020639,
+              51.541125
+            ],
+            [
+              -0.020489,
+              51.541123
+            ],
+            [
+              -0.020588,
+              51.541403
+            ],
+            [
+              -0.020647,
+              51.541493
+            ],
+            [
+              -0.020729,
+              51.541552
+            ],
+            [
+              -0.020713,
+              51.541642
+            ],
+            [
+              -0.020766,
+              51.541755
+            ],
+            [
+              -0.021443,
+              51.542655
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "FLOOD-C-04",
+        "kind": "flood_zone",
+        "confidence": "possible",
+        "basis": "Single news report of the canal overflowing in extreme weather; towpath (east bank) only",
+        "applies_to": "Lower riverside paths only. Bridge decks and roads are cut out.",
+        "band_beyond_water_m": 14,
+        "area_m2": 6563,
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "lat": 51.541693,
+        "lon": -0.021109,
+        "map_x_pt": 87.7,
+        "map_y_pt": 426.8
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "FLOOD-C-05",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.020408,
+              51.540773
+            ],
+            [
+              -0.020517,
+              51.540745
+            ],
+            [
+              -0.020687,
+              51.540761
+            ],
+            [
+              -0.020905,
+              51.540673
+            ],
+            [
+              -0.020888,
+              51.540551
+            ],
+            [
+              -0.020388,
+              51.540679
+            ],
+            [
+              -0.020408,
+              51.540773
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "FLOOD-C-05",
+        "kind": "flood_zone",
+        "confidence": "possible",
+        "basis": "Single news report of the canal overflowing in extreme weather; towpath (east bank) only",
+        "applies_to": "Lower riverside paths only. Bridge decks and roads are cut out.",
+        "band_beyond_water_m": 14,
+        "area_m2": 485,
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "lat": 51.540697,
+        "lon": -0.020632,
+        "map_x_pt": 83.5,
+        "map_y_pt": 469.0
+      }
+    }
+  ]
+}

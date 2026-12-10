@@ -39,10 +39,15 @@ import {
     setText
 } from "./utils/panelManager.js";
 import { createMQTTController } from "./utils/mqttController.js";
+import { showPark, showParkLifts, showStationLifts } from "./utils/parkLiftManager.js";
 
 // The machine and the lift bridge publish under this topic.
 // The twin only listens, so it connects without a user name or password.
 const MQTT_BROKER = "mqtt.cetools.org";
+// Dabo's simulated park lifts come from a separate broker, kept apart from the real TfL feed:
+// ?dabo=localhost (or ?broker=localhost) listens to routing/router/broker.js for <ROOT>/parklifts
+const params = new URLSearchParams(location.search);
+const DABO_BROKER = params.get("dabo") || params.get("broker");
 const MQTT_TOPIC = "student/CASA0019/fare-fair";
 
 // The bridge publishes every 2 minutes (laptop) or 2 hours (GitHub Action);
@@ -61,6 +66,7 @@ let activeRoute = "step";  // route being guided: "step" or "foot"
 let whatIf = false;          // the What If switch on this page
 let machineLiftOut = false;  // the machine says so (DEMO or a live fault)
 let feedLiftOut = false;     // the lift bridge says so
+let daboLiftOut = false;     // Dabo's simulated lift that stands for this one is out
 
 const createScene = async () => {
     const scene = new Scene(engine);
@@ -131,7 +137,7 @@ window.addEventListener("resize", () => {
 function liftIsOut() {
     const following = document.getElementById("follow-machine").checked;
 
-    return whatIf || feedLiftOut || (following && machineLiftOut);
+    return whatIf || feedLiftOut || daboLiftOut || (following && machineLiftOut);
 }
 
 /**
@@ -295,6 +301,8 @@ function initPanel(scene) {
  * Listen to the machine and the lift bridge.
  */
 function initMQTT() {
+    showStationLifts(null);   // last known TfL report from this browser, until a new one arrives
+
     const mqttController = createMQTTController({ autoConnect: false });
 
     mqttController.connect(
@@ -323,9 +331,51 @@ function initMQTT() {
                 onLifts(payload);
             } else if (name === "ticket") {
                 onTicket(payload);
+            } else if (name === "park" && !DABO_BROKER) {
+                onPark(name, payload);   // the park simulator's GitHub Action
             }
         }
     );
+
+    if (DABO_BROKER) initLocal();
+}
+
+/**
+ * Local testing: simulated park conditions from routing/router/broker.js, on their own connection
+ * (park from src/sim/park_sim.js, parklifts from Dabo via routing/router/live.js).
+ */
+function initLocal() {
+    const local = createMQTTController({ autoConnect: false });
+
+    local.connect(DABO_BROKER, undefined, undefined, {
+        onDisconnect: () => console.warn("[Twin] local broker: no connection")
+    });
+
+    local.subscribeToTopic(MQTT_TOPIC, (topic, payload) => {
+        const name = topic.slice(MQTT_TOPIC.length + 1);
+
+        if (name === "park" || name === "parklifts") onPark(name, payload);
+    });
+}
+
+/**
+ * Simulated park conditions: lights in the Live access list, posts on the map, and the
+ * step-free detour when the lift that stands for the twin's park lift is out.
+ */
+function onPark(name, payload) {
+    const message = parse(payload);
+
+    if (!message?.lifts) return;
+
+    if (name === "park") {
+        showPark(engine.scenes[0], message);
+    } else {
+        showParkLifts(engine.scenes[0], message);
+    }
+    daboLiftOut = message.lifts.some(
+        (lift) => lift.twinId === data?.lift.id && lift.status === "out_of_service"
+    );
+    if (data) update();
 }
 
 function onMachineOnline(payload) {
@@ -383,10 +433,11 @@ function onLifts(payload) {
     setBadge(
         "data-status",
         fresh
-            ? `Lift data: live (${lifts.all} lift faults across TfL)`
-            : failed ? "Lift data: TfL not reachable" : "Lift data: old",
+            ? `TfL lift data: live (${lifts.all} faults across TfL)`
+            : failed ? "TfL lift data: not reachable" : "TfL lift data: old",
         fresh
     );
+    showStationLifts(lifts);
     update();
 }
 
