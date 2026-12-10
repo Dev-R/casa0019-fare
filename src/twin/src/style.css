@@ -66,6 +66,9 @@ body {
     height: 34px;
 }
 
+#brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+#tagline { margin: 2px 0 0; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.02em; color: #f3c9b0; white-space: nowrap; }
+
 #top-bar h1 {
     margin: 0;
     font-family: "Space Grotesk", Inter, Arial, sans-serif;
@@ -324,6 +327,10 @@ button[aria-pressed="true"]::before {
 
     #top-bar h1 {
         font-size: 1.05rem;
+    }
+
+    #tagline {
+        font-size: 0.68rem;
     }
 
     .badge {
