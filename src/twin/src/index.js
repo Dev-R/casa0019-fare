@@ -42,6 +42,7 @@ import {
 } from "./utils/panelManager.js";
 import { createMQTTController } from "./utils/mqttController.js";
 import { initInfo } from "./utils/infoManager.js";
+import { setClosureHoles } from "./utils/closureManager.js";
 import { showPark, showParkLifts, showStationLifts, stationsWithLiftOut, setEventWhatIf, eventIsOn } from "./utils/parkLiftManager.js";
 
 // The machine and the lift bridge publish under this topic.
@@ -102,6 +103,8 @@ const createScene = async () => {
 
     createGround(scene);
     createVenues(scene, data.venues, chooseVenue);
+    // The stadium sits inside the event zone: keep the hatching off its footprint
+    setClosureHoles([data.venues.stadium?.footprint].filter(Boolean));
     createMachinePin(scene, data.start);
     createLift(scene, data.lift);
 

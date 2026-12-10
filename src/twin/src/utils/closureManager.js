@@ -26,6 +26,17 @@ const HATCH_M = 40;       // one hatch tile, in metres
 let shapes = null;      // closures.json features, once loaded
 let loading = null;
 let built = null;       // { zone: [meshes], roads: [meshes], label }
+let holes = [];         // building outlines inside the zone, left unhatched so the 3D buildings stay clear
+
+/**
+ * Leave these building outlines out of the hatching (the London Stadium sits inside the zone).
+ * Call before the first event is shown.
+ *
+ * @param {Array<Array<[number, number]>>} footprints Outlines as [lat, lon] pairs
+ */
+export function setClosureHoles(footprints) {
+    holes = footprints;
+}
 
 function flat(scene, name, colour) {
     const m = new StandardMaterial(name, scene);
@@ -104,16 +115,22 @@ function build(scene) {
             const ring = points(f.geometry.coordinates[0], 0);
             const xs = ring.map((p) => p.x), zs = ring.map((p) => p.z);
             const size = { x: Math.max(...xs) - Math.min(...xs), z: Math.max(...zs) - Math.min(...zs) };
-            const fill = CreatePolygon(id, { shape: ring.slice(0, -1) }, scene, earcut);
+            const inner = holes.map((outline) => outline.slice(0, -1).map(([lat, lon]) => {
+                const p = toLocal(lat, lon);
+                return new Vector3(p.x, 0, p.z);
+            }));
+            const fill = CreatePolygon(id, { shape: ring.slice(0, -1), holes: inner }, scene, earcut);
             fill.position.y = 0.8;   // just above the map tiles
             fill.material = hatchMaterial(scene, size);
             fill.alphaIndex = 0;     // drawn before the see-through buildings, so they stay on top
             const edge = CreateTube(`${id}Edge`, { path: points(f.geometry.coordinates[0], 1.2), radius: 1.8 }, scene);
             edge.material = black;
             out.zone.push(fill, edge);
+            // Label over the southern part of the zone, clear of the stadium and its name
             const c = ring.reduce((a, p) => a.add(p), Vector3.Zero()).scale(1 / ring.length);
+            const south = ring.reduce((a, p) => (p.z < a.z ? p : a));
             out.label = createLabel(scene, "", 56);
-            out.label.position = new Vector3(c.x, 40, c.z);
+            out.label.position = new Vector3((c.x + south.x) / 2, 30, (c.z + south.z) / 2);
         } else if (kind === "event_road_closure") {
             const lines = f.geometry.type === "MultiLineString" ? f.geometry.coordinates : [f.geometry.coordinates];
             lines.forEach((line, k) => out.roads.push(...dashedRoad(scene, `${id}-${k}`, points(line, 1.5), yellow, black)));
