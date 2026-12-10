@@ -1,7 +1,6 @@
 import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder";
 import { ExtrudePolygon } from "@babylonjs/core/Meshes/Builders/polygonBuilder";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
-import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
@@ -29,8 +28,9 @@ const TILE_URL = "https://tile.openstreetmap.org";
 const COLOR_BUILDING = new Color3(0.36, 0.42, 0.52);
 const COLOR_SELECTED = new Color3(0.05, 0.15, 0.27);
 const COLOR_MACHINE = new Color3(0.05, 0.15, 0.27);
-const COLOR_LIFT_OK = new Color3(0, 0.42, 0.41);
-const COLOR_LIFT_OUT = new Color3(0.75, 0.1, 0.1);
+// Same green/red as the park lift posts and the Live access list (parkLiftManager.js STATES)
+const COLOR_LIFT_OK = new Color3(0.1, 0.65, 0.25);
+const COLOR_LIFT_OUT = new Color3(0.8, 0.1, 0.1);
 
 let venueMeshes = {};
 let liftMesh = null;
@@ -213,8 +213,9 @@ export function createMachinePin(scene, start) {
 export function createLift(scene, lift) {
     const point = toLocal(lift.lat, lift.lon);
 
-    liftMesh = CreateBox("lift", { width: 14, depth: 14, height: 24 }, scene);
-    liftMesh.position = new Vector3(point.x, 12, point.z);
+    // Same post as the other park lifts (parkLiftManager.js), so every lift looks alike
+    liftMesh = CreateCylinder("lift", { diameter: 16, height: 30 }, scene);
+    liftMesh.position = new Vector3(point.x, 15, point.z);
     liftMesh.isPickable = false;
 
     const material = new StandardMaterial("liftMaterial", scene);
@@ -246,6 +247,6 @@ export function setLiftOut(out) {
     setLabelText(
         liftLabel,
         out ? `${liftName}: OUT` : `${liftName}: working`,
-        out ? "rgba(176, 20, 20, 0.95)" : "rgba(0, 108, 104, 0.95)"
+        out ? "rgba(176, 20, 20, 0.95)" : "rgba(0, 108, 60, 0.95)"
     );
 }
