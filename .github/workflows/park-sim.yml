@@ -1,6 +1,7 @@
 # Runs the park simulator once every 15 minutes: steps the synthetic park conditions (lifts,
 # blue badge bays, Park Mobility buggy, event closures) on from the last retained message and
-# publishes the new one to the MQTT broker, then stops. No hosting needed.
+# publishes the new one to the MQTT broker, then runs the router once on it (routing/router/online.js)
+# so routes, gauges, per-feature conditions and park lifts are on the same broker. No hosting needed.
 # "Run workflow" by hand to force a demo scenario for a few hours.
 # Needs repository secrets MQTT_USER and MQTT_PASS (the same ones the lift bridge uses).
 name: Park simulator
@@ -40,11 +41,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: src/sim/package-lock.json
+          cache-dependency-path: |
+            src/sim/package-lock.json
+            routing/router/package-lock.json
 
-      - name: Install the simulator's packages
-        working-directory: src/sim
-        run: npm ci
+      - name: Install the simulator's and router's packages
+        run: |
+          npm ci --prefix src/sim
+          npm ci --prefix routing/router
 
       - name: Step the park conditions once
         working-directory: src/sim
@@ -59,3 +63,10 @@ jobs:
           else
             node park_sim.js --once
           fi
+
+      - name: Publish routes, gauges and conditions from the new park state
+        working-directory: routing/router
+        env:
+          MQTT_USER: ${{ secrets.MQTT_USER }}
+          MQTT_PASS: ${{ secrets.MQTT_PASS }}
+        run: node online.js

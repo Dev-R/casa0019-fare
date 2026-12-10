@@ -24,9 +24,14 @@ const STATIONS = [
     { name: "Hackney Wick", ids: ["910GHACKNYW"] }
 ];
 
-// Park lifts: short name and location for the list (Dabo ids from park.geojson)
+// Park lifts: short name and location for the list (ids from routing/data/park.geojson).
+// A lift not listed here still shows, with its GeoJSON name.
 const PARK = {
     "LIFT-AQUATICS": { name: "Riverside lift", location: "London Aquatics Centre" },
+    "LIFT-STADIUM": { name: "Bridge 4 lift", location: "London Stadium" },
+    "LIFT-CARPENTERS": { name: "Carpenters Road lift", location: "Aquatics Centre north side" },
+    "LIFT-EASTBANK": { name: "East Bank Walk lift", location: "Waterfront Square, East Bank" },
+    "LIFT-WHITEPOST": { name: "White Post Lane lift", location: "Hackney Wick side" },
     "LIFT-WALLIS": { name: "Wallis Road bridge lift", location: "Hackney Wick entrance" },
     "LIFT-CARPARK": { name: "Car park lift", location: "North Park multi-storey" }
 };
@@ -66,7 +71,8 @@ export function showParkLifts(scene, message) {
         const { state, at } = parkState(lift);
         let marker = markers[lift.id];
 
-        if (!marker && scene && Number.isFinite(lift.lat)) {
+        // The lift the twin's routes use (twinId) already has its own box on the map
+        if (!marker && scene && Number.isFinite(lift.lat) && !lift.twinId) {
             const point = toLocal(lift.lat, lift.lon);
             const mesh = CreateCylinder(`parklift-${lift.id}`, { diameter: 16, height: 30 }, scene);
             mesh.position = new Vector3(point.x, 15, point.z);

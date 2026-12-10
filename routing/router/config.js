@@ -13,9 +13,9 @@ export const ROOT = process.env.FAIRFARE_ROOT ?? 'student/CASA0019/fare-fair';
 
 // live.js publishes <ROOT>/parklifts (Dabo, simulated), never the bridge's <ROOT>/lifts (TfL, real).
 // Dabo lift -> the lift id the twin knows (main's routes.json), sent as twinId so the twin's
-// step-free detour follows it. LIFT-AQUATICS is the riverside lift on the routes to the
-// Aquatics Centre and the Stadium.
-export const TWIN_LIFT_IDS = { 'LIFT-AQUATICS': 'osm:7756218340' };
+// step-free detour follows it. LIFT-STADIUM is the Bridge 4 lift (OSM node 7756218340) on the
+// routes to the Aquatics Centre and the Stadium.
+export const TWIN_LIFT_IDS = { 'LIFT-STADIUM': 'osm:7756218340' };
 
 export const SPEED = 1.2;          // m/s, same for both people
 export const LIFT_WAIT_S = 90;     // call + wait + ride

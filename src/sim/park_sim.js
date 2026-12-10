@@ -34,9 +34,10 @@ const LIFT = { fail_per_day: 0.4, repair_minutes: [45, 240], unknown_prob: 0.02 
 const BUGGY = { fail_per_day: 0.15, repair_minutes: [60, 180], loop_minutes: 45 };
 const BAYS_PLUS = 12;   // capacity used for "10+" bays
 const MAX_STEP_MIN = 6 * 60;   // after a long gap, simulate at most 6 hours
-// Park lift -> the lift id the twin's routes know (src/twin/public/data/routes.json): the riverside
-// lift is on the step-free routes to the Aquatics Centre and the Stadium
-const TWIN_LIFT_IDS = { "LIFT-AQUATICS": "osm:7756218340" };
+// Park lift -> the lift id the twin's routes know (src/twin/public/data/routes.json): the Bridge 4
+// lift by the London Stadium (OSM node 7756218340) is on the step-free routes to the Aquatics Centre
+// and the Stadium
+const TWIN_LIFT_IDS = { "LIFT-STADIUM": "osm:7756218340" };
 
 // ---------- arguments ----------
 const args = process.argv.slice(2);

@@ -21,7 +21,7 @@ python install_addon.py ..\dabo\dabo
 ```
 
 This copies the add-on into Dabo, adds a two-line hook to `data_generator.py` (backup kept as `.bak`)
-and writes a `device_template.json` with 27 devices, one per GeoJSON feature (3 lifts, 1 event zone,
+and writes a `device_template.json` with 31 devices, one per GeoJSON feature (7 lifts, 1 event zone,
 12 road closures, 11 flood zones). Your old template is kept as `device_template.json.bak`.
 
 Then edit `routing\dabo\dabo\.env` so this line reads:
@@ -80,7 +80,7 @@ TfL station lifts (the bridge's `lifts` topic) and the machine still come from m
 With `?broker=localhost` the twin also opens a second connection to `broker.js` (WebSocket,
 `ws://localhost:8080`) for `parklifts`, which `live.js` publishes once per Dabo report. The panel's
 "Lifts" list shows both kinds together: name, location, type, a green/red light and the time of the
-last known status. Each park lift also gets a coloured post on the map. A Dabo `LIFT-AQUATICS` fault
+last known status. Each park lift also gets a coloured post on the map (the Bridge 4 lift colours the twin's own lift box instead). A Dabo `LIFT-STADIUM` fault
 switches the twin's step-free detour.
 
 Dabo runs in real time and reports every 15 minutes (`FREQUENCY=900`, `REALTIME_MULTIPLIER=1` in
@@ -126,6 +126,15 @@ automatically. Then run `node table.js --qa` and check:
 Not tested: the real Overpass download (blocked from the test machine); everything else was run.
 
 ## 7. Moving to mqtt.cetools.org
+
+The shared setup needs nothing running locally: the `Park simulator` GitHub Action
+(`.github/workflows/park-sim.yml`, runs from `main` only) steps `src/sim/park_sim.js` every
+15 minutes and then runs `online.js` once, which publishes `conditions/...`, `parklifts`,
+`route/...` and `gauge/...` (all retained) on mqtt.cetools.org from the simulator's `park` message.
+Only `request` and `whatif` need a listener that stays up; for those, run `live.js` against
+mqtt.cetools.org as below. Test `online.js` locally with `node online.js --broker localhost`.
+
+To run the live listener on the shared broker:
 
 ```powershell
 $env:MQTT_URL = "mqtt://mqtt.cetools.org:1883"

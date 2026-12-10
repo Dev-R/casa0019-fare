@@ -8,7 +8,7 @@
     "counts": {
       "steps": 36,
       "stepped_terrace": 6,
-      "lift": 3,
+      "lift": 7,
       "park_mobility_buggy_stop": 6,
       "event_closure_zone": 1,
       "event_road_closure": 12,
@@ -1419,6 +1419,140 @@
         "lon": -0.022973,
         "map_x_pt": 163.2,
         "map_y_pt": 117.6
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LIFT-STADIUM",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.01712,
+          51.53705
+        ]
+      },
+      "properties": {
+        "id": "LIFT-STADIUM",
+        "kind": "lift",
+        "name": "Bridge 4 lift, London Stadium",
+        "area": "Bridge 4, by the London Stadium east turnstiles",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "connects": [
+          "Bridge 4 deck",
+          "Stadium island podium (level 2)"
+        ],
+        "bypasses": null,
+        "staff_needed": false,
+        "lift_type": "standard lift",
+        "note": "Not in the AccessAble guide or on the park map PDF; dimensions and fittings not known.",
+        "osm_id": "node/7756218340",
+        "source": "OpenStreetMap (highway=elevator), (c) OpenStreetMap contributors, ODbL; read 2026-12-10",
+        "position_confidence": "OSM position (a few metres)",
+        "lat": 51.53705,
+        "lon": -0.01712
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LIFT-CARPENTERS",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.01137,
+          51.54112
+        ]
+      },
+      "properties": {
+        "id": "LIFT-CARPENTERS",
+        "kind": "lift",
+        "name": "Carpenters Road lift, Aquatics Centre north",
+        "area": "Carpenters Road, north side of the London Aquatics Centre",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "connects": [
+          "Carpenters Road",
+          "Park level"
+        ],
+        "bypasses": null,
+        "staff_needed": false,
+        "lift_type": "standard lift",
+        "wheelchair": "yes",
+        "bicycles": true,
+        "osm_id": "way/1267558524",
+        "source": "OpenStreetMap (highway=elevator), (c) OpenStreetMap contributors, ODbL; read 2026-12-10",
+        "position_confidence": "OSM position (a few metres)",
+        "note": "Not in the AccessAble guide or on the park map PDF; dimensions and fittings not known.",
+        "lat": 51.54112,
+        "lon": -0.01137
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LIFT-EASTBANK",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.0134,
+          51.54153
+        ]
+      },
+      "properties": {
+        "id": "LIFT-EASTBANK",
+        "kind": "lift",
+        "name": "East Bank Walk lift",
+        "area": "East Bank Walk by Waterfront Square, near V&A East and UCL East",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "connects": [
+          "East Bank Walk",
+          "Waterfront Square"
+        ],
+        "bypasses": null,
+        "staff_needed": false,
+        "lift_type": "standard lift",
+        "osm_id": "node/12099591993",
+        "source": "OpenStreetMap (highway=elevator), (c) OpenStreetMap contributors, ODbL; read 2026-12-10",
+        "position_confidence": "OSM position (a few metres)",
+        "note": "Not in the AccessAble guide or on the park map PDF; dimensions and fittings not known.",
+        "lat": 51.54153,
+        "lon": -0.0134
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "LIFT-WHITEPOST",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.02128,
+          51.54303
+        ]
+      },
+      "properties": {
+        "id": "LIFT-WHITEPOST",
+        "kind": "lift",
+        "name": "White Post Lane lift",
+        "area": "White Post Lane by the Equans energy centre, Hackney Wick side",
+        "status": "unknown",
+        "status_updated_at": null,
+        "status_source": null,
+        "connects": [
+          "White Post Lane",
+          "Park path level"
+        ],
+        "bypasses": null,
+        "staff_needed": false,
+        "lift_type": "standard lift",
+        "osm_id": "node/13616024014",
+        "source": "OpenStreetMap (highway=elevator), (c) OpenStreetMap contributors, ODbL; read 2026-12-10",
+        "position_confidence": "OSM position (a few metres)",
+        "note": "Not in the AccessAble guide or on the park map PDF; dimensions and fittings not known.",
+        "lat": 51.54303,
+        "lon": -0.02128
       }
     },
     {

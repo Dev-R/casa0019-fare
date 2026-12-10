@@ -62,7 +62,7 @@ setInterval(() => {                       // debounce: at most one recompute per
 }, 1000);
 
 // Every park lift for the twin's traffic lights, once per Dabo report (FREQUENCY=900: every 15 min),
-// batched over 2 s so the three lifts go out as one retained message:
+// batched over 2 s so all the park lifts go out as one retained message:
 //   status   = what Dabo says now (the router uses this; "unknown" counts as closed)
 //   known/at = last confirmed status and when it was reported (what the lights show)
 setInterval(() => {

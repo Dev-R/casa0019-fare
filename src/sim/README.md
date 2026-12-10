@@ -7,7 +7,7 @@ steps the conditions on by the minutes since, and publishes the new one: the bro
 
 | Part | How it changes |
 | --- | --- |
-| Park lifts (3) | The Dabo add-on's lift model: 0.4 failures a day, repairs of 45 to 240 minutes, a 2% chance of an "unknown" report (the twin then shows the last confirmed status) |
+| Park lifts (7) | The Dabo add-on's lift model: 0.4 failures a day, repairs of 45 to 240 minutes, a 2% chance of an "unknown" report (the twin then shows the last confirmed status) |
 | Blue badge bays (8 car parks) | Free bays follow the day (busiest around 13:30) and move gradually. On event days the "at risk" car parks close and the rest fill up; the stadium car park only opens for West Ham games |
 | Park Mobility buggy | Departs the Information Point at 11:00, 12:00, 14:00 and 15:00 (park data). About one breakdown a week, 1 to 3 hours. No service on event days |
 | Event closures | Stadium island and towpaths, and the 12 event road closures, from `events.json` |
