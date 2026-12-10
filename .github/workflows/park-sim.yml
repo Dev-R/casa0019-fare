@@ -69,4 +69,12 @@ jobs:
         env:
           MQTT_USER: ${{ secrets.MQTT_USER }}
           MQTT_PASS: ${{ secrets.MQTT_PASS }}
-        run: node online.js
+        # The shared broker sometimes drops a connection or is slow to hand back the retained park
+        # message (run 14 failed that way), so try three times before failing the run.
+        run: |
+          for wait in 0 20 40; do
+            sleep "$wait"
+            node online.js && exit 0
+            echo "online.js failed; trying again"
+          done
+          exit 1
