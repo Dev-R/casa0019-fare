@@ -361,7 +361,9 @@ function render() {
     for (const group of groups) addGroup(list, group);
     // How many sections need attention, on the closed Live access heading
     const bad = groups.filter((group) => summarise(group).light === "red").length;
-    document.getElementById("lifts-hint").textContent = bad ? `${bad} need${bad === 1 ? "s" : ""} attention` : "All clear";
+    const hint = document.getElementById("lifts-hint");
+    hint.textContent = bad ? `${bad} need${bad === 1 ? "s" : ""} attention` : "All clear";
+    hint.classList.toggle("alert", bad > 0);   // red, with a Show/Hide cue, so it asks to be opened
     if (SHOW_BAR) {
         renderBar(groups);
         document.getElementById("data-status")?.setAttribute("hidden", "");   // the Stations pill says the same
