@@ -123,6 +123,11 @@ export function setEventWhatIf(on) {
     if (reported) drawPark();
 }
 
+/** Is an event closure on, live or as the what-if? */
+export function eventIsOn() {
+    return park?.events?.zone === "closed";
+}
+
 let reported = null;      // last park report and its scene
 let eventWhatIf = false;
 // Car parks marked event_day_status "at_risk" in routing/data/park.geojson; BB-08 opens on match days

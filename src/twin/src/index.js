@@ -33,6 +33,7 @@ import {
     createVenueButtons,
     showStart,
     showResult,
+    showInsideClosure,
     showDirections,
     showCurrentDirection,
     setBadge,
@@ -40,7 +41,7 @@ import {
     setText
 } from "./utils/panelManager.js";
 import { createMQTTController } from "./utils/mqttController.js";
-import { showPark, showParkLifts, showStationLifts, stationsWithLiftOut, setEventWhatIf } from "./utils/parkLiftManager.js";
+import { showPark, showParkLifts, showStationLifts, stationsWithLiftOut, setEventWhatIf, eventIsOn } from "./utils/parkLiftManager.js";
 
 // The machine and the lift bridge publish under this topic.
 // The twin only listens, so it connects without a user name or password.
@@ -149,11 +150,17 @@ function liftIsOut() {
 /**
  * The two routes to draw for a venue. If the step-free route needs the
  * park lift and the lift is out, the route round the lift is used.
+ * When an event is on (live or the what-if), both routes go round the
+ * closure zone; a venue inside the zone has no route ({ inside: true }).
  *
  * @param {Object} venue
- * @returns {{foot: Object, step: Object}}
+ * @returns {{foot: Object, step: Object, event?: boolean, inside?: boolean}}
  */
 function routesFor(venue) {
+    const event = eventIsOn() && venue.routes.event;
+    if (event?.inside) return { inside: true };
+    if (event) return { foot: event.foot, step: event.step, event: true };
+
     const detour = venue.lift && liftIsOut() && venue.routes.nolift;
 
     return {
@@ -204,14 +211,26 @@ function update(moveCamera = false) {
     const routes = routesFor(venue);
 
     highlightVenue(venueSlug);
+
+    if (routes.inside) {
+        // The venue is inside the event closure: no route through it
+        clearRoutes();
+        clearGuide();
+        showInsideClosure(venueSlug, venue.name);
+        if (moveCamera) focusBetween(scene, toLocal(data.start.lat, data.start.lon), toLocal(venue.lat, venue.lon));
+        return;
+    }
+
     showRoutes(scene, routes, activeRoute);
 
     showResult({
         slug: venueSlug,
         footMetres: routes.foot.m,
         stepMetres: routes.step.m,
-        usesLift: Boolean(venue.lift),
+        usesLift: Boolean(venue.lift) && !routes.event,   // event-day routes keep clear of the lift
         liftOut: liftIsOut(),
+        event: Boolean(routes.event),
+        usualStepMetres: venue.routes.step.m,
         active: activeRoute
     });
 
@@ -255,6 +274,7 @@ function initPanel(scene) {
     // Match day what-if: closures, car parks and buggy as on an event day (parkLiftManager.js)
     document.getElementById("event-what-if").addEventListener("change", (event) => {
         setEventWhatIf(event.target.checked);
+        update();
     });
 
     document.getElementById("follow-machine").addEventListener("change", () => {
@@ -380,6 +400,7 @@ function onPark(name, payload) {
 
     if (name === "park") {
         showPark(engine.scenes[0], message);
+        update();   // an event starting or ending changes the routes
     } else {
         showParkLifts(engine.scenes[0], message);
     }

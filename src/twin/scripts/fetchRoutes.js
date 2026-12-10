@@ -10,11 +10,16 @@
  *   server): the shortest walk ("foot"), the wheelchair route ("step"), and,
  *   where the step-free route uses the park lift, the wheelchair route with
  *   that lift excluded ("nolift").
+ * - Event days: the same routes with the event closure zone around the London
+ *   Stadium (EVENT-ZONE-01 in routing/data/park.geojson) excluded ("event").
+ *   A venue inside the zone gets { inside: true } instead: no route through it.
  * - Reads each venue's building outline from the OpenStreetMap API, so the
  *   twin can draw it in 3D.
  *
  * Notes:
  * Run from the twin folder: npm run fetch-data (Node 18+, no packages needed).
+ * npm run fetch-data -- --event-only adds the event-day routes to the existing
+ * routes.json without fetching the others again.
  * Waits between requests to respect the public servers' usage policies.
  */
 
@@ -41,17 +46,33 @@ const VENUES = {
 
 const MANEUVER_LIFT = 39;
 
+const here = path.dirname(fileURLToPath(import.meta.url));
+// The event closure zone as a [lon, lat] ring, the form Valhalla's exclude_polygons takes
+const PARK = JSON.parse(fs.readFileSync(path.join(here, "..", "..", "..", "routing", "data", "park.geojson"), "utf8"));
+const EVENT_ZONE = PARK.features.find(f => f.properties.id === "EVENT-ZONE-01").geometry.coordinates[0];
+
+/** Is the point inside the ring? (ray casting) */
+function inZone(lat, lon) {
+    let inside = false;
+    for (let i = 0, j = EVENT_ZONE.length - 1; i < EVENT_ZONE.length; j = i++) {
+        const [xi, yi] = EVENT_ZONE[i], [xj, yj] = EVENT_ZONE[j];
+        if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+}
+
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 /**
  * One Valhalla pedestrian route, trimmed to what the twin needs.
  */
-async function route(to, { wheelchair = false, avoid = [] } = {}) {
+async function route(to, { wheelchair = false, avoid = [], zones = [] } = {}) {
     const body = {
         locations: [START, to],
         costing: "pedestrian",
         costing_options: { pedestrian: wheelchair ? { type: "wheelchair", shortest: true } : { shortest: true } },
         exclude_locations: avoid,
+        exclude_polygons: zones,
         units: "kilometers",
         language: "en-GB"
     };
@@ -92,7 +113,34 @@ async function footprint(wayId) {
     return way.nodes.map(id => nodes[id]);
 }
 
+/**
+ * Event-day routes: the closure zone excluded. Pedestrians may still walk the roads
+ * closed to vehicles, so only the zone is avoided.
+ */
+async function eventRoutes(venue) {
+    if (inZone(venue.lat, venue.lon)) return { inside: true };
+    const zones = [EVENT_ZONE];
+    const foot = await route(venue, { zones });
+    const step = await route(venue, { wheelchair: true, zones });
+    return { foot, step };
+}
+
+async function eventOnly(file) {
+    const data = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const [slug, venue] of Object.entries(data.venues)) {
+        console.log(`[Routes] ${venue.name}, event day`);
+        venue.routes.event = await eventRoutes(VENUES[slug] ?? venue);
+        const e = venue.routes.event;
+        console.log(e.inside ? "  inside the closure zone" : `  shortest ${e.foot.m} m, step-free ${e.step.m} m`);
+    }
+    data.eventGenerated = new Date().toISOString();
+    fs.writeFileSync(file, JSON.stringify(data));
+    console.log(`[Routes] wrote ${file}`);
+}
+
 async function main() {
+    const file = path.join(here, "..", "public", "data", "routes.json");
+    if (process.argv.includes("--event-only")) return eventOnly(file);
     const venues = {};
     for (const [slug, venue] of Object.entries(VENUES)) {
         console.log(`[Routes] ${venue.name}`);
@@ -107,7 +155,7 @@ async function main() {
             height: venue.height,
             footprint: await footprint(venue.way),
             lift: usesLift ? LIFT.id : null,
-            routes: { foot, step, nolift }
+            routes: { foot, step, nolift, event: await eventRoutes(venue) }
         };
         console.log(`  shortest ${foot.m} m, step-free ${step.m} m${nolift ? `, without lift ${nolift.m} m` : ""}`);
     }
@@ -119,8 +167,6 @@ async function main() {
         lift: LIFT,
         venues
     };
-    const here = path.dirname(fileURLToPath(import.meta.url));
-    const file = path.join(here, "..", "public", "data", "routes.json");
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(data));
     console.log(`[Routes] wrote ${file}`);

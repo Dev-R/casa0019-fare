@@ -53,16 +53,14 @@ export function showStart() {
  * @param {boolean} view.liftOut The park lift is out (live, demo or What If)
  * @param {string} view.active "step" or "foot"
  */
-export function showResult({ slug, footMetres, stepMetres, usesLift, liftOut, active }) {
+export function showResult({ slug, footMetres, stepMetres, usesLift, liftOut, event = false, usualStepMetres = stepMetres, active }) {
     const gap = stepMetres - footMetres;
     const fare = gap > 0;
 
     byId("result-section").hidden = false;
     byId("guide-section").hidden = false;
-
-    document.querySelectorAll(".venue-button").forEach((button) => {
-        button.setAttribute("aria-pressed", String(button.dataset.slug === slug));
-    });
+    byId("route-buttons").hidden = false;
+    markVenue(slug);
 
     byId("result-box").className = fare ? "fare" : "fair";
     byId("result-word").textContent = fare ? "FARE" : "FAIR";
@@ -72,7 +70,11 @@ export function showResult({ slug, footMetres, stepMetres, usesLift, liftOut, ac
         ? "The step-free way is longer than the shortest walk."
         : "The step-free way is as short as the shortest walk.";
 
-    if (usesLift && liftOut) {
+    if (event) {
+        const extra = stepMetres - usualStepMetres;
+        reason = "An event is on, so both routes go round the closure zone at the London Stadium. " +
+            (extra > 0 ? `The step-free way is ${formatMetres(extra)} longer than usual.` : "The step-free way is no longer than usual.");
+    } else if (usesLift && liftOut) {
         reason = "The park lift near the London Stadium is out, so the step-free way goes round it.";
     } else if (usesLift) {
         reason += " It depends on the park lift near the London Stadium.";
@@ -86,6 +88,31 @@ export function showResult({ slug, footMetres, stepMetres, usesLift, liftOut, ac
 
     // The What If switch only means something where the route uses the lift
     byId("what-if-row").hidden = !usesLift;
+}
+
+function markVenue(slug) {
+    document.querySelectorAll(".venue-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.slug === slug));
+    });
+}
+
+/**
+ * A venue inside the event closure zone: no route through it, say so instead.
+ *
+ * @param {string} slug
+ * @param {string} name
+ */
+export function showInsideClosure(slug, name) {
+    byId("result-section").hidden = false;
+    byId("guide-section").hidden = true;
+    byId("route-buttons").hidden = true;
+    byId("what-if-row").hidden = true;
+    markVenue(slug);
+    byId("result-box").className = "fare";
+    byId("result-word").textContent = "CLOSED";
+    byId("result-gap").textContent = "";
+    byId("result-reason").textContent = `${name} is inside the event closure zone today, so the twin shows no route. ` +
+        "During the event it is open to ticket holders only: follow the stewards' signed step-free route from the station.";
 }
 
 /**
