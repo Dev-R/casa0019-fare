@@ -189,6 +189,10 @@ button[aria-pressed="true"]::before {
     margin: 10px 0;
 }
 
+/* Route name on the first line, its length on the second */
+.route-button #step-length,
+.route-button #foot-length { display: block; font-weight: 600; font-size: 0.95em; white-space: nowrap; }
+
 .route-button {
     flex: 1;
 }
