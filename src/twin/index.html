@@ -63,9 +63,12 @@
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M21 3L3 10.5l7.5 2.5L13 21z"/></svg>
             <span class="locate-label">Use my location</span>
         </button>
+        <!-- On a phone this is one row of statuses you swipe across -->
+        <div id="status-scroll">
         <nav id="status-bar" aria-label="Live access summary" hidden></nav>
         <span id="machine-status" class="status-pill"><span class="lift-light lift-grey" aria-hidden="true"></span><span class="pill-name">Ticket machine</span><span class="pill-text">Waiting</span></span>
         <span id="data-status" class="badge badge-off">Station lifts (TfL): waiting</span>
+        </div>
     </header>
 
     <!-- Minimises the side panel to FARE, the route buttons, directions and AR view -->

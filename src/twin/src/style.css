@@ -341,8 +341,14 @@ button[aria-pressed="true"]::before {
 
     /* Top bar: name on the first row, the status pills in one scrolling row under it */
     #top-bar { flex-wrap: wrap; row-gap: 6px; padding: 6px 10px; }
-    #top-bar #machine-status { order: 3; }
-    #top-bar #status-bar { order: 4; flex: 1 1 0; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    /* All the statuses in one row you swipe across, faded at the edge to show there is more */
+    #top-bar #status-scroll { order: 3; display: flex; gap: 6px; flex: 1 0 100%; min-width: 0; overflow-x: auto; scrollbar-width: none;
+        -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); padding-right: 30px; }
+    #top-bar #status-scroll::-webkit-scrollbar { display: none; }
+    /* The row scrolls, so every pill can say its status in full */
+    #top-bar #status-scroll .status-pill .pill-text { display: inline; }
+    #top-bar #status-scroll .status-pill, #top-bar #status-scroll .badge { flex: none; min-height: 30px; font-size: 0.78rem; }
+    #top-bar #status-bar { flex: none; overflow: visible; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     #top-bar #status-bar .status-pill { flex: none; }
     #brand { margin-right: auto; gap: 8px; }
     #brand svg { width: 34px; height: 34px; }
@@ -362,10 +368,12 @@ button[aria-pressed="true"]::before {
 
     /* Phone button: top right of the map, clear of the sheet; its menu opens below it */
     #call-box { top: 104px; bottom: auto; right: 10px; flex-direction: column-reverse; }
-    #call-button { width: 48px; height: 48px; }
+    #call-box #call-button { width: 40px; height: 40px; border-width: 2px; }
+    #call-box #call-button svg { width: 20px; height: 20px; }
     .locate-button .locate-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     #top-bar .locate-button { padding: 0; width: 34px; justify-content: center; }
-    a.ar-fab { top: 160px; bottom: auto; right: 10px; height: 48px; padding: 0 14px 0 10px; }
+    a.ar-fab { top: 150px; bottom: auto; right: 10px; height: 36px; gap: 5px; padding: 0 10px 0 8px; border-width: 2px; font-size: 0.85rem; }
+    a.ar-fab svg { width: 18px; height: 18px; }
     a.ar-fab small { display: none; }
 
     /* Event day key: top left of the map, small, clear of the sheet */
@@ -412,6 +420,7 @@ details[open] > .access-summary::after { transform: rotate(90deg); }
 /* One row only: when space runs short the status texts shorten (full text in each pill's tooltip) */
 #status-bar { display: flex; flex-wrap: nowrap; gap: 4px; min-width: 0; flex: 0 1 auto; }
 #brand, #machine-status { flex: none; }
+#status-scroll { display: contents; }
 #status-bar .status-pill { min-width: 0; flex: 0 1 auto; }
 .status-pill .pill-name { white-space: nowrap; }
 .status-pill .pill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
