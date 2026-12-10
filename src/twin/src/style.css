@@ -115,9 +115,8 @@ h2 {
 /* Minimised panel: only FARE, the route buttons, the current direction with its buttons, and AR view */
 body.panel-hidden #info-panel { bottom: auto; max-height: calc(100% - 74px); }
 body.panel-hidden :is(#notice-text, #lifts, #start-section, #result-reason, #what-if-row, #event-what-if-row,
-    #guide-list, #locate-text, #numbers-box, #ticket-text, #credits, .ar-hint) { display: none !important; }
+    #guide-list, #locate-text, #numbers-box, #ticket-text, #credits) { display: none !important; }
 body.panel-hidden #guide-section h2 { margin-top: 10px; }
-body.panel-hidden #ar-row { margin-bottom: 0; }
 
 /* Panel fold button: on the panel's right edge, or at the left edge when folded */
 #panel-toggle { position: absolute; top: 74px; left: 358px; z-index: 4; display: flex; align-items: center; gap: 6px; min-height: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 0 8px 8px 0; background: var(--panel); color: var(--ink); font-weight: 600; font-size: 0.85rem; box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2); cursor: pointer; transition: left 0.25s ease; }
@@ -355,12 +354,13 @@ button[aria-pressed="true"]::before {
     body.panel-hidden #guide-progress { margin: 0 0 6px; font-size: 0.85rem; }
     body.panel-hidden #guide-buttons { flex-wrap: nowrap; gap: 6px; }
     body.panel-hidden #guide-buttons button { flex: 1 1 auto; padding: 6px 4px; font-size: 0.85rem; min-height: 40px; }
-    body.panel-hidden #ar-row { margin-top: 8px; }
-    body.panel-hidden .ar-button { padding: 6px 12px; }
+
 
     /* Phone button: top right of the map, clear of the sheet; its menu opens below it */
     #call-box { top: 104px; bottom: auto; right: 10px; flex-direction: column-reverse; }
     #call-button { width: 48px; height: 48px; }
+    a.ar-fab { top: 160px; bottom: auto; right: 10px; height: 48px; padding: 0 14px 0 10px; }
+    a.ar-fab small { display: none; }
 
     /* Event day key: top left of the map, small, clear of the sheet */
     body #closure-key, body.live-right #closure-key { top: 100px; bottom: auto; left: 8px; right: auto; max-width: 220px; padding: 6px 8px; font-size: 0.72rem; }
@@ -489,3 +489,11 @@ body.live-top #lifts { display: none !important; }
 #pill-menu .menu-head h2 { margin: 0; font-size: 1.05rem; white-space: nowrap; }
 #pill-menu .access-status { margin-left: auto; font-size: 0.9rem; text-align: right; }
 #pill-menu .access-rows { margin: 0; padding: 0; }
+
+/* AR view: a big button beside the phone button */
+.ar-fab { position: fixed; right: 88px; bottom: 16px; z-index: 7; display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 18px 0 14px;
+    border: 3px solid #fff; border-radius: 30px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 700; font-size: 1.05rem;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.3); }
+.ar-fab:hover, .ar-fab:focus-visible { background: var(--rail); }
+.ar-fab-text { display: flex; flex-direction: column; line-height: 1.1; }
+.ar-fab small { font-size: 0.72rem; font-weight: 500; opacity: 0.85; }

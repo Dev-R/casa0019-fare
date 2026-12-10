@@ -11,6 +11,14 @@
 </head>
 <body>
     <!-- Call buttons, bottom right: Park Mobility and Park security (numbers as in Useful numbers) -->
+    <!-- AR view: point the phone at the picture on the ticket. Beside the phone button so it is easy to find -->
+    <a id="ar-link" class="ar-fab" href="./ar.html" title="Point your phone at the picture on your ticket">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/>
+            <path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z M12 12l4.5-2.5 M12 12v5 M12 12L7.5 9.5"/>
+        </svg>
+        <span class="ar-fab-text">AR view<small>Point at your ticket</small></span>
+    </a>
     <div id="call-box">
         <div id="call-menu" hidden>
             <p class="call-title">Call</p>
@@ -116,7 +124,6 @@
             <ol id="guide-list"></ol>
         </section>
 
-        <p id="ar-row"><a id="ar-link" class="ar-button" href="./ar.html">AR view</a> <span class="ar-hint">Point your phone at the picture on your ticket.</span></p>
 
         <details id="numbers-box">
             <summary><h2>Useful numbers</h2></summary>
