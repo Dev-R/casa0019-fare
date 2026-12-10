@@ -311,6 +311,24 @@ if (LIVE_RIGHT) {
     document.body.append(side);
     document.body.classList.add("live-right");
 }
+// Preview: ?live=top drops Live access from the side panel; each top-bar pill opens its own drop-down
+const LIVE_TOP = SHOW_BAR && new URLSearchParams(location.search).get("live") === "top";
+let menuGroup = null;   // the group whose drop-down is open, if any
+if (LIVE_TOP) {
+    document.body.classList.add("live-top");
+    const menu = document.createElement("div");
+    menu.id = "pill-menu";
+    menu.hidden = true;
+    document.body.append(menu);
+    const close = () => { if (menuGroup) { menuGroup = null; render(); } };
+    document.addEventListener("click", (e) => {
+        // A pill click re-draws the bar, so its target may be gone by now: that is not an outside click
+        if (!e.target.isConnected || e.target.closest("#pill-menu, #status-bar, #map-info")) return;
+        close();
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    addEventListener("resize", () => placeMenu());
+}
 const SHORT = { stations: "Station lifts", parklifts: "Park lifts", parking: "Blue Badge parking", events: "Events", buggy: "Park Mobility buggy" };
 
 /** A row's light state for a simple green/red/grey light with its own word. */
@@ -427,6 +445,7 @@ function render() {
     hint.classList.toggle("alert", bad > 0);   // red, with a Show/Hide cue, so it asks to be opened
     if (SHOW_BAR) {
         renderBar(groups);
+        if (LIVE_TOP) renderMenu(groups);
         document.getElementById("data-status")?.setAttribute("hidden", "");   // the Stations pill says the same
     }
 }
@@ -446,6 +465,19 @@ function renderBar(groups) {
         pill.querySelector(".pill-name").textContent = SHORT[group.id] ?? group.title;
         // A short form in the bar where the panel text is long (the event name)
         pill.querySelector(".pill-text").textContent = summary.light === "red" && group.barText ? group.barText : summary.text;
+        pill.dataset.group = group.id;
+        if (LIVE_TOP) {
+            // Click once: its drop-down opens under the pill. Click again (or anywhere else): it closes.
+            pill.setAttribute("aria-expanded", String(menuGroup === group.id));
+            pill.setAttribute("aria-controls", "pill-menu");
+            pill.classList.toggle("open", menuGroup === group.id);
+            pill.addEventListener("click", () => {
+                menuGroup = menuGroup === group.id ? null : group.id;
+                render();
+            });
+            bar.append(pill);
+            continue;
+        }
         // Click once: open the panel at that section. Click again: fold that section back up.
         const box = document.getElementById("lifts-box");
         pill.addEventListener("click", () => {
@@ -464,6 +496,38 @@ function renderBar(groups) {
         });
         bar.append(pill);
     }
+}
+
+/** ?live=top: the open pill's drop-down, with the same rows the side panel had. */
+function renderMenu(groups) {
+    const menu = document.getElementById("pill-menu");
+    const group = groups.find((g) => g.id === menuGroup);
+    if (!group) { menu.hidden = true; menu.replaceChildren(); return; }
+    const summary = summarise(group);
+    menu.setAttribute("role", "region");
+    menu.setAttribute("aria-label", group.title);
+    menu.innerHTML = `<div class="menu-head"><span class="lift-light lift-${summary.light}" aria-hidden="true"></span>
+        <h2 class="access-title"></h2><span class="access-status"></span></div>`;
+    menu.querySelector(".access-title").textContent = group.title;
+    menu.querySelector(".access-status").textContent = summary.text;
+    menu.querySelector(".access-title").after(infoButton(group.id, group.title));
+    const rows = document.createElement("ul");
+    rows.className = "access-rows";
+    for (const row of group.rows) addRow(rows, row);
+    menu.append(rows);
+    menu.hidden = false;
+    placeMenu();
+}
+
+/** Line the drop-down up under its pill, kept inside the window. */
+function placeMenu() {
+    const menu = document.getElementById("pill-menu");
+    const pill = menuGroup && document.querySelector(`#status-bar [data-group="${menuGroup}"]`);
+    if (!menu || menu.hidden || !pill) return;
+    const r = pill.getBoundingClientRect();
+    const width = menu.offsetWidth;
+    menu.style.top = `${r.bottom + 10}px`;
+    menu.style.left = `${Math.max(8, Math.min(r.left, innerWidth - width - 8))}px`;
 }
 
 function addGroup(list, group) {
