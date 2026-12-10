@@ -41,6 +41,7 @@ import {
     setText
 } from "./utils/panelManager.js";
 import { createMQTTController } from "./utils/mqttController.js";
+import { initInfo } from "./utils/infoManager.js";
 import { showPark, showParkLifts, showStationLifts, stationsWithLiftOut, setEventWhatIf, eventIsOn } from "./utils/parkLiftManager.js";
 
 // The machine and the lift bridge publish under this topic.
@@ -110,6 +111,7 @@ const createScene = async () => {
 createScene().then((scene) => {
     initGuide(scene, showCurrentDirection);
     initPanel(scene);
+    initInfo(scene);
     initMQTT();
 
     // A ticket's QR code opens the twin at that venue: ?v=stadium

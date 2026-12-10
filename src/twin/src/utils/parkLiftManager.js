@@ -168,7 +168,7 @@ function showBuggyStart(scene, message) {
     const lat = message.buggy.lat ?? BUGGY_START.lat, lon = message.buggy.lon ?? BUGGY_START.lon;
     if (!buggyMarker) {
         const point = toLocal(lat, lon);
-        const texture = createSign(scene, "buggy-start", point);
+        const texture = createSign(scene, "buggy-start", point, { info: "buggy" });
         const label = createLabel(scene, "", 46);
         label.position = new Vector3(point.x, 66, point.z);
         buggyMarker = { texture, label, colour: null };
@@ -206,7 +206,7 @@ const BAY_COLOURS = {
 const bayMarkers = {};   // bay id -> { sign, texture, label, kind }
 
 /** A map sign: a square that faces the camera, on a short graphite post. */
-function createSign(scene, name, point) {
+function createSign(scene, name, point, info = null) {
     const post = CreateCylinder(`${name}Post`, { diameter: 3, height: 18 }, scene);
     post.position = new Vector3(point.x, 9, point.z);
     post.isPickable = false;
@@ -217,7 +217,9 @@ function createSign(scene, name, point) {
     const sign = CreatePlane(name, { size: 30 }, scene);
     sign.position = new Vector3(point.x, 32, point.z);
     sign.billboardMode = Mesh.BILLBOARDMODE_ALL;
-    sign.isPickable = false;
+    // A sign with info opens a pop-up on hover or tap (infoManager.js)
+    sign.isPickable = Boolean(info);
+    sign.metadata = info;
     const texture = new DynamicTexture(`${name}Tex`, { width: 128, height: 128 }, scene, true);
     texture.hasAlpha = true;
     const material = new StandardMaterial(`${name}Mat`, scene);
@@ -270,7 +272,7 @@ function showBays(scene, message) {
         let marker = bayMarkers[bay.id];
         if (!marker) {
             const point = toLocal(bay.lat, bay.lon);
-            const texture = createSign(scene, `bay-${bay.id}`, point);
+            const texture = createSign(scene, `bay-${bay.id}`, point, { info: "bay", id: bay.id });
             const label = createLabel(scene, "", 46);
             label.position = new Vector3(point.x, 66, point.z);
             marker = bayMarkers[bay.id] = { texture, label, kind: null };

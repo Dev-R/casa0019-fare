@@ -10,6 +10,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 </head>
 <body>
+    <!-- Information pop-up for map icons (infoManager.js) -->
+    <div id="map-info" role="tooltip" hidden></div>
+
     <!-- Key for the event closures on the map (closureManager.js), shown only while one is on -->
     <aside id="closure-key" aria-label="Map key: event closures" hidden>
         <p class="key-title">Event day</p>
@@ -94,8 +97,19 @@
 
         <p><a id="ar-link" class="ar-button" href="./ar.html">AR view</a> Point your phone at the picture on your ticket.</p>
 
+        <details id="numbers-box">
+            <summary><h2>Useful numbers</h2></summary>
+            <ul id="numbers-list">
+                <li><span>Emergency</span> <a href="tel:999">999</a></li>
+                <li><span>Park security</span> <a href="tel:03002012121">0300 201 2121</a></li>
+                <li><span>Park Customer Services, Park Mobility booking</span> <a href="tel:08000722110">0800 0722 110</a></li>
+                <li><span>Police, non-emergency</span> <a href="tel:101">101</a></li>
+            </ul>
+            <p class="info-source">Sources: Queen Elizabeth Olympic Park website and park map (security, Customer Services, Park Mobility). Checked December 2026; lines may have set opening hours.</p>
+        </details>
+
         <p id="ticket-text" aria-live="polite"></p>
-        <p id="credits">Map and routes © OpenStreetMap contributors. Routed with Valhalla. Map data, not a measured walk.</p>
+        <p id="credits">Map and routes © OpenStreetMap contributors. Routed with Valhalla. Map data, not a measured walk. Park facts: Queen Elizabeth Olympic Park website, London Stadium, AccessAble.</p>
     </main>
 
     <script type="module" src="/src/index.js"></script>

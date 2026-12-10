@@ -119,7 +119,8 @@ function build(scene) {
             lines.forEach((line, k) => out.roads.push(...dashedRoad(scene, `${id}-${k}`, points(line, 1.5), yellow, black)));
         }
     }
-    [...out.zone, ...out.roads].forEach((m) => { m.isPickable = false; });
+    // Hover or tap any of it for "who is affected" (infoManager.js)
+    [...out.zone, ...out.roads].forEach((m) => { m.isPickable = true; m.metadata = { info: "event" }; });
     return out;
 }
 
