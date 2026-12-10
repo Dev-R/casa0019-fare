@@ -433,8 +433,18 @@ function renderBar(groups) {
         pill.querySelector(".pill-name").textContent = SHORT[group.id] ?? group.title;
         // A short form in the bar where the panel text is long (the event name)
         pill.querySelector(".pill-text").textContent = summary.light === "red" && group.barText ? group.barText : summary.text;
+        // Click once: open the panel at that section. Click again: fold that section back up.
+        const box = document.getElementById("lifts-box");
         pill.addEventListener("click", () => {
-            document.getElementById("lifts-box").open = true;
+            // Read the state now: the section may have been opened or closed in the panel since
+            const isOpen = box.open && openGroups.has(group.id) && !document.body.classList.contains("panel-hidden");
+            if (isOpen) {
+                openGroups.delete(group.id);
+                render();
+                return;
+            }
+            if (document.body.classList.contains("panel-hidden")) document.getElementById("panel-toggle").click();
+            box.open = true;
             openGroups.add(group.id);
             render();
             document.querySelector(`[data-group="${group.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
