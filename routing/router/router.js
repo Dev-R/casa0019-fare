@@ -16,11 +16,21 @@ export function loadGraph() {
   return buildGraph(osm);
 }
 
+// Ways a pedestrian can use: real OSM exports also hold motor roads, planned paths and private ways.
+const NOT_WALKABLE = new Set(['motorway', 'motorway_link', 'trunk', 'trunk_link', 'proposed', 'construction',
+  'platform', 'raceway', 'bus_guideway', 'abandoned', 'disused']);
+function walkable(tags) {
+  if (!tags.highway || NOT_WALKABLE.has(tags.highway)) return false;
+  if (tags.foot === 'no') return false;
+  if (['private', 'no'].includes(tags.access) && !['yes', 'designated', 'permissive'].includes(tags.foot)) return false;
+  return true;
+}
+
 export function buildGraph(osmJson) {
   // osmtogeojson 3.x nests OSM tags under properties.tags; older versions flatten them.
   const tagsOf = f => f.properties.tags ?? f.properties;
-  const lines = osmtogeojson(osmJson).features
-    .filter(f => f.geometry.type === 'LineString' && tagsOf(f).highway);
+  const all = osmtogeojson(osmJson).features;
+  const lines = all.filter(f => f.geometry.type === 'LineString' && walkable(tagsOf(f)));
   const G = new Graph({ type: 'directed' });
   for (const f of lines) {
     const cs = f.geometry.coordinates;
@@ -37,12 +47,20 @@ export function buildGraph(osmJson) {
       G.mergeEdge(b, a, { ...base, zones: [], stepsIds: [], liftId: null });
     }
   }
+  // OSM lifts are usually a node where two paths at different levels meet: mark those nodes
+  for (const f of all) {
+    if (f.geometry.type !== 'Point' || tagsOf(f).highway !== 'elevator') continue;
+    const key = f.geometry.coordinates.join(',');
+    if (G.hasNode(key)) G.setNodeAttribute(key, 'elevator', true);
+  }
   return G;
 }
 
+// Nearest node that is not only on steps, so a place or lift end never starts mid-staircase.
 export function nearestNode(G, [lon, lat]) {
   let best = null, bestD = Infinity;
   G.forEachNode((n, a) => {
+    if (!G.someOutEdge(n, (e, ea) => ea.highway !== 'steps')) return;
     const d = turf.distance([lon, lat], [a.lon, a.lat]);
     if (d < bestD) { bestD = d; best = n; }
   });
@@ -74,6 +92,20 @@ export function attachFeatures(G, park) {
         if (a.highway === 'elevator' && a.line &&
             turf.pointToLineDistance(f, a.line, { units: 'meters' }) <= C.LIFT_SNAP_M) { a.liftId = id; n++; }
       });
+      if (!n) {
+        // An OSM elevator node near the park lift: every path through it uses the lift
+        let node = null, best = C.LIFT_SNAP_M;
+        G.forEachNode((k, na) => {
+          if (!na.elevator) return;
+          const d = turf.distance(f, [na.lon, na.lat], { units: 'meters' });
+          if (d <= best) { best = d; node = k; }
+        });
+        if (node) {
+          G.forEachEdge(node, (e, a) => { a.liftId = id; a.liftShare = 0.5; n++; });
+          qa.push({ id, kind, matched: n, note: `OSM elevator node ${Math.round(best)} m away` });
+          continue;
+        }
+      }
       if (!n && C.LIFT_LINKS[id]) {
         const [top, bottom] = C.LIFT_LINKS[id].map(p => nearestNode(G, p));
         if (top !== bottom) {

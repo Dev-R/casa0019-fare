@@ -35,6 +35,7 @@ const COLOR_LIFT_OUT = new Color3(0.75, 0.1, 0.1);
 let venueMeshes = {};
 let liftMesh = null;
 let liftLabel = null;
+let liftName = "Lift";      // short name on the map tag, from routes.json lift.label
 
 /**
  * Create the ground with a street map drawn on it.
@@ -222,7 +223,8 @@ export function createLift(scene, lift) {
     material.disableLighting = true;
     liftMesh.material = material;
 
-    liftLabel = createLabel(scene, "Lift: working", 55);
+    liftName = lift.label ?? "Lift";
+    liftLabel = createLabel(scene, `${liftName}: working`, 55);
     liftLabel.position = new Vector3(point.x, 60, point.z);
 
     return liftMesh;
@@ -243,7 +245,7 @@ export function setLiftOut(out) {
 
     setLabelText(
         liftLabel,
-        out ? "Lift: OUT" : "Lift: working",
+        out ? `${liftName}: OUT` : `${liftName}: working`,
         out ? "rgba(176, 20, 20, 0.95)" : "rgba(0, 108, 104, 0.95)"
     );
 }
