@@ -364,3 +364,11 @@ details[open] > .access-summary::after { transform: rotate(90deg); }
 #lifts-summary::after { content: "\25B8"; opacity: 0.8; font-size: 1.1em; transition: transform 0.15s; }
 #lifts-box[open] > #lifts-summary::after { transform: rotate(90deg); }
 #lifts-summary:focus-visible { outline: 3px solid var(--rail); outline-offset: 2px; }
+
+/* Event closure key, bottom right over the map */
+#closure-key { position: fixed; right: 16px; bottom: 16px; z-index: 5; max-width: 290px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); font-size: 0.85em; color: var(--ink); }
+#closure-key p { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+#closure-key .key-title { font-weight: 700; margin-top: 0; }
+#closure-key [hidden] { display: none; }
+.key-hatch { flex: none; width: 30px; height: 20px; border: 2px solid #141416; background: repeating-linear-gradient(-45deg, #141416 0 4px, #fac800 4px 10px); }
+.key-dash { flex: none; width: 30px; height: 6px; background: repeating-linear-gradient(90deg, #141416 0 7px, #fac800 7px 14px); }
