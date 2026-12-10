@@ -2,7 +2,9 @@
 // and park lifts (Dabo, via <ROOT>/parklifts from routing/router/live.js). Each row: name, location,
 // type, and the last known status (green = working, red = not working) with the time reported.
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
-import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
+import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder";
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
+import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
@@ -141,15 +143,41 @@ function showBuggyStart(scene, message) {
     setLabelText(buggyMarker.label, `Buggy start: ${word}${next} ${clock(message.t)}`, state.label);
 }
 
-// Blue badge bays on the map: a blue square post per car park (square, so it never reads as a
-// lift post) with its free spaces and report time. Red when full or closed; graphite when it is
-// shut as expected (the stadium car park outside West Ham match days).
+// Blue badge bays on the map: a square sign per car park with a white wheelchair symbol, like a
+// Blue Badge, on a short post, and a label with free spaces and report time. Blue when there is
+// space; red when full or closed; graphite when shut as expected (the stadium car park outside
+// West Ham match days).
 const BAY_COLOURS = {
-    free: { mesh: new Color3(0.11, 0.36, 0.71), label: "rgba(29, 91, 181, 0.95)" },
-    none: { mesh: new Color3(0.8, 0.1, 0.1), label: "rgba(176, 20, 20, 0.95)" },
-    shut: { mesh: new Color3(0.3, 0.3, 0.32), label: "rgba(31, 32, 35, 0.92)" }
+    free: { sign: "#1d5bb5", label: "rgba(29, 91, 181, 0.95)" },
+    none: { sign: "#b01414", label: "rgba(176, 20, 20, 0.95)" },
+    shut: { sign: "#3a3b3e", label: "rgba(31, 32, 35, 0.92)" }
 };
-const bayMarkers = {};   // bay id -> { mesh, label }
+const bayMarkers = {};   // bay id -> { sign, texture, label, kind }
+
+/** Draw the sign: rounded square in the state colour with a white wheelchair user (own drawing). */
+function drawBaySign(texture, colour) {
+    const ctx = texture.getContext();
+    const s = 128;
+    ctx.clearRect(0, 0, s, s);
+    ctx.fillStyle = colour;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.roundRect(4, 4, s - 8, s - 8, 18);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.lineWidth = 9;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.arc(64, 26, 9, 0, Math.PI * 2); ctx.fill();            // head
+    ctx.beginPath(); ctx.moveTo(62, 42); ctx.lineTo(60, 72); ctx.lineTo(84, 72); // back and seat
+    ctx.lineTo(94, 98); ctx.stroke();                                            // leg
+    ctx.beginPath(); ctx.moveTo(61, 54); ctx.lineTo(80, 54); ctx.stroke();       // arm
+    ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(56, 86, 22, -0.2 * Math.PI, 1.35 * Math.PI); ctx.stroke(); // wheel
+    texture.update();
+}
 
 function showBays(scene, message) {
     if (!scene) return;
@@ -159,20 +187,35 @@ function showBays(scene, message) {
         let marker = bayMarkers[bay.id];
         if (!marker) {
             const point = toLocal(bay.lat, bay.lon);
-            const mesh = CreateBox(`bay-${bay.id}`, { width: 20, depth: 20, height: 26 }, scene);
-            mesh.position = new Vector3(point.x, 13, point.z);
-            mesh.isPickable = false;
-            mesh.material = new StandardMaterial(`bayMat-${bay.id}`, scene);
-            mesh.material.disableLighting = true;
+            const post = CreateCylinder(`bayPost-${bay.id}`, { diameter: 3, height: 18 }, scene);
+            post.position = new Vector3(point.x, 9, point.z);
+            post.isPickable = false;
+            post.material = new StandardMaterial(`bayPostMat-${bay.id}`, scene);
+            post.material.disableLighting = true;
+            post.material.emissiveColor = new Color3(0.12, 0.13, 0.14);
+
+            const sign = CreatePlane(`bay-${bay.id}`, { size: 30 }, scene);
+            sign.position = new Vector3(point.x, 32, point.z);
+            sign.billboardMode = Mesh.BILLBOARDMODE_ALL;
+            sign.isPickable = false;
+            const texture = new DynamicTexture(`baySign-${bay.id}`, { width: 128, height: 128 }, scene, true);
+            texture.hasAlpha = true;
+            const material = new StandardMaterial(`bayMat-${bay.id}`, scene);
+            material.diffuseTexture = texture;
+            material.emissiveColor = Color3.White();
+            material.disableLighting = true;
+            material.backFaceCulling = false;
+            material.useAlphaFromDiffuseTexture = true;
+            sign.material = material;
+
             const label = createLabel(scene, "", 46);
-            label.position = new Vector3(point.x, 56, point.z);
-            marker = bayMarkers[bay.id] = { mesh, label };
+            label.position = new Vector3(point.x, 66, point.z);
+            marker = bayMarkers[bay.id] = { sign, texture, label, kind: null };
         }
         const open = bay.status === "open";
         const kind = open && bay.free > 0 ? "free" : bay.status === "closed_match_days_only" ? "shut" : "none";
         const word = open ? `${bay.free} of ${bay.capacity}${bay.plus ? "+" : ""} free` : reason[bay.status] ?? "closed";
-        marker.mesh.material.diffuseColor = BAY_COLOURS[kind].mesh;
-        marker.mesh.material.emissiveColor = BAY_COLOURS[kind].mesh;
+        if (marker.kind !== kind) { drawBaySign(marker.texture, BAY_COLOURS[kind].sign); marker.kind = kind; }
         setLabelText(marker.label, `Blue badge: ${word} ${clock(message.t)}`, BAY_COLOURS[kind].label);
     }
 }

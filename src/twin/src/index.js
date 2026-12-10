@@ -36,6 +36,7 @@ import {
     showDirections,
     showCurrentDirection,
     setBadge,
+    setPill,
     setText
 } from "./utils/panelManager.js";
 import { createMQTTController } from "./utils/mqttController.js";
@@ -316,7 +317,7 @@ function initMQTT() {
         undefined,
         {
             onDisconnect: () => {
-                setBadge("machine-status", "Ticket machine: no connection", false);
+                setPill("machine-status", "Ticket machine", "No connection", "grey");
                 setBadge("data-status", "Station lifts (TfL): no connection", false);
             }
         }
@@ -387,7 +388,7 @@ function onPark(name, payload) {
 function onMachineOnline(payload) {
     const online = payload === "1";
 
-    setBadge("machine-status", online ? "Ticket machine: online" : "Ticket machine: offline", online);
+    setPill("machine-status", "Ticket machine", online ? "Online" : "Offline", online ? "green" : "red");
 }
 
 /**

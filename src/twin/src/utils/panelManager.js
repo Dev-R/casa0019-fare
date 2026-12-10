@@ -164,6 +164,24 @@ export function setBadge(id, text, good) {
 }
 
 /**
+ * A top-bar status pill (same style as the Live access pills): light, name and status.
+ *
+ * @param {string} id
+ * @param {string} name
+ * @param {string} text
+ * @param {"green"|"red"|"grey"} light
+ */
+export function setPill(id, name, text, light) {
+    const pill = byId(id);
+
+    pill.className = "status-pill";
+    pill.title = `${name}: ${text}`;
+    pill.innerHTML = `<span class="lift-light lift-${light}" aria-hidden="true"></span><span class="pill-name"></span><span class="pill-text"></span>`;
+    pill.querySelector(".pill-name").textContent = name;
+    pill.querySelector(".pill-text").textContent = text;
+}
+
+/**
  * Set a line of plain text in the panel.
  */
 export function setText(id, text) {
