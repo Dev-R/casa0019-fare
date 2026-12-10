@@ -408,7 +408,7 @@ details[open] > .access-summary::after { transform: rotate(90deg); }
 .key-dash { flex: none; width: 30px; height: 6px; background: repeating-linear-gradient(90deg, #141416 0 7px, #fac800 7px 14px); }
 
 /* Information pop-up on map icons */
-#map-info { position: fixed; z-index: 6; max-width: 340px; padding: 10px 14px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-left: 5px solid var(--blue); border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); font-size: 0.85em; line-height: 1.35; }
+#map-info { position: fixed; z-index: 30;   /* above the top-bar drop-downs */  max-width: 340px; padding: 10px 14px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-left: 5px solid var(--blue); border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); font-size: 0.85em; line-height: 1.35; }
 #map-info h3 { margin: 0 0 6px; font-size: 1.05em; }
 #map-info p { margin: 4px 0; }
 .info-source { color: var(--grey); font-size: 0.9em; }
