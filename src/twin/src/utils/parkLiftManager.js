@@ -190,9 +190,9 @@ const BUGGY_TEXT = {
 // the rows. Groups the user opened stay open when new data arrives.
 const openGroups = new Set();
 
-// Preview (?bar=1): the same summaries as pills in the top bar; a pill opens its section
-const SHOW_BAR = new URLSearchParams(location.search).get("bar") === "1";
-const SHORT = { stations: "Stations", parklifts: "Park lifts", parking: "Blue badge", events: "Events", buggy: "Buggy" };
+// The same summaries as pills in the top bar; a pill opens its section. ?bar=0 turns them off.
+const SHOW_BAR = new URLSearchParams(location.search).get("bar") !== "0";
+const SHORT = { stations: "Station lifts", parklifts: "Park lifts", parking: "Blue Badge parking", events: "Events", buggy: "Park Mobility buggy" };
 
 /** A row's light state for a simple green/red/grey light with its own word. */
 const light = (name, word) => ({ ...STATES.in_service, light: name, word });
@@ -228,7 +228,7 @@ function parkLiftGroup() {
 
 /** Blue badge bays (simulated): free bays per car park. */
 function parkingGroup() {
-    if (!park) return { id: "parking", title: "Blue badge parking", rows: [] };
+    if (!park) return { id: "parking", title: "Blue Badge parking", rows: [] };
     const when = `at ${clock(park.t)}`;
     const reason = { closed_event: "Closed (event day)", closed_match_days_only: "West Ham match days only" };
     const rows = (park.bluebadge ?? []).map((bay) => {
@@ -240,7 +240,7 @@ function parkingGroup() {
             type: "Blue badge parking (simulated)", when, ignore: expected };
     });
     const free = (park.bluebadge ?? []).filter((b) => b.status === "open").reduce((n, b) => n + b.free, 0);
-    return { id: "parking", title: "Blue badge parking", rows, unit: ["car park", "car parks"], problem: "full or closed",
+    return { id: "parking", title: "Blue Badge parking", rows, unit: ["car park", "car parks"], problem: "full or closed",
         okText: `${free} bays free` };
 }
 
