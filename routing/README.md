@@ -106,8 +106,9 @@ Remove-Item scenario.txt                   # back to random simulation
 
 ## 6. Use real OSM paths (strongly recommended before the showcase)
 
-Out of the box the router uses `data\demo_osm.json`, a rough hand-built schematic of the park.
-For real paths: open https://overpass-turbo.eu/, run
+`data\osm_park.json` holds the real paths (OpenStreetMap highway ways for the park bbox, read
+2026-12-10 from the OSM API) and the router uses it; `data\demo_osm.json` is only the fallback.
+OSM lift nodes next to a park lift are routed as that lift. To refresh the paths: open https://overpass-turbo.eu/, run
 
 ```
 [out:json][timeout:60];
@@ -123,7 +124,6 @@ automatically. Then run `node table.js --qa` and check:
 - steps with `matched 0` are reported, not guessed
 - `PLACES` in `config.js` are approximate entrances; adjust if a place snaps to the wrong path
 
-Not tested: the real Overpass download (blocked from the test machine); everything else was run.
 
 ## 7. Moving to mqtt.cetools.org
 
