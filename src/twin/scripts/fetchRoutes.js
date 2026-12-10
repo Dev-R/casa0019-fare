@@ -27,7 +27,8 @@ const OSM_API = "https://api.openstreetmap.org/api/0.6";
 const HEADERS = { "User-Agent": "FareFairTwin/1.0 (UCL CASA0019 student project)" };
 
 const START = { name: "Pudding Mill Lane entrance", lat: 51.5343, lon: -0.0136 };
-const LIFT = { id: "osm:7756218340", name: "park lift near the London Stadium", lat: 51.5370537, lon: -0.0171151 };
+// label: the lift's short name on the map tag (LIFT-STADIUM in routing/data/park.geojson)
+const LIFT = { id: "osm:7756218340", name: "park lift near the London Stadium", label: "Bridge 4 lift", lat: 51.5370537, lon: -0.0171151 };
 
 // Destination = the venue's mapped main entrance where OSM has one
 const VENUES = {
