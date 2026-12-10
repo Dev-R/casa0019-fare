@@ -2,6 +2,7 @@
 // and park lifts (Dabo, via <ROOT>/parklifts from routing/router/live.js). Each row: name, location,
 // type, and the last known status (green = working, red = not working) with the time reported.
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
+import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
@@ -108,6 +109,43 @@ export function showPark(scene, message) {
     if (!message?.lifts) return;
     park = message;
     showParkLifts(scene, { t: message.t, lifts: message.lifts });
+    showBays(scene, message);
+}
+
+// Blue badge bays on the map: a blue square post per car park (square, so it never reads as a
+// lift post) with its free spaces and report time. Red when full or closed; graphite when it is
+// shut as expected (the stadium car park outside West Ham match days).
+const BAY_COLOURS = {
+    free: { mesh: new Color3(0.11, 0.36, 0.71), label: "rgba(29, 91, 181, 0.95)" },
+    none: { mesh: new Color3(0.8, 0.1, 0.1), label: "rgba(176, 20, 20, 0.95)" },
+    shut: { mesh: new Color3(0.3, 0.3, 0.32), label: "rgba(31, 32, 35, 0.92)" }
+};
+const bayMarkers = {};   // bay id -> { mesh, label }
+
+function showBays(scene, message) {
+    if (!scene) return;
+    const reason = { closed_event: "closed (event day)", closed_match_days_only: "match days only" };
+    for (const bay of message.bluebadge ?? []) {
+        if (!Number.isFinite(bay.lat)) continue;
+        let marker = bayMarkers[bay.id];
+        if (!marker) {
+            const point = toLocal(bay.lat, bay.lon);
+            const mesh = CreateBox(`bay-${bay.id}`, { width: 20, depth: 20, height: 26 }, scene);
+            mesh.position = new Vector3(point.x, 13, point.z);
+            mesh.isPickable = false;
+            mesh.material = new StandardMaterial(`bayMat-${bay.id}`, scene);
+            mesh.material.disableLighting = true;
+            const label = createLabel(scene, "", 46);
+            label.position = new Vector3(point.x, 56, point.z);
+            marker = bayMarkers[bay.id] = { mesh, label };
+        }
+        const open = bay.status === "open";
+        const kind = open && bay.free > 0 ? "free" : bay.status === "closed_match_days_only" ? "shut" : "none";
+        const word = open ? `${bay.free} of ${bay.capacity}${bay.plus ? "+" : ""} free` : reason[bay.status] ?? "closed";
+        marker.mesh.material.diffuseColor = BAY_COLOURS[kind].mesh;
+        marker.mesh.material.emissiveColor = BAY_COLOURS[kind].mesh;
+        setLabelText(marker.label, `Blue badge: ${word} ${clock(message.t)}`, BAY_COLOURS[kind].label);
+    }
 }
 
 const BUGGY_TEXT = {
@@ -122,6 +160,10 @@ const BUGGY_TEXT = {
 // (green: nothing wrong, red: something needs attention, grey: no report yet); opening it shows
 // the rows. Groups the user opened stay open when new data arrives.
 const openGroups = new Set();
+
+// Preview (?bar=1): the same summaries as pills in the top bar; a pill opens its section
+const SHOW_BAR = new URLSearchParams(location.search).get("bar") === "1";
+const SHORT = { stations: "Stations", parklifts: "Park lifts", parking: "Blue badge", events: "Events", buggy: "Buggy" };
 
 /** A row's light state for a simple green/red/grey light with its own word. */
 const light = (name, word) => ({ ...STATES.in_service, light: name, word });
@@ -219,9 +261,35 @@ function render() {
     document.getElementById("lifts").hidden = false;
     list.replaceChildren();
 
-    for (const group of [stationGroup(), parkLiftGroup(), parkingGroup(), eventGroup(), buggyGroup()]) {
-        if (!group.rows.length && group.id !== "stations") continue;   // no park data yet: no empty sections
-        addGroup(list, group);
+    const groups = [stationGroup(), parkLiftGroup(), parkingGroup(), eventGroup(), buggyGroup()]
+        .filter((group) => group.rows.length || group.id === "stations");   // no park data yet: no empty sections
+    for (const group of groups) addGroup(list, group);
+    if (SHOW_BAR) {
+        renderBar(groups);
+        document.getElementById("data-status")?.setAttribute("hidden", "");   // the Stations pill says the same
+    }
+}
+
+function renderBar(groups) {
+    const bar = document.getElementById("status-bar");
+    if (!bar) return;
+    bar.hidden = false;
+    bar.replaceChildren();
+    for (const group of groups) {
+        const summary = summarise(group);
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "status-pill";
+        pill.title = `${group.title}: ${summary.text}`;
+        pill.innerHTML = `<span class="lift-light lift-${summary.light}" aria-hidden="true"></span><span class="pill-name"></span><span class="pill-text"></span>`;
+        pill.querySelector(".pill-name").textContent = SHORT[group.id] ?? group.title;
+        pill.querySelector(".pill-text").textContent = summary.text;
+        pill.addEventListener("click", () => {
+            openGroups.add(group.id);
+            render();
+            document.querySelector(`[data-group="${group.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        bar.append(pill);
     }
 }
 
@@ -229,6 +297,7 @@ function addGroup(list, group) {
     const summary = summarise(group);
     const item = document.createElement("li");
     item.className = "access-group";
+    item.dataset.group = group.id;
 
     const details = document.createElement("details");
     details.open = openGroups.has(group.id);
