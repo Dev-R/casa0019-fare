@@ -282,12 +282,12 @@ function initPanel(scene) {
         update();
     });
 
-    // Fold the side panel away; the map then resizes to the whole window
+    // Minimise the side panel to the essentials: FARE, route buttons, directions, AR view
     const toggle = document.getElementById("panel-toggle");
     toggle.addEventListener("click", () => {
         const hidden = document.body.classList.toggle("panel-hidden");
         toggle.setAttribute("aria-expanded", String(!hidden));
-        toggle.querySelector(".toggle-text").textContent = hidden ? "Show panel" : "Hide panel";
+        toggle.querySelector(".toggle-text").textContent = hidden ? "Show all" : "Minimise panel";
         toggle.querySelector(".toggle-arrow").textContent = hidden ? "\u25B6" : "\u25C0";
     });
 

@@ -112,13 +112,17 @@ h2 {
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
 }
 
-#info-panel { transition: transform 0.25s ease; }
-body.panel-hidden #info-panel { transform: translateX(calc(-100% - 24px)); visibility: hidden; transition: transform 0.25s ease, visibility 0s 0.25s; }
+/* Minimised panel: only FARE, the route buttons, the current direction with its buttons, and AR view */
+body.panel-hidden #info-panel { bottom: auto; max-height: calc(100% - 74px); }
+body.panel-hidden :is(#notice-text, #lifts, #start-section, #result-reason, #what-if-row, #event-what-if-row,
+    #guide-list, #locate-text, #numbers-box, #ticket-text, #credits, .ar-hint) { display: none !important; }
+body.panel-hidden #guide-section h2 { margin-top: 10px; }
+body.panel-hidden #ar-row { margin-bottom: 0; }
 
 /* Panel fold button: on the panel's right edge, or at the left edge when folded */
 #panel-toggle { position: absolute; top: 74px; left: 358px; z-index: 4; display: flex; align-items: center; gap: 6px; min-height: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 0 8px 8px 0; background: var(--panel); color: var(--ink); font-weight: 600; font-size: 0.85rem; box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2); cursor: pointer; transition: left 0.25s ease; }
 #panel-toggle .toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-body.panel-hidden #panel-toggle { left: 0; padding: 10px 14px; }
+body.panel-hidden #panel-toggle { padding: 8px 12px; }
 body.panel-hidden #panel-toggle .toggle-text { position: static; width: auto; height: auto; clip: auto; }
 #panel-toggle:focus-visible { outline: 3px solid var(--rail); outline-offset: 2px; }
 
@@ -321,9 +325,9 @@ button[aria-pressed="true"]::before {
         border-radius: 14px 14px 0 0;
     }
 
-    body.panel-hidden #info-panel { transform: translateY(calc(100% + 24px)); }
+    body.panel-hidden #info-panel { top: auto; bottom: 0; }
     #panel-toggle { top: auto; bottom: calc(46% + 6px); left: 12px; border-radius: 8px; }
-    body.panel-hidden #panel-toggle { bottom: 12px; left: 12px; border-radius: 8px; }
+    body.panel-hidden #panel-toggle { display: none; }
 
     #top-bar h1 {
         font-size: 1.05rem;

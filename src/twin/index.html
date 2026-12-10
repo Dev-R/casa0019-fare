@@ -55,9 +55,9 @@
         <span id="data-status" class="badge badge-off">Station lifts (TfL): waiting</span>
     </header>
 
-    <!-- Folds the side panel away to give the map the whole screen -->
+    <!-- Minimises the side panel to FARE, the route buttons, directions and AR view -->
     <button id="panel-toggle" type="button" aria-controls="info-panel" aria-expanded="true">
-        <span class="toggle-arrow" aria-hidden="true">&#9664;</span><span class="toggle-text">Hide panel</span>
+        <span class="toggle-arrow" aria-hidden="true">&#9664;</span><span class="toggle-text">Minimise panel</span>
     </button>
 
     <main id="info-panel">
@@ -116,7 +116,7 @@
             <ol id="guide-list"></ol>
         </section>
 
-        <p><a id="ar-link" class="ar-button" href="./ar.html">AR view</a> Point your phone at the picture on your ticket.</p>
+        <p id="ar-row"><a id="ar-link" class="ar-button" href="./ar.html">AR view</a> <span class="ar-hint">Point your phone at the picture on your ticket.</span></p>
 
         <details id="numbers-box">
             <summary><h2>Useful numbers</h2></summary>
