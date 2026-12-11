@@ -3,10 +3,10 @@
 Tested end to end on 10 Dec 2026: Dabo (with this add-on) -> local MQTT broker -> `router/live.js`.
 Switching `scenario.txt` to `liftsdown` raised the step-free time and left the standard time unchanged.
 
-## What goes where (copy into `casa0019-fare\routing\`)
+## What goes where (copy into `casa0019-fare\src\routing\`)
 
 ```
-routing\
+src\routing\
   data\        park.geojson, scenarios.json, demo_osm.json (+ osm_park.json once you download it)
   dabo-addon\  fairfares_generators.py, make_dabo_template.py, install_addon.py   (Python, for Dabo)
   router\      config.js, router.js, table.js, live.js, package.json              (JavaScript)
@@ -16,7 +16,7 @@ routing\
 ## 1. Install the Dabo add-on (once)
 
 ```powershell
-cd routing\dabo-addon
+cd src\routing\dabo-addon
 python install_addon.py ..\dabo\dabo
 ```
 
@@ -24,7 +24,7 @@ This copies the add-on into Dabo, adds a two-line hook to `data_generator.py` (b
 and writes a `device_template.json` with 31 devices, one per GeoJSON feature (7 lifts, 1 event zone,
 12 road closures, 11 flood zones). Your old template is kept as `device_template.json.bak`.
 
-Then edit `routing\dabo\dabo\.env` so this line reads:
+Then edit `src\routing\dabo\dabo\.env` so this line reads:
 
 ```
 MQTT_TOPIC=student/CASA0019/fare-fair/conditions
@@ -33,7 +33,7 @@ MQTT_TOPIC=student/CASA0019/fare-fair/conditions
 ## 2. Install the router (once)
 
 ```powershell
-cd routing\router
+cd src\routing\router
 npm install
 python -m pip install --user paho-mqtt python-dotenv   # Dabo's own dependencies
 ```
@@ -45,7 +45,7 @@ on files OneDrive hasn't downloaded yet.
 ## 3. Check it offline (no broker needed)
 
 ```powershell
-cd routing\router
+cd src\routing\router
 node table.js --qa
 ```
 
@@ -56,9 +56,9 @@ and writes `impact.csv` and `qa.csv`. Use `impact.csv` for the report chart.
 
 | Window | Folder | Command |
 | --- | --- | --- |
-| 1 | `routing\router` | `node broker.js` (or `mosquitto -v` if installed) |
-| 2 | `routing\dabo\dabo` | `python main.py` |
-| 3 | `routing\router` | `node live.js` |
+| 1 | `src\routing\router` | `node broker.js` (or `mosquitto -v` if installed) |
+| 2 | `src\routing\dabo\dabo` | `python main.py` |
+| 3 | `src\routing\router` | `node live.js` |
 
 Watch in MQTT Explorer (`localhost:1883`) under `student/CASA0019/fare-fair/`:
 
@@ -97,7 +97,7 @@ Open `https://localhost:5173/?broker=localhost` (accept the certificate warning)
 
 ## 5. Force a scenario for the demo
 
-In `routing\dabo\dabo`, while Dabo runs:
+In `src\routing\dabo\dabo`, while Dabo runs:
 
 ```powershell
 "liftsdown" | Set-Content scenario.txt     # also: matchday, flood, worstcase, liftunknown, normal
@@ -117,7 +117,7 @@ way["highway"](51.533,-0.030,51.556,-0.002);
 out body;
 ```
 
-then Export -> raw OSM data, and save it as `routing\data\osm_park.json`. The router picks it up
+then Export -> raw OSM data, and save it as `src\routing\data\osm_park.json`. The router picks it up
 automatically. Then run `node table.js --qa` and check:
 - lifts: if an OSM elevator is found it is used; otherwise check `LIFT_LINKS` in `config.js`
   (top/bottom points of each virtual lift) against the map

@@ -2,7 +2,7 @@
 // sign or a Blue Badge sign to read who is affected, how Park Mobility works, or that car park's
 // details. Each pop-up names its sources. A mesh opts in with metadata.info:
 // "event", "buggy" or "bay" (with metadata.id = the car park id, e.g. "BB-06").
-// Facts: public/data/parkinfo.json (from routing/data/park.geojson) plus the texts below, written
+// Facts: public/data/parkinfo.json (from src/routing/data/park.geojson) plus the texts below, written
 // from the park's own pages; checked December 2026.
 import { PointerEventTypes } from "@babylonjs/core/Events/pointerEvents";
 

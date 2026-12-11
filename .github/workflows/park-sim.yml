@@ -1,6 +1,6 @@
-# Runs the park simulator once every 15 minutes: steps the synthetic park conditions (lifts,
+# Runs the park simulator once every 2 hours: steps the synthetic park conditions (lifts,
 # blue badge bays, Park Mobility buggy, event closures) on from the last retained message and
-# publishes the new one to the MQTT broker, then runs the router once on it (routing/router/online.js)
+# publishes the new one to the MQTT broker, then runs the router once on it (src/routing/router/online.js)
 # so routes, gauges, per-feature conditions and park lifts are on the same broker. No hosting needed.
 # "Run workflow" by hand to force a demo scenario for a few hours.
 # Needs repository secrets MQTT_USER and MQTT_PASS (the same ones the lift bridge uses).
@@ -8,8 +8,9 @@ name: Park simulator
 
 on:
   schedule:
-    # Every 15 minutes, off the hour (GitHub may start scheduled runs a few minutes late)
-    - cron: "4,19,34,49 * * * *"
+    # Every 2 hours, at 47 minutes past odd hours (UTC), clear of the lift bridge at :17 on even
+    # hours. It is a demo, so few runs; the simulator catches up on the time in between.
+    - cron: "47 1-23/2 * * *"
   workflow_dispatch:
     inputs:
       scenario:
@@ -43,12 +44,12 @@ jobs:
           cache: npm
           cache-dependency-path: |
             src/sim/package-lock.json
-            routing/router/package-lock.json
+            src/routing/router/package-lock.json
 
       - name: Install the simulator's and router's packages
         run: |
           npm ci --prefix src/sim
-          npm ci --prefix routing/router
+          npm ci --prefix src/routing/router
 
       - name: Step the park conditions once
         working-directory: src/sim
@@ -65,7 +66,7 @@ jobs:
           fi
 
       - name: Publish routes, gauges and conditions from the new park state
-        working-directory: routing/router
+        working-directory: src/routing/router
         env:
           MQTT_USER: ${{ secrets.MQTT_USER }}
           MQTT_PASS: ${{ secrets.MQTT_PASS }}

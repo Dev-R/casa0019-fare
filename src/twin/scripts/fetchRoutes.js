@@ -11,7 +11,7 @@
  *   where the step-free route uses the park lift, the wheelchair route with
  *   that lift excluded ("nolift").
  * - Event days: the same routes with the event closure zone around the London
- *   Stadium (EVENT-ZONE-01 in routing/data/park.geojson) excluded ("event").
+ *   Stadium (EVENT-ZONE-01 in src/routing/data/park.geojson) excluded ("event").
  *   A venue inside the zone gets { inside: true } instead: no route through it.
  * - Reads each venue's building outline from the OpenStreetMap API, so the
  *   twin can draw it in 3D.
@@ -32,7 +32,7 @@ const OSM_API = "https://api.openstreetmap.org/api/0.6";
 const HEADERS = { "User-Agent": "FareFairTwin/1.0 (UCL CASA0019 student project)" };
 
 const START = { name: "Pudding Mill Lane entrance", lat: 51.5343, lon: -0.0136 };
-// label: the lift's short name on the map tag (LIFT-STADIUM in routing/data/park.geojson)
+// label: the lift's short name on the map tag (LIFT-STADIUM in src/routing/data/park.geojson)
 const LIFT = { id: "osm:7756218340", name: "park lift near the London Stadium", label: "Bridge 4 lift", lat: 51.5370537, lon: -0.0171151 };
 
 // Destination = the venue's mapped main entrance where OSM has one
@@ -48,7 +48,7 @@ const MANEUVER_LIFT = 39;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // The event closure zone as a [lon, lat] ring, the form Valhalla's exclude_polygons takes
-const PARK = JSON.parse(fs.readFileSync(path.join(here, "..", "..", "..", "routing", "data", "park.geojson"), "utf8"));
+const PARK = JSON.parse(fs.readFileSync(path.join(here, "..", "..", "routing", "data", "park.geojson"), "utf8"));
 const EVENT_ZONE = PARK.features.find(f => f.properties.id === "EVENT-ZONE-01").geometry.coordinates[0];
 
 /** Is the point inside the ring? (ray casting) */

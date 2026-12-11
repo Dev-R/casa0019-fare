@@ -93,6 +93,8 @@ supply, not the board's 5V pin, with all grounds joined.
 | [`src/fare_machine`](src/fare_machine) | Machine firmware (Arduino)              |
 | [`src/bridge`](src/bridge)             | Lift bridge (Node)                      |
 | [`src/twin`](src/twin)                 | Digital twin and AR view (Babylon.js)   |
+| [`src/sim`](src/sim)                   | Park simulator (Node): synthetic park conditions |
+| [`src/routing`](src/routing)           | Park routing engine and park data       |
 | [`docs`](docs)                         | Leaflet page and built twin (GitHub Pages) |
 
 ### Setting it up

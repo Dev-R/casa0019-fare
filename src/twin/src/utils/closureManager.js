@@ -4,7 +4,7 @@
 //   hatching with a black edge;
 // - roads closed to vehicles (walking and wheeling still allowed): yellow and black dashed lines.
 // A small key on the map explains both. Everything is hidden when nothing is closed.
-// Shapes: public/data/closures.json, cut from routing/data/park.geojson (roads snapped to OSM).
+// Shapes: public/data/closures.json, cut from src/routing/data/park.geojson (roads snapped to OSM).
 import { CreatePolygon } from "@babylonjs/core/Meshes/Builders/polygonBuilder";
 import { CreateTube } from "@babylonjs/core/Meshes/Builders/tubeBuilder";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";

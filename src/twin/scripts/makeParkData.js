@@ -1,7 +1,7 @@
 /**
  * makeParkData.js
  *
- * Builds the two small park files the twin loads, from routing/data/park.geojson:
+ * Builds the two small park files the twin loads, from src/routing/data/park.geojson:
  * - public/data/closures.json: the event closure zone and the roads closed to vehicles
  *   (drawn by src/utils/closureManager.js);
  * - public/data/parkinfo.json: Blue Badge car park details, the event closure notes and the
@@ -15,14 +15,14 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const park = JSON.parse(fs.readFileSync(path.join(here, "..", "..", "..", "routing", "data", "park.geojson"), "utf8"));
+const park = JSON.parse(fs.readFileSync(path.join(here, "..", "..", "routing", "data", "park.geojson"), "utf8"));
 const out = (name, data) => {
     const file = path.join(here, "..", "public", "data", name);
     fs.writeFileSync(file, JSON.stringify(data) + "\n");
     console.log(`[park data] wrote ${file}`);
 };
 const of = kind => park.features.filter(f => f.properties.kind === kind);
-const SOURCE = "routing/data/park.geojson; regenerate with npm run park-data";
+const SOURCE = "src/routing/data/park.geojson; regenerate with npm run park-data";
 
 out("closures.json", {
     type: "FeatureCollection",

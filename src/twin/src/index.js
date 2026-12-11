@@ -49,7 +49,7 @@ import { showPark, showParkLifts, showStationLifts, stationsWithLiftOut, setEven
 // The twin only listens, so it connects without a user name or password.
 const MQTT_BROKER = "mqtt.cetools.org";
 // Dabo's simulated park lifts come from a separate broker, kept apart from the real TfL feed:
-// ?dabo=localhost (or ?broker=localhost) listens to routing/router/broker.js for <ROOT>/parklifts
+// ?dabo=localhost (or ?broker=localhost) listens to src/routing/router/broker.js for <ROOT>/parklifts
 const params = new URLSearchParams(location.search);
 const DABO_BROKER = params.get("dabo") || params.get("broker");
 const MQTT_TOPIC = "student/CASA0019/fare-fair";
@@ -156,12 +156,15 @@ function fitFov(camera) {
 }
 
 /**
- * Is the park lift out for any reason?
+ * Should the routes go round the park lift? Only for real data (the lift
+ * bridge), the machine, or the What If switch: the same reasons the machine
+ * uses, so the ticket and the twin never disagree. The park simulator's lift
+ * (daboLiftOut) is shown on the map tag, marked simulated, but moves no route.
  */
 function liftIsOut() {
     const following = document.getElementById("follow-machine").checked;
 
-    return whatIf || feedLiftOut || daboLiftOut || (following && machineLiftOut);
+    return whatIf || feedLiftOut || (following && machineLiftOut);
 }
 
 /**
@@ -206,7 +209,7 @@ function showOverview() {
     clearRoutes();
     clearGuide();
     highlightVenue(null);
-    setLiftOut(liftIsOut(), whatIf ? null : daboLiftAt);   // a what-if has no report time
+    setLiftOut(liftIsOut() || daboLiftOut, whatIf ? null : daboLiftAt);   // a what-if has no report time
     showStart();
 
     focusPoint(scene, { x: 0, z: 0 }, 2800);
@@ -227,7 +230,7 @@ function update(moveCamera = false) {
     if (document.getElementById("event-what-if")?.checked) arParams.set("event", "1");
     document.getElementById("ar-link").href = `./ar.html${arParams.size ? "?" + arParams : ""}`;
 
-    setLiftOut(liftIsOut(), whatIf ? null : daboLiftAt);   // a what-if has no report time
+    setLiftOut(liftIsOut() || daboLiftOut, whatIf ? null : daboLiftAt);   // a what-if has no report time
 
     if (!venueSlug) return;
 
@@ -420,8 +423,8 @@ function initMQTT() {
 }
 
 /**
- * Local testing: simulated park conditions from routing/router/broker.js, on their own connection
- * (park from src/sim/park_sim.js, parklifts from Dabo via routing/router/live.js).
+ * Local testing: simulated park conditions from src/routing/router/broker.js, on their own connection
+ * (park from src/sim/park_sim.js, parklifts from Dabo via src/routing/router/live.js).
  */
 function initLocal() {
     const local = createMQTTController({ autoConnect: false });

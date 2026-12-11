@@ -1,5 +1,5 @@
 // One list of lifts with traffic lights: station lifts (TfL, via the lift bridge on mqtt.cetools.org)
-// and park lifts (Dabo, via <ROOT>/parklifts from routing/router/live.js). Each row: name, location,
+// and park lifts (Dabo, via <ROOT>/parklifts from src/routing/router/live.js). Each row: name, location,
 // type, and the last known status (green = working, red = not working) with the time reported.
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
 import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder";
@@ -29,7 +29,7 @@ const STATIONS = [
     { name: "Hackney Wick", ids: ["910GHACKNYW"] }
 ];
 
-// Park lifts: short name and location for the list (ids from routing/data/park.geojson).
+// Park lifts: short name and location for the list (ids from src/routing/data/park.geojson).
 // A lift not listed here still shows, with its GeoJSON name.
 const PARK = {
     "LIFT-AQUATICS": { name: "Riverside lift", location: "London Aquatics Centre" },
@@ -131,7 +131,7 @@ export function eventIsOn() {
 
 let reported = null;      // last park report and its scene
 let eventWhatIf = false;
-// Car parks marked event_day_status "at_risk" in routing/data/park.geojson; BB-08 opens on match days
+// Car parks marked event_day_status "at_risk" in src/routing/data/park.geojson; BB-08 opens on match days
 const AT_RISK_BAYS = ["BB-04", "BB-06", "BB-07"];
 
 function asMatchDay(m) {

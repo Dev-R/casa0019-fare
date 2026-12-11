@@ -3,7 +3,7 @@
  * in a GitHub Action with no hosting. One retained message, <ROOT>/park, holds both the
  * conditions and the simulator's own state, so each run carries on from the last one.
  *
- *   Lifts        the Dabo add-on's lift model (routing/dabo-addon/fairfares_generators.py):
+ *   Lifts        the Dabo add-on's lift model (src/routing/dabo-addon/fairfares_generators.py):
  *                failures per day, repairs of 45-240 min, occasional "unknown" report
  *   Blue badge   free bays per car park, following a time-of-day curve; some close on event days
  *   Buggy        Park Mobility buggy: timetable from the park data, occasional breakdowns,
@@ -13,7 +13,7 @@
  * Usage
  *   node park_sim.js --once                     one step, publish, exit (GitHub Action)
  *   node park_sim.js --every 900                one step every 15 minutes (local)
- *   node park_sim.js --broker localhost ...     local test broker (routing/router/broker.js)
+ *   node park_sim.js --broker localhost ...     local test broker (src/routing/router/broker.js)
  *   node park_sim.js --once --scenario liftsdown [--hours 2]   force a scenario for a while
  *   node park_sim.js --once --scenario auto     back to simulation
  *
@@ -25,8 +25,8 @@ import mqtt from "mqtt";
 const ROOT = "student/CASA0019/fare-fair";
 const TOPIC = `${ROOT}/park`;
 const here = (p) => new URL(p, import.meta.url);
-const PARK = JSON.parse(fs.readFileSync(here("../../routing/data/park.geojson")));
-const SCENARIOS = JSON.parse(fs.readFileSync(here("../../routing/data/scenarios.json")));
+const PARK = JSON.parse(fs.readFileSync(here("../routing/data/park.geojson")));
+const SCENARIOS = JSON.parse(fs.readFileSync(here("../routing/data/scenarios.json")));
 const EVENTS = JSON.parse(fs.readFileSync(here("./events.json"))).events;
 
 // ---------- settings ----------

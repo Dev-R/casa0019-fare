@@ -1,7 +1,7 @@
 # Park simulator
 
 Synthetic live conditions for Queen Elizabeth Olympic Park, published to MQTT as one retained
-message, `student/CASA0019/fare-fair/park`. It runs in a GitHub Action every 15 minutes
+message, `student/CASA0019/fare-fair/park`. It runs in a GitHub Action every 2 hours
 (`.github/workflows/park-sim.yml`), so nothing needs hosting. Each run reads the last message,
 steps the conditions on by the minutes since, and publishes the new one: the broker holds the state.
 
@@ -12,7 +12,10 @@ steps the conditions on by the minutes since, and publishes the new one: the bro
 | Park Mobility buggy | Departs the Information Point at 11:00, 12:00, 14:00 and 15:00 (park data). About one breakdown a week, 1 to 3 hours. No service on event days |
 | Event closures | Stadium island and towpaths, and the 12 event road closures, from `events.json` |
 
-Feature data and scenarios come from `routing/data/park.geojson` and `routing/data/scenarios.json`.
+The twin shows these conditions, marked simulated, but its routes only change for real lift
+data, the machine or the What If switch, so it always agrees with the ticket.
+
+Feature data and scenarios come from `src/routing/data/park.geojson` and `src/routing/data/scenarios.json`.
 **`events.json` has example December fixtures: replace them with the real ones.**
 
 ## Run
