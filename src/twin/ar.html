@@ -5,6 +5,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FARE / FAIR in AR</title>
+    <!-- Space Grotesk (headings) and Inter (text), as in the twin; SIL Open Font License, from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
     <!-- 8th Wall XR Engine (local binary, copied via Vite) -->
     <script src="./external/xr/xr.js" data-preload-chunks="slam"></script>
     <script src="./external/xrextras/xrextras.js"></script>
@@ -12,19 +16,39 @@
 
 <body>
     <div id="top-bar" class="hidden">
-        <span id="ar-result" role="status">FARE / FAIR</span>
+        <div class="ar-brand">
+            <!-- The twin's scales logo: equal journeys for everyone -->
+            <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">
+                <circle cx="20" cy="20" r="19" fill="#1d5bb5"/>
+                <g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 9v20M14 30h12M10 13h20"/>
+                    <path d="M12 13l-4 9h8zM28 13l-4 9h8z"/>
+                </g>
+                <circle cx="20" cy="9" r="2" fill="#e8692a"/>
+            </svg>
+            <span>FARE / FAIR</span>
+        </div>
+        <div id="ar-result" role="status" aria-live="polite">
+            <span id="ar-venue"></span>
+            <span id="ar-word" hidden></span>
+            <span id="ar-gap"></span>
+        </div>
     </div>
+    <!-- Lift out or an event on: one line under the bar -->
+    <p id="ar-note" hidden></p>
 
     <div id="onboarding-panel" class="hidden">
         <img id="target-preview" alt="The FARE / FAIR picture printed on your ticket" class="target-thumbnail">
-        <h2>Point at the picture on your ticket</h2>
-        <p>Lay the ticket flat and keep the whole picture in view. The park appears on it with your route.</p>
+        <div>
+            <h2>Point at the picture on your ticket</h2>
+            <p>Lay it flat with the whole picture in view. The park appears on it with your route.</p>
+        </div>
     </div>
 
     <div id="ar-controls" class="hidden">
         <button id="ar-smaller" aria-label="Make the park smaller">&minus;</button>
         <button id="ar-bigger" aria-label="Make the park bigger">+</button>
-        <a href="./index.html">3D map</a>
+        <a id="ar-back" href="./index.html">3D map</a>
     </div>
 
     <canvas id="renderCanvas"></canvas>
