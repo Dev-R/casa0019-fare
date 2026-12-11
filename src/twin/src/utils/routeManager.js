@@ -4,15 +4,15 @@ import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 
 import { toLocal, decodePolyline } from "./geoManager.js";
-import { createLabel } from "./labelManager.js";
+import { createLabel, setLabelText } from "./labelManager.js";
 
 // Valhalla maneuver types worth a label on the map
 const MANEUVER_STAIRS = 40;
 const MANEUVER_ESCALATOR = 41;
 
 // The machine's teal and orange: teal for step-free, orange for the shortest walk
-const COLOR_STEP = new Color3(0, 0.42, 0.41);
-const COLOR_FOOT = new Color3(0.69, 0.27, 0);
+const COLOR_STEP = new Color3(0.11, 0.36, 0.71);   // accessibility blue (style.css --blue)
+const COLOR_FOOT = new Color3(0.91, 0.41, 0.16);   // the device's orange rail (--rail)
 const COLOR_CURRENT = new Color3(1, 0.85, 0.1);
 
 // The step-free line is wider and lower; the shortest line is thinner and on top
@@ -70,14 +70,18 @@ export function showRoutes(scene, routes, active) {
         routeMeshes.push(tube);
 
         // Name stairs and escalators on the route, so colour is not the only clue
-        // (the park lift has its own marker)
+        // (the park lift has its own marker). Both routes are drawn and often share a path,
+        // so say which route the obstacle is on: the step-free route never has stairs.
         routes[kind].steps.forEach((step) => {
             const word = obstacleWord(step.type);
 
             if (!word) return;
 
             const point = points[step.at];
-            const label = createLabel(scene, word, 50);
+            // On the shortest route: orange like that route, and say the step-free route avoids it
+            const text = kind === "foot" ? `${word}: shortest route only` : word;
+            const label = createLabel(scene, text, 50);
+            if (kind === "foot") setLabelText(label, text, "rgba(168, 64, 15, 0.95)");
             label.position = new Vector3(point.x, 30, point.z);
 
             routeMeshes.push(label);

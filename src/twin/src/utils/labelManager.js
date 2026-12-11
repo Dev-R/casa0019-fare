@@ -66,8 +66,10 @@ export function createLabel(scene, text, size = 30) {
     if (labels.length === 0) {
         scene.onBeforeRenderObservable.add(() => {
             const radius = scene.activeCamera?.radius ?? REFERENCE_RADIUS;
+            // Smaller on a phone, where the map is narrow and labels would cover the routes
+            const phone = innerWidth <= 700 ? 0.6 : 1;
             const scale = fixedScale
-                ?? Math.max(0.15, Math.min(radius / REFERENCE_RADIUS, 2.4));
+                ?? Math.max(0.15, Math.min(radius / REFERENCE_RADIUS, 2.4)) * phone;
 
             labels.forEach((label) => label.scaling.setAll(scale));
         });
@@ -87,7 +89,7 @@ export function createLabel(scene, text, size = 30) {
  * @param {string} text
  * @param {string} [background] CSS colour of the rounded box
  */
-export function setLabelText(plane, text, background = "rgba(11, 37, 69, 0.9)") {
+export function setLabelText(plane, text, background = "rgba(31, 32, 35, 0.92)") {
     const texture = plane.metadata.texture;
     const context = texture.getContext();
 

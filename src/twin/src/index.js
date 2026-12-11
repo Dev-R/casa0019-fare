@@ -33,13 +33,17 @@ import {
     createVenueButtons,
     showStart,
     showResult,
+    showInsideClosure,
     showDirections,
     showCurrentDirection,
     setBadge,
+    setPill,
     setText
 } from "./utils/panelManager.js";
 import { createMQTTController } from "./utils/mqttController.js";
-import { showPark, showParkLifts, showStationLifts } from "./utils/parkLiftManager.js";
+import { initInfo } from "./utils/infoManager.js";
+import { setClosureHoles } from "./utils/closureManager.js";
+import { showPark, showParkLifts, showStationLifts, stationsWithLiftOut, setEventWhatIf, eventIsOn } from "./utils/parkLiftManager.js";
 
 // The machine and the lift bridge publish under this topic.
 // The twin only listens, so it connects without a user name or password.
@@ -69,6 +73,7 @@ let whatIf = false;          // the What If switch on this page
 let machineLiftOut = false;  // the machine says so (DEMO or a live fault)
 let feedLiftOut = false;     // the lift bridge says so
 let daboLiftOut = false;     // Dabo's simulated lift that stands for this one is out
+let daboLiftAt = null;       // when that lift's status was last confirmed (for the map tag)
 
 const createScene = async () => {
     const scene = new Scene(engine);
@@ -89,6 +94,7 @@ const createScene = async () => {
     camera.wheelPrecision = 0.4;
     camera.panningSensibility = 6;
     camera.maxZ = 20000;
+    fitFov(camera);
 
     new HemisphericLight("light", new Vector3(0.3, 1, 0.2), scene);
 
@@ -98,6 +104,8 @@ const createScene = async () => {
 
     createGround(scene);
     createVenues(scene, data.venues, chooseVenue);
+    // The stadium sits inside the event zone: keep the hatching off its footprint
+    setClosureHoles([data.venues.stadium?.footprint].filter(Boolean));
     createMachinePin(scene, data.start);
     createLift(scene, data.lift);
 
@@ -107,6 +115,7 @@ const createScene = async () => {
 createScene().then((scene) => {
     initGuide(scene, showCurrentDirection);
     initPanel(scene);
+    initInfo(scene);
     initMQTT();
 
     // A ticket's QR code opens the twin at that venue: ?v=stadium
@@ -133,7 +142,18 @@ createScene().then((scene) => {
 
 window.addEventListener("resize", () => {
     engine.resize();
+    if (scene?.activeCamera) fitFov(scene.activeCamera);
 });
+
+/**
+ * On a phone held upright, fix the camera's view width instead of its height,
+ * so the map shows as much ground side to side as it does on a wide screen.
+ */
+function fitFov(camera) {
+    camera.fovMode = engine.getRenderHeight() > engine.getRenderWidth()
+        ? ArcRotateCamera.FOVMODE_HORIZONTAL_FIXED
+        : ArcRotateCamera.FOVMODE_VERTICAL_FIXED;
+}
 
 /**
  * Is the park lift out for any reason?
@@ -147,11 +167,17 @@ function liftIsOut() {
 /**
  * The two routes to draw for a venue. If the step-free route needs the
  * park lift and the lift is out, the route round the lift is used.
+ * When an event is on (live or the what-if), both routes go round the
+ * closure zone; a venue inside the zone has no route ({ inside: true }).
  *
  * @param {Object} venue
- * @returns {{foot: Object, step: Object}}
+ * @returns {{foot: Object, step: Object, event?: boolean, inside?: boolean}}
  */
 function routesFor(venue) {
+    const event = eventIsOn() && venue.routes.event;
+    if (event?.inside) return { inside: true };
+    if (event) return { foot: event.foot, step: event.step, event: true };
+
     const detour = venue.lift && liftIsOut() && venue.routes.nolift;
 
     return {
@@ -180,7 +206,7 @@ function showOverview() {
     clearRoutes();
     clearGuide();
     highlightVenue(null);
-    setLiftOut(liftIsOut());
+    setLiftOut(liftIsOut(), whatIf ? null : daboLiftAt);   // a what-if has no report time
     showStart();
 
     focusPoint(scene, { x: 0, z: 0 }, 2800);
@@ -194,7 +220,7 @@ function showOverview() {
 function update(moveCamera = false) {
     const scene = engine.scenes[0];
 
-    setLiftOut(liftIsOut());
+    setLiftOut(liftIsOut(), whatIf ? null : daboLiftAt);   // a what-if has no report time
 
     if (!venueSlug) return;
 
@@ -202,14 +228,26 @@ function update(moveCamera = false) {
     const routes = routesFor(venue);
 
     highlightVenue(venueSlug);
+
+    if (routes.inside) {
+        // The venue is inside the event closure: no route through it
+        clearRoutes();
+        clearGuide();
+        showInsideClosure(venueSlug, venue.name);
+        if (moveCamera) focusBetween(scene, toLocal(data.start.lat, data.start.lon), toLocal(venue.lat, venue.lon));
+        return;
+    }
+
     showRoutes(scene, routes, activeRoute);
 
     showResult({
         slug: venueSlug,
         footMetres: routes.foot.m,
         stepMetres: routes.step.m,
-        usesLift: Boolean(venue.lift),
+        usesLift: Boolean(venue.lift) && !routes.event,   // event-day routes keep clear of the lift
         liftOut: liftIsOut(),
+        event: Boolean(routes.event),
+        usualStepMetres: venue.routes.step.m,
         active: activeRoute
     });
 
@@ -250,6 +288,35 @@ function initPanel(scene) {
         update();
     });
 
+    // Match day what-if: closures, car parks and buggy as on an event day (parkLiftManager.js)
+    document.getElementById("event-what-if").addEventListener("change", (event) => {
+        setEventWhatIf(event.target.checked);
+        update();
+    });
+
+    // Minimise the side panel to the essentials: FARE, route buttons, directions, AR view
+    // On a phone the panel is a sheet along the bottom and the button is its handle, at the top of the sheet
+    const toggle = document.getElementById("panel-toggle");
+    const panel = document.getElementById("info-panel");
+    const phone = matchMedia("(max-width: 700px)");
+    const showToggle = () => {
+        const hidden = document.body.classList.contains("panel-hidden");
+        if (phone.matches) panel.prepend(toggle); else panel.before(toggle);
+        toggle.setAttribute("aria-expanded", String(!hidden));
+        toggle.querySelector(".toggle-text").textContent = hidden ? "Show all" : (phone.matches ? "Show less" : "Minimise panel");
+        toggle.querySelector(".toggle-arrow").textContent = phone.matches
+            ? (hidden ? "\u25B2" : "\u25BC")
+            : (hidden ? "\u25B6" : "\u25C0");
+    };
+    toggle.addEventListener("click", () => {
+        document.body.classList.toggle("panel-hidden");
+        showToggle();
+        // On a phone the sheet changes height: frame the route again in the map left above it
+        if (phone.matches) update(true);
+    });
+    phone.addEventListener("change", showToggle);
+    showToggle();
+
     document.getElementById("follow-machine").addEventListener("change", () => {
         update();
     });
@@ -268,9 +335,10 @@ function initPanel(scene) {
     });
 
     document.getElementById("guide-locate").addEventListener("click", (event) => {
-        const on = event.target.getAttribute("aria-pressed") !== "true";
+        const button = event.currentTarget;   // the click may land on the icon inside it
+        const on = button.getAttribute("aria-pressed") !== "true";
 
-        event.target.setAttribute("aria-pressed", String(on));
+        button.setAttribute("aria-pressed", String(on));
 
         if (!on) {
             stopLocation();
@@ -294,7 +362,7 @@ function initPanel(scene) {
                 );
             },
             onError: (message) => {
-                event.target.setAttribute("aria-pressed", "false");
+                button.setAttribute("aria-pressed", "false");
                 setText("locate-text", message);
             }
         });
@@ -315,8 +383,8 @@ function initMQTT() {
         undefined,
         {
             onDisconnect: () => {
-                setBadge("machine-status", "Machine: no connection", false);
-                setBadge("data-status", "Lift data: no connection", false);
+                setPill("machine-status", "Ticket machine", "No connection", "grey");
+                setBadge("data-status", "Station lifts (TfL): no connection", false);
             }
         }
     );
@@ -373,19 +441,21 @@ function onPark(name, payload) {
 
     if (name === "park") {
         showPark(engine.scenes[0], message);
+        update();   // an event starting or ending changes the routes
     } else {
         showParkLifts(engine.scenes[0], message);
     }
     daboLiftOut = message.lifts.some(
         (lift) => lift.twinId === data?.lift.id && lift.status === "out_of_service"
     );
+    daboLiftAt = message.lifts.find((lift) => lift.twinId === data?.lift.id)?.at ?? message.t ?? null;
     if (data) update();
 }
 
 function onMachineOnline(payload) {
     const online = payload === "1";
 
-    setBadge("machine-status", online ? "Machine: online" : "Machine: offline", online);
+    setPill("machine-status", "Ticket machine", online ? "Online" : "Offline", online ? "green" : "red");
 }
 
 /**
@@ -434,11 +504,13 @@ function onLifts(payload) {
     }
     setText("notice-text", notice);
 
+    // Only the stations around the park count, not faults across the whole TfL network
+    const nearOut = stationsWithLiftOut(out);
     setBadge(
         "data-status",
         fresh
-            ? `TfL lift data: live (${lifts.all} faults across TfL)`
-            : failed ? "TfL lift data: not reachable" : "TfL lift data: old",
+            ? `Station lifts (TfL, live): ${nearOut ? `${nearOut} station${nearOut === 1 ? "" : "s"} with a lift out` : "all working"}`
+            : failed ? "Station lifts (TfL): not reachable" : "Station lifts (TfL): no recent report",
         fresh
     );
     showStationLifts(lifts);

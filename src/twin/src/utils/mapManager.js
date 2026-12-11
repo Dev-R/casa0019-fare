@@ -1,7 +1,8 @@
 import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder";
 import { ExtrudePolygon } from "@babylonjs/core/Meshes/Builders/polygonBuilder";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
-import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
+import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder";
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
@@ -26,11 +27,11 @@ const TILE_SIZE = 256;
 // Standard OpenStreetMap tiles, under the OSM tile usage policy: light use, attribution shown on the page
 const TILE_URL = "https://tile.openstreetmap.org";
 
-const COLOR_BUILDING = new Color3(0.36, 0.42, 0.52);
-const COLOR_SELECTED = new Color3(0.05, 0.15, 0.27);
-const COLOR_MACHINE = new Color3(0.05, 0.15, 0.27);
-const COLOR_LIFT_OK = new Color3(0, 0.42, 0.41);
-const COLOR_LIFT_OUT = new Color3(0.75, 0.1, 0.1);
+const COLOR_BUILDING = new Color3(0.42, 0.42, 0.44);   // graphite, lighter than the panel ink
+const COLOR_SELECTED = new Color3(0.12, 0.13, 0.14);
+// Same green/red as the park lift posts and the Live access list (parkLiftManager.js STATES)
+const COLOR_LIFT_OK = new Color3(0.1, 0.65, 0.25);
+const COLOR_LIFT_OUT = new Color3(0.8, 0.1, 0.1);
 
 let venueMeshes = {};
 let liftMesh = null;
@@ -184,22 +185,43 @@ export function highlightVenue(slug) {
 export function createMachinePin(scene, start) {
     const point = toLocal(start.lat, start.lon);
 
-    const pin = CreateCylinder(
-        "machinePin",
-        { height: 40, diameterTop: 24, diameterBottom: 2 },
-        scene
-    );
-    pin.position = new Vector3(point.x, 20, point.z);
+    // A red map pin (own drawing) that always faces the camera, tip on the spot
+    const pin = CreatePlane("machinePin", { width: 39, height: 52 }, scene);
+    pin.position = new Vector3(point.x, 26, point.z);
+    pin.billboardMode = Mesh.BILLBOARDMODE_ALL;
     pin.isPickable = false;
 
+    const texture = new DynamicTexture("machinePinTex", { width: 96, height: 128 }, scene, true);
+    texture.hasAlpha = true;
+    const ctx = texture.getContext();
+    ctx.clearRect(0, 0, 96, 128);
+    ctx.beginPath();
+    ctx.moveTo(48, 126);                                     // tip
+    ctx.bezierCurveTo(36, 96, 6, 74, 6, 46);                 // left side
+    ctx.arc(48, 46, 42, Math.PI, 0);                         // round head
+    ctx.bezierCurveTo(90, 74, 60, 96, 48, 126);              // right side
+    ctx.closePath();
+    ctx.fillStyle = "#d4161b";
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(48, 46, 16, 0, Math.PI * 2);                     // white centre
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    texture.update();
+
     const material = new StandardMaterial("machineMaterial", scene);
-    material.diffuseColor = COLOR_MACHINE;
-    material.emissiveColor = COLOR_MACHINE;
+    material.diffuseTexture = texture;
+    material.useAlphaFromDiffuseTexture = true;
+    material.emissiveColor = Color3.White();
     material.disableLighting = true;
+    material.backFaceCulling = false;
     pin.material = material;
 
     const label = createLabel(scene, "You are here", 70);
-    label.position = new Vector3(point.x, 75, point.z);
+    label.position = new Vector3(point.x, 88, point.z);
 
     return pin;
 }
@@ -213,8 +235,9 @@ export function createMachinePin(scene, start) {
 export function createLift(scene, lift) {
     const point = toLocal(lift.lat, lift.lon);
 
-    liftMesh = CreateBox("lift", { width: 14, depth: 14, height: 24 }, scene);
-    liftMesh.position = new Vector3(point.x, 12, point.z);
+    // Same post as the other park lifts (parkLiftManager.js), so every lift looks alike
+    liftMesh = CreateCylinder("lift", { diameter: 16, height: 30 }, scene);
+    liftMesh.position = new Vector3(point.x, 15, point.z);
     liftMesh.isPickable = false;
 
     const material = new StandardMaterial("liftMaterial", scene);
@@ -224,7 +247,7 @@ export function createLift(scene, lift) {
     liftMesh.material = material;
 
     liftName = lift.label ?? "Lift";
-    liftLabel = createLabel(scene, `${liftName}: working`, 55);
+    liftLabel = createLabel(scene, `${liftName}: Working`, 55);
     liftLabel.position = new Vector3(point.x, 60, point.z);
 
     return liftMesh;
@@ -235,17 +258,19 @@ export function createLift(scene, lift) {
  * The label carries the state in words, not only the colour.
  *
  * @param {boolean} out
+ * @param {number|null} [at] When the status was last reported (unix seconds), shown like the other lift posts
  */
-export function setLiftOut(out) {
+export function setLiftOut(out, at = null) {
     if (!liftMesh) return;
 
     const color = out ? COLOR_LIFT_OUT : COLOR_LIFT_OK;
     liftMesh.material.diffuseColor = color;
     liftMesh.material.emissiveColor = color;
 
+    const time = at ? " " + new Date(at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
     setLabelText(
         liftLabel,
-        out ? `${liftName}: OUT` : `${liftName}: working`,
-        out ? "rgba(176, 20, 20, 0.95)" : "rgba(0, 108, 104, 0.95)"
+        `${liftName}: ${out ? "Not working" : "Working"}${time}`,
+        out ? "rgba(176, 20, 20, 0.95)" : "rgba(0, 108, 60, 0.95)"
     );
 }

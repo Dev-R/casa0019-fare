@@ -4,22 +4,86 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FARE / FAIR digital twin</title>
+    <!-- Space Grotesk (headings) and Inter (text), SIL Open Font License, from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 </head>
 <body>
+    <!-- Call buttons, bottom right: Park Mobility and Park security (numbers as in Useful numbers) -->
+    <!-- AR view: point the phone at the picture on the ticket. Beside the phone button so it is easy to find -->
+    <a id="ar-link" class="ar-fab" href="./ar.html" title="Point your phone at the picture on your ticket">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/>
+            <path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z M12 12l4.5-2.5 M12 12v5 M12 12L7.5 9.5"/>
+        </svg>
+        <span class="ar-fab-text">AR view<small>Point at your ticket</small></span>
+    </a>
+    <div id="call-box">
+        <div id="call-menu" hidden>
+            <p class="call-title">Call</p>
+            <a class="call-link" href="tel:08000722110"><span>Park Mobility <small>Booking line</small></span><strong>0800 0722 110</strong></a>
+            <a class="call-link" href="tel:03002012121"><span>Park security</span><strong>0300 201 2121</strong></a>
+            <p class="info-source">In an emergency call 999.</p>
+        </div>
+        <button id="call-button" type="button" aria-expanded="false" aria-controls="call-menu" aria-label="Call Park Mobility or Park security">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+        </button>
+    </div>
+
+    <!-- Information pop-up for map icons (infoManager.js) -->
+    <div id="map-info" role="tooltip" hidden></div>
+
+    <!-- Key for the event closures on the map (closureManager.js), shown only while one is on -->
+    <aside id="closure-key" aria-label="Map key: event closures" hidden>
+        <p class="key-title">Event day <span data-info="events" data-label="event days: who is affected"></span></p>
+        <p data-key="zone"><span class="key-hatch" aria-hidden="true"></span>Closed to everyone without a ticket, disabled or not</p>
+        <p data-key="roads"><span class="key-dash" aria-hidden="true"></span>Road closed to vehicles. Walking and wheeling are still allowed</p>
+    </aside>
     <canvas id="renderCanvas" aria-label="3D map of Queen Elizabeth Olympic Park with the walking routes"></canvas>
 
     <header id="top-bar">
-        <h1>FARE / FAIR</h1>
-        <span id="machine-status" class="badge badge-off">Machine: waiting</span>
-        <span id="data-status" class="badge badge-off">Lift data: waiting</span>
+        <div id="brand">
+            <!-- Scales: equal journeys for everyone. Blue is the accessibility colour. -->
+            <svg viewBox="0 0 40 40" role="img" aria-label="Scales logo">
+                <circle cx="20" cy="20" r="19" fill="#1d5bb5"/>
+                <g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 9v20M14 30h12M10 13h20"/>
+                    <path d="M12 13l-4 9h8zM28 13l-4 9h8z"/>
+                </g>
+                <circle cx="20" cy="9" r="2" fill="#e8692a"/>
+            </svg>
+            <div id="brand-text">
+                <h1>FARE / FAIR</h1>
+                <p id="tagline">Advocating for equitable mobility</p>
+            </div>
+        </div>
+        <!-- Shows you on the map and follows you along the route (locationManager.js) -->
+        <button id="guide-locate" class="locate-button" aria-pressed="false" title="Show where you are on the map">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M21 3L3 10.5l7.5 2.5L13 21z"/></svg>
+            <span class="locate-label">Use my location</span>
+        </button>
+        <!-- On a phone this is one row of statuses you swipe across -->
+        <div id="status-scroll">
+        <nav id="status-bar" aria-label="Live access summary" hidden></nav>
+        <span id="machine-status" class="status-pill"><span class="lift-light lift-grey" aria-hidden="true"></span><span class="pill-name">Ticket machine</span><span class="pill-text">Waiting</span></span>
+        <span id="data-status" class="badge badge-off">Station lifts (TfL): waiting</span>
+        </div>
     </header>
+
+    <!-- Minimises the side panel to FARE, the route buttons, directions and AR view -->
+    <button id="panel-toggle" type="button" aria-controls="info-panel" aria-expanded="true">
+        <span class="toggle-arrow" aria-hidden="true">&#9664;</span><span class="toggle-text">Minimise panel</span>
+    </button>
 
     <main id="info-panel">
         <p id="notice-text" role="status"></p>
 
         <section id="lifts" hidden>
-            <h2>Live access</h2>
-            <ul id="lift-list" aria-live="polite"></ul>
+            <details id="lifts-box">
+                <summary id="lifts-summary"><h2>Live access</h2><span id="lifts-hint"></span></summary>
+                <ul id="lift-list" aria-live="polite"></ul>
+            </details>
         </section>
 
         <section id="start-section">
@@ -47,6 +111,11 @@
                 <input type="checkbox" id="what-if">
                 What if the park lift is out of service?
             </label>
+
+            <label class="switch" id="event-what-if-row">
+                <input type="checkbox" id="event-what-if">
+                What if there's an event on?
+            </label>
         </section>
 
         <section id="guide-section" hidden>
@@ -57,16 +126,28 @@
                 <button id="guide-back">Back</button>
                 <button id="guide-next">Next</button>
                 <button id="guide-speak" aria-pressed="false">Read aloud</button>
-                <button id="guide-locate" aria-pressed="false">Use my location</button>
             </div>
             <p id="locate-text" aria-live="polite"></p>
-            <ol id="guide-list"></ol>
+            <details id="guide-more">
+                <summary>See all steps</summary>
+                <ol id="guide-list"></ol>
+            </details>
         </section>
 
-        <p><a id="ar-link" class="ar-button" href="./ar.html">AR view</a> Point your phone at the picture on your ticket.</p>
+
+        <details id="numbers-box">
+            <summary><h2>Useful numbers</h2></summary>
+            <ul id="numbers-list">
+                <li><span>Emergency</span> <a href="tel:999">999</a></li>
+                <li><span>Park security</span> <a href="tel:03002012121">0300 201 2121</a></li>
+                <li><span>Park Customer Services, Park Mobility booking</span> <a href="tel:08000722110">0800 0722 110</a></li>
+                <li><span>Police, non-emergency</span> <a href="tel:101">101</a></li>
+            </ul>
+            <p class="info-source">Sources: Queen Elizabeth Olympic Park website and park map (security, Customer Services, Park Mobility). Checked December 2026; lines may have set opening hours.</p>
+        </details>
 
         <p id="ticket-text" aria-live="polite"></p>
-        <p id="credits">Map and routes © OpenStreetMap contributors. Routed with Valhalla. Map data, not a measured walk.</p>
+        <p id="credits">Map and routes © OpenStreetMap contributors. Routed with Valhalla. Map data, not a measured walk. Park facts: Queen Elizabeth Olympic Park website, London Stadium, AccessAble.</p>
     </main>
 
     <script type="module" src="/src/index.js"></script>

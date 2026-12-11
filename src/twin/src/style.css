@@ -1,12 +1,17 @@
-/* Colours match the ticket machine: navy, teal for FAIR, orange for FARE.
-   White text on each of them passes WCAG AA (4.5:1). */
+/* Colours follow the physical device (RISE): chalk body, graphite controls, orange rail.
+   Blue is the accessibility colour (as on the Blue Badge) and marks FAIR and the step-free route.
+   White text on graphite, blue and deep orange passes WCAG AA (4.5:1); --rail is for lines and
+   outlines only, never behind text. */
 :root {
-    --navy: #0b2545;
-    --teal: #006c68;
-    --orange: #b04400;
-    --yellow: #ffd91a;
-    --grey: #5a6472;
-    --panel: #ffffff;
+    --ink: #1f2023;        /* graphite */
+    --blue: #1d5bb5;       /* accessibility, FAIR, step-free */
+    --orange: #a8400f;     /* FARE, text-safe orange */
+    --rail: #e8692a;       /* the device's orange rail: lines and accents */
+    --yellow: #ffd91a;     /* the current direction on the map */
+    --grey: #5c5a55;
+    --chalk: #f3f1ec;
+    --panel: #fbfaf7;
+    --line: #e2ded5;
 }
 
 * {
@@ -19,9 +24,9 @@ body {
     height: 100%;
     margin: 0;
     overflow: hidden;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Inter, "Segoe UI", Arial, Helvetica, sans-serif;
     font-size: 16px;
-    color: var(--navy);
+    color: var(--ink);
 }
 
 #renderCanvas {
@@ -41,16 +46,39 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;   /* one row: the pills shorten instead of wrapping out of sight */
     padding: 8px 14px;
-    background: var(--navy);
+    background: var(--ink);
+    border-bottom: 4px solid var(--rail);
     color: #ffffff;
 }
 
+#brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: auto;
+}
+
+#brand svg {
+    flex: none;
+    width: 34px;
+    height: 34px;
+}
+
+#brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+#tagline { margin: 2px 0 0; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.02em; color: #f3c9b0; white-space: nowrap; }
+
 #top-bar h1 {
-    margin: 0 auto 0 0;
-    font-size: 1.25rem;
-    letter-spacing: 0.04em;
+    margin: 0;
+    font-family: "Space Grotesk", Inter, Arial, sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+h2 {
+    font-family: "Space Grotesk", Inter, Arial, sans-serif;
 }
 
 .badge {
@@ -61,27 +89,41 @@ body {
 }
 
 .badge-on {
-    background: var(--teal);
+    background: var(--blue);
     color: #ffffff;
 }
 
 .badge-off {
-    background: #dfe4ea;
-    color: var(--navy);
+    background: var(--chalk);
+    color: var(--ink);
 }
 
 #info-panel {
     position: absolute;
-    top: 58px;
+    top: 62px;
     left: 12px;
     bottom: 12px;
     width: 340px;
     padding: 14px;
     overflow-y: auto;
     background: var(--panel);
+    border: 1px solid var(--line);
     border-radius: 10px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
 }
+
+/* Minimised panel: only FARE, the route buttons, the current direction with its buttons, and AR view */
+body.panel-hidden #info-panel { bottom: auto; max-height: calc(100% - 74px); }
+body.panel-hidden :is(#notice-text, #lifts, #start-section, #result-reason, #what-if-row, #event-what-if-row,
+    #guide-more, #numbers-box, #ticket-text, #credits) { display: none !important; }
+body.panel-hidden #guide-section h2 { margin-top: 10px; }
+
+/* Panel fold button: on the panel's right edge, or at the left edge when folded */
+#panel-toggle { position: absolute; top: 74px; left: 358px; z-index: 4; display: flex; align-items: center; gap: 6px; min-height: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 0 8px 8px 0; background: var(--panel); color: var(--ink); font-weight: 600; font-size: 0.85rem; box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2); cursor: pointer; transition: left 0.25s ease; }
+#panel-toggle .toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+body.panel-hidden #panel-toggle { padding: 8px 12px; }
+body.panel-hidden #panel-toggle .toggle-text { position: static; width: auto; height: auto; clip: auto; }
+#panel-toggle:focus-visible { outline: 3px solid var(--rail); outline-offset: 2px; }
 
 #info-panel h2 {
     margin: 16px 0 6px;
@@ -98,7 +140,7 @@ body {
     min-height: 44px;
     padding: 10px 16px;
     border-radius: 8px;
-    background: var(--navy);
+    background: var(--ink);
     color: #ffffff;
     font-weight: bold;
     text-decoration: none;
@@ -107,10 +149,10 @@ body {
 button {
     min-height: 44px;
     padding: 8px 12px;
-    border: 2px solid var(--navy);
+    border: 2px solid var(--ink);
     border-radius: 8px;
     background: #ffffff;
-    color: var(--navy);
+    color: var(--ink);
     font: inherit;
     font-weight: bold;
     cursor: pointer;
@@ -118,7 +160,7 @@ button {
 
 button:focus-visible,
 input:focus-visible {
-    outline: 3px solid var(--yellow);
+    outline: 3px solid var(--rail);
     outline-offset: 2px;
 }
 
@@ -129,7 +171,7 @@ button:disabled {
 
 /* A pressed button is filled and gets a tick, so it is not colour alone */
 button[aria-pressed="true"] {
-    background: var(--navy);
+    background: var(--ink);
     color: #ffffff;
 }
 
@@ -146,9 +188,19 @@ button[aria-pressed="true"]::before {
     margin: 10px 0;
 }
 
+/* Route name on the first line, its length on the second */
+.route-button #step-length,
+.route-button #foot-length { display: block; font-weight: 600; font-size: 0.95em; white-space: nowrap; }
+
 .route-button {
     flex: 1;
 }
+
+/* Each route button matches its line on the map: blue step-free, orange shortest */
+#route-step { border-color: var(--blue); color: var(--blue); }
+#route-step[aria-pressed="true"] { background: var(--blue); color: #ffffff; }
+#route-foot { border-color: var(--orange); color: var(--orange); }
+#route-foot[aria-pressed="true"] { background: var(--orange); color: #ffffff; }
 
 .switch {
     display: flex;
@@ -176,7 +228,7 @@ button[aria-pressed="true"]::before {
 }
 
 #result-box.fair {
-    background: var(--teal);
+    background: var(--blue);
 }
 
 #result-box.fare {
@@ -184,6 +236,7 @@ button[aria-pressed="true"]::before {
 }
 
 #result-word {
+    font-family: "Space Grotesk", Inter, Arial, sans-serif;
     font-size: 2.4rem;
 }
 
@@ -193,8 +246,8 @@ button[aria-pressed="true"]::before {
 
 #guide-step {
     padding: 10px 12px;
-    border-left: 6px solid var(--yellow);
-    background: #f3f5f8;
+    border-left: 6px solid var(--rail);
+    background: var(--chalk);
     font-size: 1.15rem;
     font-weight: bold;
 }
@@ -206,10 +259,13 @@ button[aria-pressed="true"]::before {
     font-size: 0.9rem;
 }
 
+/* All the steps fold under "See all steps" */
+#guide-more { margin: 10px 0; }
+#guide-more > summary { cursor: pointer; font-weight: 600; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+#guide-more[open] > summary { margin-bottom: 4px; }
+
 #guide-list {
     position: relative;
-    max-height: 240px;
-    overflow-y: auto;
     margin: 10px 0;
     padding-left: 0;
     list-style: none;
@@ -224,7 +280,7 @@ button[aria-pressed="true"]::before {
     width: 100%;
     min-height: 40px;
     border: 0;
-    border-bottom: 1px solid #dfe4ea;
+    border-bottom: 1px solid var(--line);
     border-radius: 0;
     text-align: left;
     font-weight: normal;
@@ -235,15 +291,15 @@ button[aria-pressed="true"]::before {
 }
 
 #guide-list li[aria-current="step"] button {
-    background: #fff6c2;
+    background: #fbe3d4;
     font-weight: bold;
 }
 
 #notice-text {
     margin: 0 0 10px;
     padding: 8px 10px;
-    border-left: 6px solid var(--orange);
-    background: #fdf0e6;
+    border-left: 6px solid var(--rail);
+    background: #fbe3d4;
     font-weight: bold;
 }
 
@@ -255,7 +311,7 @@ button[aria-pressed="true"]::before {
 
 #ticket-text {
     padding: 8px 10px;
-    border: 2px dashed var(--navy);
+    border: 2px dashed var(--ink);
     border-radius: 8px;
 }
 
@@ -275,8 +331,60 @@ button[aria-pressed="true"]::before {
         border-radius: 14px 14px 0 0;
     }
 
+    body.panel-hidden #info-panel { top: auto; bottom: 0; padding-top: 8px; }
+    body.panel-hidden #info-panel > :first-child + * { margin-top: 0; }
+
+    /* The fold button is the sheet's handle, at its top */
+    #info-panel > #panel-toggle { position: sticky; top: -14px; left: auto; z-index: 2; width: 100%; justify-content: center;
+        margin: -6px 0 8px; padding: 6px; border-radius: 8px; box-shadow: none; transition: none; }
+    #info-panel > #panel-toggle .toggle-text { position: static; width: auto; height: auto; clip: auto; }
+
+    /* Top bar: name on the first row, the status pills in one scrolling row under it */
+    #top-bar { flex-wrap: wrap; row-gap: 6px; padding: 6px 10px; }
+    /* All the statuses in one row you swipe across, faded at the edge to show there is more */
+    #top-bar #status-scroll { order: 3; display: flex; gap: 6px; flex: 1 0 100%; min-width: 0; overflow-x: auto; scrollbar-width: none;
+        -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); padding-right: 30px; }
+    #top-bar #status-scroll::-webkit-scrollbar { display: none; }
+    /* The row scrolls, so every pill can say its status in full */
+    #top-bar #status-scroll .status-pill .pill-text { display: inline; }
+    #top-bar #status-scroll .status-pill, #top-bar #status-scroll .badge { flex: none; min-height: 30px; font-size: 0.78rem; }
+    #top-bar #status-bar { flex: none; overflow: visible; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    #top-bar #status-bar .status-pill { flex: none; }
+    #brand { margin-right: auto; gap: 8px; }
+    #brand svg { width: 34px; height: 34px; }
+    #top-bar #machine-status { min-height: 28px; padding: 2px 8px; font-size: 0.75rem; }
+
+    /* Minimised sheet on a phone: as short as it can be, so the route shows above it */
+    body.panel-hidden #result-box { padding: 6px 14px; }
+    body.panel-hidden #result-word { font-size: 1.6rem; }
+    body.panel-hidden #result-gap { font-size: 1.15rem; }
+    body.panel-hidden #route-buttons .route-button { padding: 4px 8px; }
+    body.panel-hidden #guide-section h2 { display: none; }
+    body.panel-hidden #guide-step { margin: 8px 0 4px; padding: 6px 10px; font-size: 1rem; }
+    body.panel-hidden #guide-progress { margin: 0 0 6px; font-size: 0.85rem; }
+    body.panel-hidden #guide-buttons { flex-wrap: nowrap; gap: 6px; }
+    body.panel-hidden #guide-buttons button { flex: 1 1 auto; padding: 6px 4px; font-size: 0.85rem; min-height: 40px; }
+
+
+    /* Phone button: top right of the map, clear of the sheet; its menu opens below it */
+    #call-box { top: 104px; bottom: auto; right: 10px; flex-direction: column-reverse; }
+    #call-box #call-button { width: 40px; height: 40px; border-width: 2px; }
+    #call-box #call-button svg { width: 20px; height: 20px; }
+    .locate-button .locate-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    #top-bar .locate-button { padding: 0; width: 34px; justify-content: center; }
+    a.ar-fab { top: 150px; bottom: auto; right: 10px; height: 36px; gap: 5px; padding: 0 10px 0 8px; border-width: 2px; font-size: 0.85rem; }
+    a.ar-fab svg { width: 18px; height: 18px; }
+    a.ar-fab small { display: none; }
+
+    /* Event day key: top left of the map, small, clear of the sheet */
+    body #closure-key, body.live-right #closure-key { top: 100px; bottom: auto; left: 8px; right: auto; max-width: 220px; padding: 6px 8px; font-size: 0.72rem; }
+
     #top-bar h1 {
         font-size: 1.05rem;
+    }
+
+    #tagline {
+        font-size: 0.68rem;
     }
 
     .badge {
@@ -287,7 +395,7 @@ button[aria-pressed="true"]::before {
 /* Lift traffic lights: TfL station lifts and Dabo park lifts in one list */
 #lift-list { list-style: none; margin: 0 0 0.8em; padding: 0; }
 .lift-row { display: flex; align-items: center; gap: 0.6em; padding: 0.35em 0; border-bottom: 1px solid rgba(0,0,0,0.08); }
-.lift-light { flex: none; width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid #222; }
+.lift-light { flex: none; width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid var(--ink); }
 .lift-green { background: #1aa640; }
 .lift-red { background: #cc1a1a; }
 .lift-grey { background: #8a8a8a; }
@@ -295,3 +403,121 @@ button[aria-pressed="true"]::before {
 .lift-meta { font-size: 0.85em; opacity: 0.75; }
 .lift-state { display: flex; flex-direction: column; align-items: flex-end; font-size: 0.9em; line-height: 1.25; }
 .lift-when { font-size: 0.85em; opacity: 0.75; }
+
+/* Live access groups: one summary light per category; open a group to see each item */
+.access-group { border-bottom: 1px solid rgba(0,0,0,0.12); }
+.access-summary { display: flex; align-items: center; gap: 0.6em; padding: 0.5em 0; cursor: pointer; list-style: none; }
+.access-summary::-webkit-details-marker { display: none; }
+.access-summary::after { content: "\25B8"; margin-left: 0.2em; opacity: 0.6; transition: transform 0.15s; }
+details[open] > .access-summary::after { transform: rotate(90deg); }
+.access-summary:focus-visible { outline: 3px solid var(--rail); outline-offset: 2px; }
+.access-title { flex: 1; font-weight: 600; }
+.access-status { font-size: 0.9em; text-align: right; }
+.access-rows { list-style: none; margin: 0 0 0.4em; padding: 0 0 0 1.7em; }
+.access-rows .lift-row:last-child { border-bottom: none; }
+
+/* Live access summaries as pills in the top bar (?bar=0 hides them) */
+/* One row only: when space runs short the status texts shorten (full text in each pill's tooltip) */
+#status-bar { display: flex; flex-wrap: nowrap; gap: 4px; min-width: 0; flex: 0 1 auto; }
+#brand, #machine-status { flex: none; }
+#status-scroll { display: contents; }
+#status-bar .status-pill { min-width: 0; flex: 0 1 auto; }
+.status-pill .pill-name { white-space: nowrap; }
+.status-pill .pill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status-pill { display: flex; align-items: center; gap: 5px; min-height: 32px; padding: 3px 9px; border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 16px; background: rgba(255,255,255,0.08); color: #ffffff; font-size: 0.82rem; font-weight: 600; }
+.status-pill .lift-light { width: 1em; height: 1em; border-width: 1px; border-color: rgba(255,255,255,0.8); }
+.status-pill .pill-text { font-weight: 400; opacity: 0.9; }
+.status-pill:hover { background: rgba(255,255,255,0.18); }
+/* Short of room, a green pill drops its words first (the green light says it, the tooltip has them);
+   red pills keep theirs, as they are the ones that matter */
+@media (max-width: 1800px) { .status-pill:has(.lift-green) .pill-text { display: none; } }
+@media (max-width: 1200px) { .status-pill .pill-text { display: none; } }
+
+/* The whole Live access block folds away (closed by default when the top-bar pills show) */
+#lifts-summary { display: flex; align-items: baseline; gap: 0.4em; cursor: pointer; list-style: none; }
+#lifts-summary::-webkit-details-marker { display: none; }
+#lifts-summary h2 { margin: 4px 0 6px; white-space: nowrap; }
+#lifts-hint { flex: 1; text-align: right; font-size: 0.85em; color: var(--grey); white-space: nowrap; }
+#lifts-hint.alert { color: #b01414; font-weight: 600; }
+#lifts-hint.alert::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.4em; border-radius: 50%; background: #b01414; }
+#lifts-hint::after { content: "Show"; margin-left: 0.5em; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+#lifts-box[open] #lifts-hint::after { content: "Hide"; }
+#lifts-summary:hover { background: var(--chalk); border-radius: 6px; }
+#lifts-summary:hover #lifts-hint { text-decoration: none; }
+#lifts-summary::after { content: "\25B8"; opacity: 0.8; font-size: 1.1em; transition: transform 0.15s; }
+#lifts-box[open] > #lifts-summary::after { transform: rotate(90deg); }
+#lifts-summary:focus-visible { outline: 3px solid var(--rail); outline-offset: 2px; }
+
+/* Event closure key, bottom right over the map */
+#closure-key { position: fixed; right: 16px; bottom: 88px; z-index: 5; max-width: 290px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); font-size: 0.85em; color: var(--ink); }
+#closure-key p { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+#closure-key .key-title { font-weight: 700; margin-top: 0; }
+#closure-key [hidden] { display: none; }
+.key-hatch { flex: none; width: 30px; height: 20px; border: 2px solid #141416; background: repeating-linear-gradient(-45deg, #141416 0 4px, #fac800 4px 10px); }
+.key-dash { flex: none; width: 30px; height: 6px; background: repeating-linear-gradient(90deg, #141416 0 7px, #fac800 7px 14px); }
+
+/* Information pop-up on map icons */
+#map-info { position: fixed; z-index: 30;   /* above the top-bar drop-downs */  max-width: 340px; padding: 10px 14px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-left: 5px solid var(--blue); border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); font-size: 0.85em; line-height: 1.35; }
+#map-info h3 { margin: 0 0 6px; font-size: 1.05em; }
+#map-info p { margin: 4px 0; }
+.info-source { color: var(--grey); font-size: 0.9em; }
+
+/* Useful numbers */
+#numbers-box summary { cursor: pointer; list-style: none; }
+#numbers-box summary::-webkit-details-marker { display: none; }
+#numbers-box summary h2 { display: inline; }
+#numbers-box summary::after { content: " \25B8"; opacity: 0.8; }
+#numbers-box[open] summary::after { content: " \25BE"; }
+#numbers-list { list-style: none; padding: 0; margin: 8px 0; }
+#numbers-list li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+#numbers-list a { font-weight: 700; color: var(--blue); white-space: nowrap; }
+
+/* "?" buttons that open an information pop-up (infoManager.js) */
+.info-btn { flex: none; box-sizing: border-box; width: 22px; height: 22px; min-width: 0; min-height: 0; aspect-ratio: 1; padding: 0; margin: 0; border: 2px solid var(--blue); border-radius: 50%; background: #fff; color: var(--blue); font-family: inherit; font-weight: 700; font-size: 0.8em; line-height: 1; cursor: pointer; }
+.info-btn:hover, .info-btn:focus-visible { background: var(--blue); color: #fff; outline: none; }
+
+/* Phone button, bottom right, with the call links above it */
+#call-box { position: fixed; right: 16px; bottom: 16px; z-index: 7; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+#call-button { width: 60px; height: 60px; min-height: 0; padding: 0; border: 3px solid #fff; border-radius: 50%; background: var(--blue); color: #fff; box-shadow: 0 3px 12px rgba(0,0,0,0.3); cursor: pointer; display: grid; place-items: center; }
+#call-button:hover, #call-button[aria-expanded="true"] { background: #164a94; }
+#call-button:focus-visible { outline: 3px solid var(--rail); outline-offset: 3px; }
+#call-menu { width: 280px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+#call-menu[hidden] { display: none; }
+#call-menu .call-title { margin: 0 0 6px; font-weight: 700; }
+.call-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0; padding: 10px 12px; border-radius: 8px; background: var(--blue); color: #fff; text-decoration: none; }
+.call-link small { display: block; font-size: 0.8em; opacity: 0.85; }
+.call-link:hover, .call-link:focus-visible { background: #164a94; outline: none; }
+.call-link strong { white-space: nowrap; }
+
+/* Preview (?live=right): Live access in its own panel on the right */
+#live-panel { position: absolute; top: 62px; right: 12px; z-index: 3; width: 370px; max-height: calc(100% - 100px); overflow-y: auto; overflow-x: hidden; padding: 4px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25); }
+#live-panel:has(#lifts[hidden]) { display: none; }
+#live-panel h2 { margin: 4px 0 6px; font-size: 1.1rem; }
+body.live-right #closure-key { bottom: 16px; right: auto; left: 370px; }
+body.live-right.panel-hidden #closure-key { left: 16px; }
+
+/* Preview (?live=top): Live access lives in the top bar; each pill opens a drop-down under it */
+body.live-top #lifts { display: none !important; }
+.status-pill.open { background: #ffffff; color: var(--ink); }
+.status-pill.open .lift-light { border-color: var(--ink); }
+#pill-menu { position: fixed; z-index: 20; width: 380px; max-width: calc(100vw - 16px); max-height: calc(100vh - 90px); overflow-y: auto;
+    padding: 10px 14px 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3); }
+#pill-menu .menu-head { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+#pill-menu .menu-head h2 { margin: 0; font-size: 1.05rem; white-space: nowrap; }
+#pill-menu .access-status { margin-left: auto; font-size: 0.9rem; text-align: right; }
+#pill-menu .access-rows { margin: 0; padding: 0; }
+
+/* AR view: a big button beside the phone button */
+.ar-fab { position: fixed; right: 88px; bottom: 16px; z-index: 7; display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 18px 0 14px;
+    border: 3px solid #fff; border-radius: 30px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 700; font-size: 1.05rem;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.3); }
+.ar-fab:hover, .ar-fab:focus-visible { background: var(--rail); }
+.ar-fab-text { display: flex; flex-direction: column; line-height: 1.1; }
+.ar-fab small { font-size: 0.72rem; font-weight: 500; opacity: 0.85; }
+
+/* Use my location: first control in the top bar, filled blue while it is following you */
+.locate-button { flex: none; display: flex; align-items: center; gap: 5px; min-height: 32px; padding: 3px 10px; border: 1px solid #ffffff;
+    border-radius: 16px; background: transparent; color: #ffffff; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.locate-button:hover { background: rgba(255,255,255,0.18); }
+.locate-button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); }

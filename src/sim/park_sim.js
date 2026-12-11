@@ -129,6 +129,8 @@ function step(previous, now) {
     const roads = roadForced ?? (ev?.roads ? "closed_to_vehicles" : "open");
     const eventDay = zone === "closed" || roads !== "open";
     const westHam = Boolean(ev?.westHam) || sc === "matchday";
+    // A forced match day has no calendar entry, so name it for the closure label and panel
+    const eventName = ev?.name ?? (sc === "matchday" ? "West Ham match day (demo)" : null);
 
     // Lifts (keep the last confirmed status when the report is "unknown")
     const liftState = st.lifts ?? {};
@@ -179,13 +181,14 @@ function step(previous, now) {
     else if (nextDep !== undefined) buggyStatus = "waiting";
     else buggyStatus = "finished_for_today";
     const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    const start = stops.find((s) => s.properties.stop_number === 1)?.properties;
     const buggy = { status: buggyStatus, next: nextDep !== undefined && !eventDay && buggyState.up ? hm(nextDep) : null,
-        from: stops.find((s) => s.properties.stop_number === 1)?.properties.name ?? "Information Point" };
+        from: start?.name ?? "Information Point", lat: start?.lat ?? null, lon: start?.lon ?? null };
 
     return {
-        t, src: "park_sim", scenario: sc, event: ev?.name ?? null,
+        t, src: "park_sim", scenario: sc, event: eventName,
         lifts, bluebadge, buggy,
-        events: { zone, roads, name: ev?.name ?? null },
+        events: { zone, roads, name: eventName },
         _state: { lifts: liftState, buggy: buggyState, scenario }
     };
 }

@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "fetch-data": "node scripts/fetchRoutes.js"
+    "fetch-data": "node scripts/fetchRoutes.js",
+    "park-data": "node scripts/makeParkData.js"
   },
   "dependencies": {
     "@8thwall/engine-binary": "^1.0.0",
