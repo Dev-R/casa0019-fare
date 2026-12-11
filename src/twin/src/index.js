@@ -220,6 +220,13 @@ function showOverview() {
 function update(moveCamera = false) {
     const scene = engine.scenes[0];
 
+    // The AR view shows what the twin shows: the ticket's venue, and the event what-if
+    const arParams = new URLSearchParams();
+    const ticketVenue = new URLSearchParams(location.search).get("v");
+    if (data.venues[ticketVenue]) arParams.set("v", ticketVenue);
+    if (document.getElementById("event-what-if")?.checked) arParams.set("event", "1");
+    document.getElementById("ar-link").href = `./ar.html${arParams.size ? "?" + arParams : ""}`;
+
     setLiftOut(liftIsOut(), whatIf ? null : daboLiftAt);   // a what-if has no report time
 
     if (!venueSlug) return;

@@ -7,11 +7,38 @@ import { toLocal } from "./geoManager.js";
 import { highlightVenue, setLiftOut } from "./mapManager.js";
 import { showRoutes, clearRoutes, routePoints } from "./routeManager.js";
 import { createMQTTController } from "./mqttController.js";
+import { showClosures, setClosureHoles } from "./closureManager.js";
 
 const TARGET_NAME = "fare-fair-ticket";
 const MQTT_BROKER = "mqtt.cetools.org";
 const MQTT_TOPIC = "student/CASA0019/fare-fair";
 const LIFT_STALE_MS = 3 * 60 * 60 * 1000;  // as in index.js
+// ?event=1 shows a West Ham match day, as the twin's "What if there's an event on?" switch does
+const EVENT_DEMO = new URLSearchParams(location.search).get("event") === "1";
+const DEMO_EVENTS = { zone: "closed", roads: "closed_to_vehicles", name: "West Ham match day (what if)" };
+
+/**
+ * Show the result in the top bar, and a note under it when needed.
+ *
+ * @param {Object} result
+ * @param {string} result.venue Venue name, or the start text
+ * @param {string} [result.word] FARE, FAIR or CLOSED
+ * @param {string} [result.gap] e.g. "+179 m"
+ * @param {string} [result.note] One line under the bar
+ * @param {boolean} [result.event] The note is about an event
+ */
+function setResult({ venue, word, gap = "", note = "", event = false }) {
+    document.getElementById("ar-venue").textContent = venue;
+    const badge = document.getElementById("ar-word");
+    badge.hidden = !word;
+    badge.textContent = word ?? "";
+    badge.className = (word ?? "").toLowerCase();
+    document.getElementById("ar-gap").textContent = gap;
+    const line = document.getElementById("ar-note");
+    line.hidden = !note;
+    line.textContent = note;
+    line.classList.toggle("event", event);
+}
 
 /**
  * Create the 8th Wall camera pipeline module for the FARE / FAIR AR view.
@@ -35,6 +62,7 @@ export function createImageTargetPipeline({
     const ticketSlug = new URLSearchParams(location.search).get("v");
     let machineLiftOut = false;
     let feedLiftOut = false;
+    let parkEvents = null;      // events from the park simulator (<ROOT>/park)
     let userScale = 1;          // changed with the + and - buttons
 
     async function startScene() {
@@ -59,6 +87,9 @@ export function createImageTargetPipeline({
         const { anchor } = createARContent(scene, data);
         const fromTicket = Boolean(data.venues[ticketSlug]);
 
+        // The stadium sits inside the event zone: keep the hatching off its footprint, as in the twin
+        setClosureHoles([data.venues.stadium?.footprint].filter(Boolean));
+
         if (fromTicket) venueSlug = ticketSlug;
 
         /**
@@ -67,26 +98,41 @@ export function createImageTargetPipeline({
         function update() {
             const liftOut = feedLiftOut || (!fromTicket && machineLiftOut);
             const venue = data.venues[venueSlug];
+            const events = EVENT_DEMO ? DEMO_EVENTS : (parkEvents ?? {});
+            const eventOn = events.zone === "closed";
 
             setLiftOut(liftOut);
             highlightVenue(venueSlug);
+            // The same hatched zone and dashed roads as the twin, on the model
+            showClosures(scene, { events }).then(() => adoptMeshes(scene));
 
             const start = toLocal(data.start.lat, data.start.lon);
+            const eventNote = eventOn
+                ? `${events.name ?? "Event on"}: the hatched area is closed without a ticket`
+                : "";
 
             if (!venue) {
                 clearRoutes();
                 // Overview: the entrance and every venue
                 fitView([start, ...Object.values(data.venues).map((v) => toLocal(v.lat, v.lon))]);
-                document.getElementById("ar-result").textContent =
-                    "You are here: Pudding Mill Lane. Turn the dial on the machine.";
+                setResult({ venue: "You are here: Pudding Mill Lane", note: eventNote || "Turn the dial on the machine to choose a venue", event: eventOn });
                 return;
             }
 
-            const detour = venue.lift && liftOut && venue.routes.nolift;
-            const routes = {
-                foot: venue.routes.foot,
-                step: detour ? venue.routes.nolift : venue.routes.step
-            };
+            const event = eventOn && venue.routes.event;
+
+            if (event?.inside) {
+                // Inside the closure zone: no route, as in the twin
+                clearRoutes();
+                fitView([start, toLocal(venue.lat, venue.lon)]);
+                setResult({ venue: venue.name, word: "CLOSED", note: "Inside the event zone: ticket holders only, by the stewards' route", event: true });
+                return;
+            }
+
+            const detour = !event && venue.lift && liftOut && venue.routes.nolift;
+            const routes = event
+                ? { foot: event.foot, step: event.step }
+                : { foot: venue.routes.foot, step: detour ? venue.routes.nolift : venue.routes.step };
             const gap = routes.step.m - routes.foot.m;
 
             showRoutes(scene, routes, "step");
@@ -95,9 +141,13 @@ export function createImageTargetPipeline({
             // Zoom to this walk: both routes, start to door
             fitView([...routePoints(routes.foot), ...routePoints(routes.step)]);
 
-            document.getElementById("ar-result").textContent =
-                `${venue.name}: ${gap > 0 ? "FARE" : "FAIR"} +${gap} m` +
-                (detour ? " (park lift out)" : "");
+            setResult({
+                venue: venue.name,
+                word: gap > 0 ? "FARE" : "FAIR",
+                gap: `+${gap} m`,
+                note: event ? `${eventNote}. Both routes go round it` : detour ? "Park lift out: step-free route goes the long way" : "",
+                event: Boolean(event)
+            });
         }
 
         update();
@@ -112,7 +162,7 @@ export function createImageTargetPipeline({
             (topic, payload) => {
                 const name = topic.slice(MQTT_TOPIC.length + 1);
 
-                if (name !== "machine" && name !== "lifts") return;
+                if (name !== "machine" && name !== "lifts" && name !== "park") return;
 
                 let message;
 
@@ -122,7 +172,10 @@ export function createImageTargetPipeline({
                     return;
                 }
 
-                if (name === "machine") {
+                if (name === "park") {
+                    // The park simulator: only its event closures matter here
+                    parkEvents = message.events ?? null;
+                } else if (name === "machine") {
                     if (fromTicket) return;
                     venueSlug = data.venues[message.venue] ? message.venue : null;
                     machineLiftOut = Boolean(message.liftOut);
