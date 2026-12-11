@@ -301,18 +301,9 @@ const openGroups = new Set();
 
 // The same summaries as pills in the top bar; a pill opens its section. ?bar=0 turns them off.
 const SHOW_BAR = new URLSearchParams(location.search).get("bar") !== "0";
-// Preview: ?live=right puts Live access in its own panel on the right of the map, open by default
-const LIVE_RIGHT = new URLSearchParams(location.search).get("live") === "right";
-if (LIVE_RIGHT) {
-    const side = document.createElement("aside");
-    side.id = "live-panel";
-    side.setAttribute("aria-label", "Live access");
-    side.append(document.getElementById("lifts"));
-    document.body.append(side);
-    document.body.classList.add("live-right");
-}
-// Preview: ?live=top drops Live access from the side panel; each top-bar pill opens its own drop-down
-const LIVE_TOP = SHOW_BAR && new URLSearchParams(location.search).get("live") === "top";
+// Live access lives in the top bar: each pill opens its own drop-down with the details.
+// ?live=panel brings back the old list in the side panel.
+const LIVE_TOP = SHOW_BAR && new URLSearchParams(location.search).get("live") !== "panel";
 let menuGroup = null;   // the group whose drop-down is open, if any
 if (LIVE_TOP) {
     document.body.classList.add("live-top");
@@ -328,6 +319,8 @@ if (LIVE_TOP) {
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     addEventListener("resize", () => placeMenu());
+    // On a phone the pills scroll sideways: keep the drop-down under its pill
+    document.getElementById("status-scroll")?.addEventListener("scroll", () => placeMenu(), { passive: true });
 }
 const SHORT = { stations: "Station lifts", parklifts: "Park lifts", parking: "Blue Badge parking", events: "Events", buggy: "Park Mobility buggy" };
 
@@ -431,7 +424,7 @@ function render() {
     if (section.hidden) {
         section.hidden = false;
         // The top-bar pills already give the summary, so the panel's list starts closed then
-        document.getElementById("lifts-box").open = LIVE_RIGHT || !SHOW_BAR;
+        document.getElementById("lifts-box").open = !SHOW_BAR;
     }
     list.replaceChildren();
 
@@ -527,6 +520,7 @@ function placeMenu() {
     const r = pill.getBoundingClientRect();
     const width = menu.offsetWidth;
     menu.style.top = `${r.bottom + 10}px`;
+    menu.style.maxHeight = `${innerHeight - r.bottom - 22}px`;   // scrolls inside if long, never off the screen
     menu.style.left = `${Math.max(8, Math.min(r.left, innerWidth - width - 8))}px`;
 }
 

@@ -377,7 +377,7 @@ button[aria-pressed="true"]::before {
     a.ar-fab small { display: none; }
 
     /* Event day key: top left of the map, small, clear of the sheet */
-    body #closure-key, body.live-right #closure-key { top: 100px; bottom: auto; left: 8px; right: auto; max-width: 220px; padding: 6px 8px; font-size: 0.72rem; }
+    body #closure-key { top: 100px; bottom: auto; left: 8px; right: auto; max-width: 220px; padding: 6px 8px; font-size: 0.72rem; }
 
     #top-bar h1 {
         font-size: 1.05rem;
@@ -490,14 +490,7 @@ details[open] > .access-summary::after { transform: rotate(90deg); }
 .call-link:hover, .call-link:focus-visible { background: #164a94; outline: none; }
 .call-link strong { white-space: nowrap; }
 
-/* Preview (?live=right): Live access in its own panel on the right */
-#live-panel { position: absolute; top: 62px; right: 12px; z-index: 3; width: 370px; max-height: calc(100% - 100px); overflow-y: auto; overflow-x: hidden; padding: 4px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25); }
-#live-panel:has(#lifts[hidden]) { display: none; }
-#live-panel h2 { margin: 4px 0 6px; font-size: 1.1rem; }
-body.live-right #closure-key { bottom: 16px; right: auto; left: 370px; }
-body.live-right.panel-hidden #closure-key { left: 16px; }
-
-/* Preview (?live=top): Live access lives in the top bar; each pill opens a drop-down under it */
+/* Live access lives in the top bar; each pill opens a drop-down under it */
 body.live-top #lifts { display: none !important; }
 .status-pill.open { background: #ffffff; color: var(--ink); }
 .status-pill.open .lift-light { border-color: var(--ink); }
