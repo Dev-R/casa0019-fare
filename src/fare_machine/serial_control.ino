@@ -18,6 +18,8 @@
  * - reset       hold the needle at 90 degrees, the middle of the servo's travel,
  *               a safe place to start fitting the pointer
  * - gap N       hold the needle where N extra metres would point
+ * - +N min      hold the needle where N extra minutes would point, for
+ *               example "+30 min" (also "min 30"); MAX_MINUTES is full scale
  * - sweep       move slowly from FAIR to FARE and back, then hold at FAIR
  * - pulse A B  re-attach the servo with pulse widths A and B in microseconds
  *               (400 to 2600; the default is 500 2400) to test whether this
@@ -36,6 +38,8 @@
  */
 
 String serialLine;
+
+const int MAX_MINUTES = 30;  // minutes at full scale on the dial face (FARE end)
 
 // Collect characters until Enter, then run the command
 void checkSerialCommands() {
@@ -62,7 +66,7 @@ void runSerialCommand(String command) {
   }
 
   if (command == "help" || command == "?") {
-    Serial.println(F("Servo commands (replace N with a number): angle 0 to 180, for example 90 | +N, for example +10 | -N, for example -10 | gap N, for example gap 300 | fair | fare | mid | reset | pulse A B, for example pulse 500 2500 | sweep | auto"));
+    Serial.println(F("Servo commands (replace N with a number): angle 0 to 180, for example 90 | +N, for example +10 | -N, for example -10 | gap N, for example gap 300 | +N min, for example +30 min | fair | fare | mid | reset | pulse A B, for example pulse 500 2500 | sweep | auto"));
   } else if (command == "fair") {
     holdNeedle(ANGLE_FAIR);
   } else if (command == "fare") {
@@ -71,6 +75,18 @@ void runSerialCommand(String command) {
     holdNeedle(90);
   } else if (command == "mid") {
     holdNeedle((ANGLE_FAIR + ANGLE_FARE) / 2);
+  } else if (command.endsWith("min") || command.startsWith("min")) {
+    // "+30min" or "min30" once the spaces are gone
+    String digits = command;
+    digits.replace("+", "");
+    digits.replace("min", "");
+    if (!isNumber(digits)) {
+      Serial.println(F("servo: use +N min, for example +30 min"));
+      return;
+    }
+    int minutes = constrain(digits.toInt(), 0, MAX_MINUTES);
+    Serial.printf("servo: +%d min (full scale %d min)\n", minutes, MAX_MINUTES);
+    holdNeedle(map(minutes, 0, MAX_MINUTES, ANGLE_FAIR, ANGLE_FARE));
   } else if (command.startsWith("gap ")) {
     int gap = constrain(command.substring(4).toInt(), 0, MAX_GAP);
     Serial.printf("servo: gap %d m\n", gap);
