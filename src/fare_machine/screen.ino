@@ -119,9 +119,12 @@ void drawResult(bool fare, int gap) {
   tft.setTextSize(4);
   tft.setCursor(28, 95);
   tft.print(fare ? "FARE" : "FAIR");
+  // Metres on top, walking minutes under them (the gauge face is in minutes)
   tft.setTextSize(3);
-  tft.setCursor(172, 99);
+  tft.setCursor(172, 84);
   tft.printf("+%d m", gap);
+  tft.setCursor(172, 116);
+  tft.printf("+%d min", gapMinutes(gap));
 }
 
 // Two lines that say why, in plain words

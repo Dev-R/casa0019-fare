@@ -39,7 +39,6 @@
 
 String serialLine;
 
-const int MAX_MINUTES = 30;  // minutes at full scale on the dial face (FARE end)
 
 // Collect characters until Enter, then run the command
 void checkSerialCommands() {
@@ -88,9 +87,9 @@ void runSerialCommand(String command) {
     Serial.printf("servo: +%d min (full scale %d min)\n", minutes, MAX_MINUTES);
     holdNeedle(needleAngle(minutes, MAX_MINUTES));
   } else if (command.startsWith("gap ")) {
-    int gap = constrain(command.substring(4).toInt(), 0, MAX_GAP);
+    int gap = constrain(command.substring(4).toInt(), 0, MAX_MINUTES * WALK_M_PER_MIN);
     Serial.printf("servo: gap %d m\n", gap);
-    holdNeedle(needleAngle(gap, MAX_GAP));
+    holdNeedle(needleAngle(gap, MAX_MINUTES * WALK_M_PER_MIN));
   } else if (command.startsWith("pulse")) {
     setPulse(spaced.substring(5));
   } else if (command == "sweep") {

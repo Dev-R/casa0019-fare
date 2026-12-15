@@ -177,7 +177,7 @@ void printTicket(const View& view) {
   printerTextSize(0x22);
   printLine(view.fare ? "FARE" : "FAIR");
   printerTextSize(0x00);
-  snprintf(line, sizeof(line), "Step-free route: +%d m", view.gap);
+  snprintf(line, sizeof(line), "Step-free route: +%d m (+%d min)", view.gap, gapMinutes(view.gap));
   printLine(line);
 
   if (view.affected) {
