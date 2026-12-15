@@ -8,6 +8,7 @@ Firmware for the ticket machine. Open `fare_machine.ino` in the Arduino IDE; the
 | `dial.ino` | Rotary encoder and PRINT button |
 | `screen.ino` | TFT screen |
 | `gauge.ino` | Servo needle |
+| `serial_control.ino` | Servo commands from the Serial Monitor (setup) |
 | `sound.ino` | Buzzer |
 | `printer.ino` | Ticket and QR code |
 | `connections.ino` | WiFi and MQTT |

@@ -6,6 +6,8 @@
  *
  * Functionality:
  * - 0 m points at FAIR (20 degrees), MAX_GAP or more at FARE (160 degrees).
+ * - While needleManual is true (set from the Serial Monitor, see
+ *   serial_control.ino) moveNeedle() leaves the servo alone.
  *
  * Notes:
  * The servo runs from a separate 5 V supply (4.8 to 6 V only), ground shared
@@ -17,6 +19,8 @@ const int ANGLE_FAIR = 20;
 const int ANGLE_FARE = 160;
 const int MAX_GAP = 500;  // metres at full scale (largest gap is +473 m)
 
+bool needleManual = false;  // true while the Serial Monitor drives the needle
+
 void setupGauge() {
   needle.setPeriodHertz(50);
   needle.attach(PIN_SERVO, 500, 2400);
@@ -24,6 +28,9 @@ void setupGauge() {
 }
 
 void moveNeedle(int gap) {
+  if (needleManual) {
+    return;
+  }
   gap = constrain(gap, 0, MAX_GAP);
   needle.write(map(gap, 0, MAX_GAP, ANGLE_FAIR, ANGLE_FARE));
 }

@@ -19,6 +19,7 @@
  * - dial.ino         Rotary encoder (interrupts) and the PRINT button.
  * - screen.ino       Draws the TFT screen, only the parts that changed.
  * - gauge.ino        Moves the needle servo.
+ * - serial_control.ino  Servo commands from the Serial Monitor, for setup.
  * - sound.ino        Clicks and FAIR / FARE tones on the buzzer.
  * - printer.ino      Prints the ticket with a QR code to the twin.
  * - connections.ino  WiFi, MQTT, lift messages and publishing to the twin.
@@ -158,10 +159,12 @@ void setup() {
   setupConnections();
 
   Serial.println(F("You are here: Pudding Mill Lane. Turn the dial."));
+  Serial.println(F("Type help in the Serial Monitor for servo commands."));
 }
 
 void loop() {
   updateConnections();
+  checkSerialCommands();
 
   // Inputs
   bool userAction = false;
