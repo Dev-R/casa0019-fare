@@ -85,7 +85,7 @@ switches the twin's step-free detour.
 
 Dabo runs in real time and reports every 15 minutes (`FREQUENCY=900`, `REALTIME_MULTIPLIER=1` in
 `.env`). Writing or deleting `scenario.txt` makes it report at once, so demos don't wait.
-`main.py` and `mqtt_publisher.py` have small marked "Fair Fares" changes for this (early wake-up,
+`main.py` and `mqtt_publisher.py` in our Dabo fork (`chad-casa/dabo`, branch `fair-fares`) have small marked "Fair Fares" changes for this (early wake-up,
 real-time start clock, background network loop so the broker doesn't drop Dabo between reports).
 
 | Window | Folder | Command |

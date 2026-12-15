@@ -10,8 +10,9 @@ same signature:
 * hour/minute are Dabo's simulated clock (sped up by REALTIME_MULTIPLIER).
 * device_id is "<GeoJSON id>_01", e.g. "LIFT-WALLIS_01", because
   make_dabo_template.py uses the GeoJSON id as Dabo's device_type.
-* sensor_info is the sensor's dict from device_template.json, so every rate and
-  threshold is set there, not in code.
+* sensor_info is the sensor's dict from device_template.json. make_dabo_template.py
+  fills it from routing/data/model.json, which the park simulator (src/sim) reads too,
+  so every rate and threshold is set in one place, not in code.
 
 Scenario forcing (for the showcase): write a scenario name into scenario.txt
 (or set FAIRFARES_SCENARIO). Names come from ../scenarios.json. "auto" (default)
@@ -29,6 +30,11 @@ SCENARIO_JSON = os.getenv("FAIRFARES_SCENARIOS") or next(
                  os.path.join(HERE, "..", "..", "data", "scenarios.json")) if os.path.exists(p)),
     "scenarios.json")
 SCENARIO_TXT = os.getenv("FAIRFARES_SCENARIO_FILE", os.path.join(HERE, "scenario.txt"))
+MODEL_JSON = os.getenv("FAIRFARES_MODEL") or next(
+    (p for p in (os.path.join(HERE, "model.json"),
+                 os.path.join(HERE, "..", "data", "model.json"),
+                 os.path.join(HERE, "..", "..", "data", "model.json")) if os.path.exists(p)),
+    "model.json")
 
 _state = {}          # per-device state (lift up/down etc.)
 _shared = {}         # park-wide state (river level, today's event)
@@ -136,14 +142,24 @@ def ff_lift_status(hour, minute, device_id, info):
 # Event days: one draw per simulated day, shared by the zone and the roads
 # --------------------------------------------------
 
-EVENT_WINDOWS = {                      # (closed_from, closed_until) in hours
-    "match":   (12, 20),               # ~3 h either side of a 15:00 kick-off
-    "concert": (0, 24),                # island stays shut all day around concerts
-}
-ROAD_WINDOWS = {
-    "match":   (12, 20),
-    "concert": (10, 23.5),             # "10:00-15:00 until ~2 h after"
-}
+def _load_model():
+    """Model settings shared with the park simulator (routing/data/model.json)."""
+    try:
+        with open(MODEL_JSON) as f:
+            return json.load(f)
+    except OSError:
+        print(f"[fairfares] model.json not found ({MODEL_JSON}): using built-in defaults")
+        return {}
+
+
+MODEL = _load_model()
+_EV = MODEL.get("events", {})
+_FL = MODEL.get("flood", {})
+
+# (closed_from, closed_until) in hours. Defaults: ~3 h either side of a 15:00 kick-off;
+# the island stays shut all day around concerts; concert roads "10:00-15:00 until ~2 h after"
+EVENT_WINDOWS = {k: tuple(v) for k, v in _EV.get("zone_hours", {"match": [12, 20], "concert": [0, 24]}).items()}
+ROAD_WINDOWS = {k: tuple(v) for k, v in _EV.get("road_hours", {"match": [12, 20], "concert": [10, 23.5]}).items()}
 
 
 def _todays_event(hour, minute, info):
@@ -195,12 +211,17 @@ def ff_road_closure_status(hour, minute, device_id, info):
 def _river_level(hour, minute):
     """Mean-reverting level (cm): drifts back to ~55 cm, storms push it up."""
     steps, _ = _minutes_elapsed(("river_clock",), hour, minute)
-    level = _shared.get("river_cm", random.uniform(45, 65))
+    mean = _FL.get("river_mean_cm", 55)
+    drain = _FL.get("drain_per_minute", 0.002)               # drains back (~6 h half-life)
+    storm = _FL.get("storm_prob_per_minute", 0.0015)         # ~2 storms a day
+    rise_lo, rise_hi = _FL.get("storm_rise_cm", [10, 35])
+    low, high = _FL.get("river_range_cm", [30, 140])
+    level = _shared.get("river_cm", random.uniform(mean - 10, mean + 10))
     for _ in range(steps):
-        level += (55 - level) * 0.002                        # drains back (~6 h half-life)
-        if random.random() < 0.0015:                         # ~2 storms a day
-            level += random.uniform(10, 35)
-        level = max(30.0, min(140.0, level))
+        level += (mean - level) * drain
+        if random.random() < storm:
+            level += random.uniform(rise_lo, rise_hi)
+        level = max(float(low), min(float(high), level))
     _shared["river_cm"] = level
     return level
 
