@@ -74,7 +74,7 @@ void runSerialCommand(String command) {
   } else if (command == "reset") {
     holdNeedle(90);
   } else if (command == "mid") {
-    holdNeedle((ANGLE_FAIR + ANGLE_FARE) / 2);
+    holdNeedle(ANGLE_MID);
   } else if (command.endsWith("min") || command.startsWith("min")) {
     // "+30min" or "min30" once the spaces are gone
     String digits = command;
@@ -86,11 +86,11 @@ void runSerialCommand(String command) {
     }
     int minutes = constrain(digits.toInt(), 0, MAX_MINUTES);
     Serial.printf("servo: +%d min (full scale %d min)\n", minutes, MAX_MINUTES);
-    holdNeedle(map(minutes, 0, MAX_MINUTES, ANGLE_FAIR, ANGLE_FARE));
+    holdNeedle(needleAngle(minutes, MAX_MINUTES));
   } else if (command.startsWith("gap ")) {
     int gap = constrain(command.substring(4).toInt(), 0, MAX_GAP);
     Serial.printf("servo: gap %d m\n", gap);
-    holdNeedle(map(gap, 0, MAX_GAP, ANGLE_FAIR, ANGLE_FARE));
+    holdNeedle(needleAngle(gap, MAX_GAP));
   } else if (command.startsWith("pulse")) {
     setPulse(spaced.substring(5));
   } else if (command == "sweep") {
