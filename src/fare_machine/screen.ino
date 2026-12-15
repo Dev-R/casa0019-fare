@@ -20,7 +20,8 @@
  *   5.7:1 on the orange (WCAG AA needs 4.5:1). Check again if they change.
  * - The result is never colour alone: the word, the metres, the needle and
  *   the tune all carry it.
- * - Screen is 320 x 240 in rotation 1. Size 2 text fits 24 characters
+ * - Screen is 320 x 240 in rotation 3 (rotation 1 turned 180 degrees, as
+ *   the panel sits upside down in the enclosure). Size 2 text fits 24 characters
  *   between the 12 px margins.
  */
 
@@ -35,7 +36,7 @@ const int MARGIN = 12;
 void setupScreen() {
   tftSPI.begin(PIN_TFT_SCK, PIN_TFT_MISO, PIN_TFT_MOSI, PIN_TFT_CS);
   tft.begin(4000000);
-  tft.setRotation(1);
+  tft.setRotation(3);  // panel is mounted upside down: rotation 1 turned 180 degrees
   tft.setTextWrap(false);
 
   // Fixed parts
