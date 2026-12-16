@@ -23,6 +23,18 @@ const STYLE = {
 
 let routeMeshes = [];
 let currentMesh = null;
+let routeScale = 1;   // the AR view makes the lines thicker when zoomed out
+
+/**
+ * Multiply the width and height of the routes drawn from now on.
+ * The twin keeps 1; the AR view raises it so a line stays visible on a
+ * 5 cm picture.
+ *
+ * @param {number} scale
+ */
+export function setRouteScale(scale) {
+    routeScale = scale;
+}
 
 /**
  * Turn a route from routes.json into scene points.
@@ -52,8 +64,8 @@ export function showRoutes(scene, routes, active) {
         const tube = CreateTube(
             `route-${kind}`,
             {
-                path: points.map((p) => new Vector3(p.x, style.height, p.z)),
-                radius: style.radius,
+                path: points.map((p) => new Vector3(p.x, style.height * routeScale, p.z)),
+                radius: style.radius * routeScale,
                 tessellation: 8
             },
             scene

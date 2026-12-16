@@ -5,7 +5,7 @@ import { createARScene } from "./arScene.js";
 import { createARContent, adoptMeshes, fitView } from "./arContent.js";
 import { toLocal } from "./geoManager.js";
 import { highlightVenue, setLiftOut } from "./mapManager.js";
-import { showRoutes, clearRoutes, routePoints } from "./routeManager.js";
+import { showRoutes, clearRoutes, routePoints, setRouteScale } from "./routeManager.js";
 import { createMQTTController } from "./mqttController.js";
 import { showClosures, setClosureHoles } from "./closureManager.js";
 
@@ -135,11 +135,13 @@ export function createImageTargetPipeline({
                 : { foot: venue.routes.foot, step: detour ? venue.routes.nolift : venue.routes.step };
             const gap = routes.step.m - routes.foot.m;
 
+            // Zoom to this walk: both routes, start to door. Lines drawn in
+            // metres would be hairlines on the picture, so thicken them to
+            // about 1.5% of its width.
+            const size = fitView([...routePoints(routes.foot), ...routePoints(routes.step)]);
+            setRouteScale(Math.max(1, size / 330));
             showRoutes(scene, routes, "step");
             adoptMeshes(scene);
-
-            // Zoom to this walk: both routes, start to door
-            fitView([...routePoints(routes.foot), ...routePoints(routes.step)]);
 
             setResult({
                 venue: venue.name,

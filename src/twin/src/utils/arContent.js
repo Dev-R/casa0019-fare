@@ -55,7 +55,6 @@ export function createARContent(scene, data) {
     const cardMaterial = new StandardMaterial("cardMaterial", scene);
     cardMaterial.emissiveColor = new Color3(0.97, 0.97, 0.95);
     cardMaterial.disableLighting = true;
-    cardMaterial.alpha = 0.92;
     card.material = cardMaterial;
     card.position.y = -1;
     card.isPickable = false;
@@ -77,6 +76,7 @@ export function createARContent(scene, data) {
  * The picture is 1 unit wide on the anchor (the tracked image's scale).
  *
  * @param {{x: number, z: number}[]} points Scene positions in metres
+ * @returns {number} Metres shown across the picture
  */
 export function fitView(points) {
     const xs = points.map((p) => p.x);
@@ -93,6 +93,8 @@ export function fitView(points) {
     card.position.x = (minX + maxX) / 2;
     card.position.z = (minZ + maxZ) / 2;
     card.scaling.set(size, 1, size);
+
+    return size;
 }
 
 /**
