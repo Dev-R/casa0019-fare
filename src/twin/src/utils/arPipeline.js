@@ -2,7 +2,7 @@
 import { Quaternion } from "@babylonjs/core/Maths/math.vector";
 
 import { createARScene } from "./arScene.js";
-import { createARContent, adoptMeshes, fitView, setEndpoints, setRace, setStairs, showVenueOutline, getScaleMetres } from "./arContent.js";
+import { createARContent, adoptMeshes, fitView, setEndpoints, setRace, setStairs, showVenueOutline, getScaleMetres, setAdjust } from "./arContent.js";
 import { toLocal } from "./geoManager.js";
 import { setARMapOn, isARMapOn } from "./arMapManager.js";
 import { highlightVenue, setLiftOut } from "./mapManager.js";
@@ -280,6 +280,64 @@ export function createImageTargetPipeline({
         document.getElementById("ar-smaller").addEventListener("click", () => {
             userScale = Math.max(userScale / 1.25, 0.2);
         });
+
+        // Touch gestures on the camera view, for when tracking leaves the map a
+        // little off the paper: drag sideways to turn it, up and down to
+        // tilt it, pinch to resize, double-tap to put everything back
+        let turn = 0;
+        let tilt = 0;
+        const pointers = new Map();    // pointerId -> {x, y}
+        let pinchStart = null;         // {distance, scale} when two fingers land
+        let lastTap = 0;
+
+        const fingerGap = () => {
+            const [a, b] = [...pointers.values()];
+            return Math.hypot(a.x - b.x, a.y - b.y);
+        };
+
+        canvas.addEventListener("pointerdown", (event) => {
+            pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+            if (pointers.size === 2) {
+                pinchStart = { distance: fingerGap(), scale: userScale };
+            }
+
+            if (pointers.size === 1) {
+                const now = performance.now();
+                if (now - lastTap < 300) {
+                    turn = 0;
+                    tilt = 0;
+                    userScale = 1;
+                    setAdjust(turn, tilt);
+                }
+                lastTap = now;
+            }
+        });
+
+        canvas.addEventListener("pointermove", (event) => {
+            const previous = pointers.get(event.pointerId);
+            if (!previous) return;
+
+            const dx = event.clientX - previous.x;
+            const dy = event.clientY - previous.y;
+            pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+            if (pointers.size === 1) {
+                // About a quarter turn across the screen; tilt up to 35 degrees
+                turn += dx * 0.005;
+                tilt = Math.max(-0.6, Math.min(0.6, tilt + dy * 0.004));
+                setAdjust(turn, tilt);
+            } else if (pointers.size === 2 && pinchStart) {
+                userScale = Math.max(0.2, Math.min(6, pinchStart.scale * fingerGap() / pinchStart.distance));
+            }
+        });
+
+        const release = (event) => {
+            pointers.delete(event.pointerId);
+            if (pointers.size < 2) pinchStart = null;
+        };
+        canvas.addEventListener("pointerup", release);
+        canvas.addEventListener("pointercancel", release);
 
         // Map button: street map on the card, or plain paper
         const mapButton = document.getElementById("ar-map");

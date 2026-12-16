@@ -28,6 +28,7 @@ const PICTURE_ASPECT = 384 / 288;
 const FLATTEN = 0.15;
 
 let parkRoot = null;   // rotation and scale: the whole model
+let adjustNode = null; // turn and tilt set by the visitor's finger
 let fitNode = null;    // shifts the area being shown to the middle of the ticket
 let card = null;       // plain white base under the routes
 let startDot = null;   // where the visitor stands
@@ -69,8 +70,13 @@ export function createARContent(scene, data) {
         0
     );
 
+    // Between the model and the map: the visitor's own correction, turning
+    // round the middle of the card, for when tracking leaves it a little off
+    adjustNode = new TransformNode("adjustNode", scene);
+    adjustNode.parent = parkRoot;
+
     fitNode = new TransformNode("fitNode", scene);
-    fitNode.parent = parkRoot;
+    fitNode.parent = adjustNode;
     fitNode.scaling.y = FLATTEN;
 
     new HemisphericLight("light", new Vector3(0.3, 1, 0.2), scene);
@@ -163,6 +169,16 @@ function flatMaterial(scene, name, colour) {
     material.disableLighting = true;
     material.backFaceCulling = false;
     return material;
+}
+
+/**
+ * Turn the map flat on the card, and tilt it towards or away from the viewer.
+ *
+ * @param {number} turn Radians round the card's middle
+ * @param {number} tilt Radians about the card's left-right line
+ */
+export function setAdjust(turn, tilt) {
+    adjustNode.rotation.set(tilt, turn, 0);
 }
 
 /**
