@@ -11,112 +11,117 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FARE / FAIR - Data Device</title>
+    <!-- Same fonts as the twin: Space Grotesk (headings) and Inter (text), SIL Open Font License -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
     <style>
+        /* Colours from the twin (src/twin/src/style.css) */
+        :root {
+            --ink: #1f2023;
+            --blue: #1d5bb5;
+            --orange: #a8400f;
+            --rail: #e8692a;
+            --chalk: #f3f1ec;
+            --panel: #fbfaf7;
+            --line: #e2ded5;
+        }
+        * { box-sizing: border-box; }
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
             margin: 0;
-            background-color: #f0f0f0;
-            font-family: Arial, sans-serif;
-            line-height: 1.45;
+            padding: 24px 16px;
+            background-color: var(--chalk);
+            color: var(--ink);
+            font-family: Inter, "Segoe UI", Arial, Helvetica, sans-serif;
+            line-height: 1.55;
+            overflow-wrap: break-word;
         }
         .grid-container {
             display: grid;
-            grid-template-columns: 1fr;
-            grid-template-rows: auto auto auto auto;
-            gap: 1px;
-            padding: 1px;
-            background-color: #fff;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            width: 70vw;
+            grid-template-columns: minmax(0, 1fr);
+            width: min(1120px, 100%);
             margin: 0 auto;
+            background-color: var(--panel);
+            border: 1px solid var(--line);
         }
-        .title, .footer {
-            grid-column: 1 / -1;
-            background-color: #0b2545; /* navy, as the machine's screen */
+        .title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 24px;
+            background-color: var(--ink);
+            border-bottom: 4px solid var(--rail);
             color: #fff;
-            padding-left: 10px;
         }
-        .title p {
-            margin-top: 0;
-        }
+        .title svg { flex: none; width: 52px; height: 52px; }
+        .title h1 { margin: 0; font-size: 1.9rem; line-height: 1.15; letter-spacing: 0.02em; }
+        .title p { margin: 2px 0 0; color: #f3c9b0; }
+        h1, h2, .title_content { font-family: "Space Grotesk", Inter, Arial, sans-serif; }
         .ticket {
-            grid-column: 1 / -1;
-            padding: 10px;
+            padding: 12px 24px;
             background-color: #fff4e5;
-            color: #000;
+            border-bottom: 1px solid var(--line);
             display: none;
         }
         .content {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            background-color: #e6f2f1;
-            color: #000;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 28px;
+            padding: 20px 24px 28px;
         }
-        .text-description {
-            word-wrap: break-word;
-            padding: 10px;
+        .text-description p { margin: 0 0 14px; }
+        .text-description ul { margin: 0 0 14px; padding-left: 1.3em; }
+        .text-description li { margin-bottom: 6px; }
+        .title_content {
+            display: block;
+            margin-top: 22px;
+            color: var(--blue);
+            font-size: 1.2rem;
+            font-weight: 700;
         }
-        .media {
-            display: grid;
-            grid-template-rows: auto auto;
-            padding: 4px;
-            gap: 5px;
-            align-items: start;
-        }
-        .placeholder-box {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 240px;
-            border: 2px dashed #5c6b7a;
-            color: #3d4a57;
-            background-color: #fff;
-        }
+        .text-description > p:first-child .title_content { margin-top: 0; }
+        .media { align-self: start; position: sticky; top: 16px; }
+        img, video { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+        a { color: var(--blue); font-weight: 600; }
+        a:focus-visible, video:focus-visible { outline: 3px solid var(--rail); outline-offset: 2px; }
         .footer {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
-            gap: 10px;
-            background-color: #006c68; /* the machine's FAIR teal */
-            color: #fff;
-        }
-        .footer > div {
-            display: flex;
             align-items: center;
-            justify-content: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background-color: var(--ink);
+            color: #fff;
+            text-align: center;
         }
-        img, video {
-            max-width: 100%;
-            height: auto;
-        }
-        a {
-            font-weight: bold;
-            color: #ffffff;
-        }
-        .text-description a, .ticket a {
-            color: #00504d;
-        }
-        .title_content {
-            font-size: 1.2em;
-            font-weight: bold;
-            margin-bottom: 15px;
-            display: block;
-        }
+        .footer h2 { margin: 0; font-size: 1.1rem; }
+        .footer p { margin: 0; }
+        .footer a { color: #fff; }
         @media (max-width: 700px) {
-            .grid-container { width: 100vw; }
-            .content { grid-template-columns: 1fr; }
-            .footer { grid-template-columns: 1fr; }
+            body { padding: 0; }
+            .grid-container { border: 0; }
+            .title, .ticket, .content, .footer { padding-left: 16px; padding-right: 16px; }
+            .title h1 { font-size: 1.6rem; }
+            .content, .footer { grid-template-columns: minmax(0, 1fr); }
+            .media { position: static; }
         }
     </style>
 </head>
 <body>
     <div class="grid-container">
         <div class="title">
-            <h1>FARE / FAIR</h1>
-            <p>[placeholder] One line about the data device.</p>
+            <svg viewBox="0 0 40 40" role="img" aria-label="Scales logo">
+                <circle cx="20" cy="20" r="19" fill="#1d5bb5"/>
+                <g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 9v20M14 30h12M10 13h20"/>
+                    <path d="M12 13l-4 9h8zM28 13l-4 9h8z"/>
+                </g>
+                <circle cx="20" cy="9" r="2" fill="#e8692a"/>
+            </svg>
+            <div>
+                <h1>FARE / FAIR</h1>
+                <p>Advocating for equitable mobility</p>
+            </div>
         </div>
 
         <!-- Shown only when the page is opened from a ticket QR (?v=venue) -->
