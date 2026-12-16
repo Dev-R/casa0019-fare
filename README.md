@@ -46,7 +46,7 @@ Walks from Pudding Mill Lane, from OpenStreetMap [1] routed with Valhalla [2].
 
 |  #  | Block          | What it does                                                                                     |
 | :-: | -------------- | ------------------------------------------------------------------------------------------------ |
-|  1  | Data           | Every 2 hours a GitHub Action runs the lift bridge: it asks TfL for lift faults [3] and adds any park closure notice. |
+|  1  | Data           | Every 15 minutes a GitHub Action runs the lift bridge: it asks TfL for lift faults [3] and adds any park closure notice. |
 |  2  | Network        | The bridge publishes to an MQTT broker, which keeps the latest message for anyone who connects.   |
 |  3  | Ticket machine | Reads the lift data, works out FAIR or FARE, and shows it on the screen, the needle and a sound.  |
 |  4  | Visitor        | Turns the dial, presses PRINT, and scans the ticket's QR code.                                    |
