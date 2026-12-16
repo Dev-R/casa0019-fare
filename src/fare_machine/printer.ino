@@ -16,6 +16,8 @@
  *
  * Notes:
  * - HEATING_DOTS stays at 3: higher values draw over 2 A and trip the supply.
+ *   Darker print comes from a longer HEATING_TIME and PRINT_DENSITY instead,
+ *   which make each line slower but do not raise the peak current.
  * - Printer TX is not connected (5 V logic).
  * - Printing blocks for about 30 s. mqtt.loop() is called between lines to
  *   keep the broker connection alive; its callback only stores data.
@@ -25,8 +27,9 @@
 
 const int PRINTER_BAUD = 9600;
 const uint8_t HEATING_DOTS = 3;
-const uint8_t HEATING_TIME = 80;
+const uint8_t HEATING_TIME = 180;    // x10 us per dot line; longer = darker (was 80)
 const uint8_t HEATING_INTERVAL = 40;
+const uint8_t PRINT_DENSITY = 15;    // DC2 # density 0 to 31 (darker), break time 2
 const int LINE_DELAY_MS = 250;
 const int BITMAP_DELAY_MS = 300;  // between 8-row chunks; raise if it stalls
 
@@ -48,7 +51,7 @@ void printerCommand(uint8_t a, uint8_t b, uint8_t c) {
   printer.write(c);
 }
 
-// Wake, reset, then set the heating: ESC 7 dots time interval
+// Wake, reset, then set the heating (ESC 7 dots time interval) and density
 void configurePrinter() {
   printer.write((uint8_t)0xFF);
   printer.flush();
@@ -60,6 +63,8 @@ void configurePrinter() {
   printerCommand(0x1B, 0x37, HEATING_DOTS);
   printer.write(HEATING_TIME);
   printer.write(HEATING_INTERVAL);
+  // DC2 # n: print density in bits 0-4, break time in bits 5-7
+  printerCommand(0x12, 0x23, PRINT_DENSITY | (2 << 5));
   printer.flush();
   delay(200);
 }
