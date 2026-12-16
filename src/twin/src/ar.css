@@ -185,3 +185,33 @@ body {
     opacity: 0;
     pointer-events: none;
 }
+
+/* Map key above the buttons: the colours match the lines and dots on the ticket */
+#ar-legend {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 80px;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 6px 14px;
+    list-style: none;
+    border-radius: 999px;
+    background: rgba(251, 250, 247, 0.95);
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+#ar-legend li { display: flex; align-items: center; gap: 6px; }
+.key-line { width: 18px; height: 4px; border-radius: 2px; }
+.key-line.step { background: #1c5cb5; height: 6px; }
+.key-line.foot { background: var(--rail); }
+.key-dot { width: 10px; height: 10px; border-radius: 50%; }
+.key-dot.start { background: #1f2124; }
+.key-dot.end { background: #1a8c4e; }

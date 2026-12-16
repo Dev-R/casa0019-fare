@@ -278,6 +278,7 @@ export function createImageTargetPipeline({
             document.getElementById("onboarding-panel").classList.remove("hidden");
             document.getElementById("top-bar").classList.remove("hidden");
             document.getElementById("ar-controls").classList.remove("hidden");
+            document.getElementById("ar-legend").classList.remove("hidden");
         } catch (error) {
             console.error(
                 "[AR] failed to create the scene:",

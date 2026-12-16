@@ -71,10 +71,11 @@ export function createARContent(scene, data) {
     card.isPickable = false;
 
     // The AR view is a simple map: the two routes, a dark dot where the
-    // visitor stands and an orange dot at the venue. Buildings, lifts and
+    // visitor stands and a green dot at the venue. Buildings, lifts and
     // labels are still built (the twin's managers expect them) but hidden.
     startDot = makeDot(scene, "ar-start", new Color3(0.12, 0.13, 0.14));
-    endDot = makeDot(scene, "ar-end", new Color3(0.91, 0.41, 0.16));
+    // Green, so the venue is not mistaken for the orange shortest route
+    endDot = makeDot(scene, "ar-end", new Color3(0.1, 0.55, 0.31));
 
     createVenues(scene, data.venues);
     createMachinePin(scene, data.start);
@@ -173,5 +174,10 @@ function tidyView(scene) {
         if (mesh === card || mesh.parent !== fitNode) return;
         // Only the routes and the two dots are drawn
         mesh.isVisible = mesh.name.startsWith("route-") || mesh.name.startsWith("ar-");
+        // Both routes solid: the twin fades the one not being guided, which
+        // on paper made the shortest route look washed out
+        if (mesh.name === "route-foot" || mesh.name === "route-step") {
+            mesh.material.alpha = 1;
+        }
     });
 }
