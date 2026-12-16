@@ -1,0 +1,35 @@
+{
+  "_about": "Settings of the synthetic park model, in one place. Read by both runners: the Dabo add-on (routing/dabo-addon, Python, used to design and test the model with the router) and the park simulator (src/sim, JavaScript, runs in a GitHub Action every 15 minutes for the public twin). Change a number here and both follow. 'used_by' says which runner reads each block.",
+  "lift": {
+    "used_by": ["dabo", "sim"],
+    "fail_per_day": 0.4,
+    "repair_minutes": [45, 240],
+    "unknown_prob": 0.02,
+    "_note": "Two-state up/down chain stepped each simulated minute. [calibrate] FOI data on Wallis lift breakdowns."
+  },
+  "buggy": {
+    "used_by": ["sim"],
+    "fail_per_day": 0.15,
+    "repair_minutes": [60, 180],
+    "loop_minutes": 45,
+    "_note": "Same up/down chain as the lifts. Timetable comes from park.geojson (park_mobility_buggy_stop)."
+  },
+  "events": {
+    "used_by": ["dabo"],
+    "p_match_day": 0.15,
+    "p_concert_day": 0.10,
+    "zone_hours": { "match": [12, 20], "concert": [0, 24] },
+    "road_hours": { "match": [12, 20], "concert": [10, 23.5] },
+    "_note": "Dabo draws a random event each simulated day. The park simulator uses the fixture list in src/sim/events.json instead. Hours are our own assumption: the park map gives none."
+  },
+  "flood": {
+    "used_by": ["dabo"],
+    "river_mean_cm": 55,
+    "drain_per_minute": 0.002,
+    "storm_prob_per_minute": 0.0015,
+    "storm_rise_cm": [10, 35],
+    "river_range_cm": [30, 140],
+    "flood_above_cm": { "stated_by_park": 95, "possible": 115 },
+    "clear_margin_cm": 10
+  }
+}

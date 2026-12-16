@@ -8,10 +8,14 @@ Dabo then publishes to   <MQTT_TOPIC>/<root_topic>/<feature id>_01
 e.g.  student/CASA0019/fairfares/conditions/lifts/LIFT-WALLIS_01
 """
 import json
+import os
 import sys
 
 src, out = sys.argv[1], sys.argv[2]
 features = json.load(open(src))["features"]
+# Model settings shared with the park simulator (src/sim): routing/data/model.json
+MODEL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "model.json")))
+LIFT, EVENTS, FLOOD = MODEL["lift"], MODEL["events"], MODEL["flood"]
 
 COMMON = {
     "feature_id": {"type": "ff_feature_id"},
@@ -26,25 +30,28 @@ for f in features:
 
     if kind == "lift":
         sensors = {"status": {"type": "ff_lift_status",
-                              "fail_per_day": 0.4,          # [calibrate] FOI: Wallis lift breaks down
-                              "repair_minutes": [45, 240],
-                              "unknown_prob": 0.02}}
+                              "fail_per_day": LIFT["fail_per_day"],
+                              "repair_minutes": LIFT["repair_minutes"],
+                              "unknown_prob": LIFT["unknown_prob"]}}
         root = "lifts"
     elif kind == "event_closure_zone":
         sensors = {"status": {"type": "ff_event_zone_status",
-                              "p_match_day": 0.15, "p_concert_day": 0.10},
+                              "p_match_day": EVENTS["p_match_day"],
+                              "p_concert_day": EVENTS["p_concert_day"]},
                    "event": {"type": "ff_event_name"}}
         root = "events"
     elif kind == "event_road_closure":
         sensors = {"status": {"type": "ff_road_closure_status",
-                              "p_match_day": 0.15, "p_concert_day": 0.10}}
+                              "p_match_day": EVENTS["p_match_day"],
+                              "p_concert_day": EVENTS["p_concert_day"]}}
         root = "roads"
     elif kind == "flood_zone":
         # Zones the park itself says flood get a lower threshold than the
         # "possible" canal zones (one news report).
         stated = p.get("confidence") == "stated_by_park"
         sensors = {"status": {"type": "ff_flood_status",
-                              "flood_above_cm": 95 if stated else 115},
+                              "flood_above_cm": FLOOD["flood_above_cm"]["stated_by_park" if stated else "possible"],
+                              "clear_below_cm": FLOOD["flood_above_cm"]["stated_by_park" if stated else "possible"] - FLOOD["clear_margin_cm"]},
                    "river_level_cm": {"type": "ff_river_level"}}
         root = "flood"
     else:

@@ -4,7 +4,8 @@
  * conditions and the simulator's own state, so each run carries on from the last one.
  *
  *   Lifts        the Dabo add-on's lift model (routing/dabo-addon/fairfares_generators.py):
- *                failures per day, repairs of 45-240 min, occasional "unknown" report
+ *                failures per day, repairs of 45-240 min, occasional "unknown" report.
+ *                Settings shared with Dabo in routing/data/model.json
  *   Blue badge   free bays per car park, following a time-of-day curve; some close on event days
  *   Buggy        Park Mobility buggy: timetable from the park data, occasional breakdowns,
  *                no service on event days
@@ -30,8 +31,10 @@ const SCENARIOS = JSON.parse(fs.readFileSync(here("../../routing/data/scenarios.
 const EVENTS = JSON.parse(fs.readFileSync(here("./events.json"))).events;
 
 // ---------- settings ----------
-const LIFT = { fail_per_day: 0.4, repair_minutes: [45, 240], unknown_prob: 0.02 };
-const BUGGY = { fail_per_day: 0.15, repair_minutes: [60, 180], loop_minutes: 45 };
+// Lift and buggy settings are shared with the Dabo add-on: routing/data/model.json
+const MODEL = JSON.parse(fs.readFileSync(here("../../routing/data/model.json")));
+const LIFT = MODEL.lift;
+const BUGGY = MODEL.buggy;
 const BAYS_PLUS = 12;   // capacity used for "10+" bays
 const MAX_STEP_MIN = 6 * 60;   // after a long gap, simulate at most 6 hours
 // Park lift -> the lift id the twin's routes know (src/twin/public/data/routes.json): the Bridge 4

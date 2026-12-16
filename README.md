@@ -93,7 +93,32 @@ supply, not the board's 5V pin, with all grounds joined.
 | [`src/fare_machine`](src/fare_machine) | Machine firmware (Arduino)              |
 | [`src/bridge`](src/bridge)             | Lift bridge (Node)                      |
 | [`src/twin`](src/twin)                 | Digital twin and AR view (Babylon.js)   |
+| [`src/sim`](src/sim)                   | Park simulator (Node, GitHub Action)    |
+| [`routing`](routing)                   | Router, park data and the Dabo add-on   |
 | [`docs`](docs)                         | Leaflet page and built twin (GitHub Pages) |
+
+### Synthetic park data: Dabo, then a serverless simulator
+
+TfL publishes station lifts, but the park publishes nothing about its own lifts, event-day
+closures, flooding, Blue Badge bays or the Park Mobility buggy. We simulate those.
+
+1. **Designed and tested in Dabo.** We built the park model as an add-on to Dabo, UCL CASA's
+   synthetic MQTT publisher [5]: one simulated device per feature in the park GeoJSON (7 lifts,
+   1 event zone, 12 event roads, 11 flood zones), with demo scenarios switched live through
+   `scenario.txt`. We tested it end to end with the router on 10 Dec 2026
+   ([`routing/README.md`](routing/README.md)). Our Dabo fork ([`routing/dabo`](routing/dabo),
+   submodule) adds a real-time clock, instant scenario switching and a steady MQTT connection;
+   [`routing/dabo-addon`](routing/dabo-addon) installs the park sensor types into it.
+2. **Run serverless for the public twin.** Dabo needs a computer left running, and the twin
+   should work for anyone at any time. So we ported the model to a small Node script,
+   [`src/sim`](src/sim), that a GitHub Action runs every 15 minutes. It keeps its state on
+   the broker, so nothing needs hosting, and it adds the Blue Badge bays and the buggy.
+
+Both runners read the same settings, [`routing/data/model.json`](routing/data/model.json)
+(failure rates, repair times, event and flood settings), and the same
+[`scenarios.json`](routing/data/scenarios.json), so they are one model with two runners.
+Dabo remains the place to experiment: change a number in `model.json` or a rule in the add-on,
+force a scenario, and watch the router's step-free times change.
 
 ### Setting it up
 
@@ -129,6 +154,7 @@ Each part was tested alone before being combined: see [`tests`](tests) and
 2. Valhalla. _Open source routing engine_. https://github.com/valhalla/valhalla
 3. Transport for London. _Unified API_. https://api.tfl.gov.uk
 4. vsigno. _Data Device Information template_. https://codepen.io/vsigno/pen/bGJKRYz
+5. vsigno (UCL CASA). _Dabo: Data in a Box, a customizable MQTT publisher for synthetic data_. https://github.com/ucl-casa-ce/dabo
 
 <!-- TODO: workshop 7 example code (author, year, link) and literature. -->
 
