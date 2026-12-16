@@ -10,7 +10,6 @@ import {
     createMachinePin,
     createLift
 } from "./mapManager.js";
-import { setLabelScale } from "./labelManager.js";
 
 // Space left round the routes, as a share of the area shown
 const MARGIN = 0.15;
@@ -19,10 +18,6 @@ let parkRoot = null;   // rotation and scale: the whole model
 let fitNode = null;    // shifts the area being shown to the middle of the ticket
 let card = null;       // plain white base under the routes
 let shown = null;      // {minX, maxX, minZ, maxZ} in metres: the area on the card
-
-// Labels and markers float this high at most (metres), so on a tilted
-// ticket they stay over the spot they name instead of drifting off the card
-const LABEL_HEIGHT = 15;
 
 /**
  * Build the small park model that sits on the ticket's picture.
@@ -97,9 +92,6 @@ export function fitView(points) {
     card.position.z = (minZ + maxZ) / 2;
     card.scaling.set(size, 1, size);
 
-    // Labels about a quarter of the picture wide, whatever the zoom
-    setLabelScale(size / 1300);
-
     const half = size / 2;
     shown = {
         minX: card.position.x - half,
@@ -128,7 +120,7 @@ export function adoptMeshes(scene) {
 
 /**
  * Keep the picture readable: hide whatever lies off the card (other venues,
- * far markers) and bring labels down close to the paper.
+ * far markers) and the text labels.
  *
  * @param {Scene} scene
  */
@@ -145,12 +137,11 @@ function tidyView(scene) {
             && centre.z >= shown.minZ && centre.z <= shown.maxZ;
         mesh.isVisible = inside;
 
-        if (mesh.billboardMode) {
-            mesh.metadata = mesh.metadata ?? {};
-            mesh.metadata.arHeight ??= mesh.position.y;
-            mesh.position.y = Math.min(mesh.metadata.arHeight, LABEL_HEIGHT);
-            // Drawn after the model, so the card and routes never cut a label
-            mesh.renderingGroupId = 1;
+        // Text labels are hidden: on a 5 cm picture they are too small to
+        // read and, as camera-facing planes, drift away from the paper as
+        // the phone tilts. The top bar names the venue and the result.
+        if (mesh.name === "label") {
+            mesh.isVisible = false;
         }
     });
 }
