@@ -126,7 +126,24 @@
             <div class="text-description">
 
     <p><span class="title_content">DATASET <br/></span>
-    [placeholder] What the data is and where it comes from.</p>
+    <b>Routes (precomputed).</b> Every path, step and lift in the park comes from
+    <a href="https://www.openstreetmap.org">OpenStreetMap</a>. We routed it once with
+    <a href="https://github.com/valhalla/valhalla">Valhalla</a>, twice per venue: the shortest walk and
+    the step-free walk (no stairs), from Pudding Mill Lane to five venues, plus a version of each
+    lift-dependent route that avoids the lift. The machine and the twin read the same numbers, so they
+    always agree.</p>
+
+    <p><b>Live data (MQTT).</b> Changes travel over the CASA MQTT broker, which keeps the latest
+    message for anyone who connects:</p>
+    <ul>
+        <li><b>Station lift faults</b>, real, from the
+            <a href="https://api.tfl.gov.uk">TfL Unified API</a>, fetched every 2 hours.</li>
+        <li><b>Park lifts and event closures</b>, synthetic: the park publishes no feed, so a simulator
+            (built first in UCL CASA's Dabo) runs every 15 minutes.</li>
+        <li><b>The machine's own state</b>: the venue and result it shows, so the twin follows it.</li>
+    </ul>
+    <p>A lift message only says which lift is out; each device then switches to the matching
+    precomputed route. Data older than 3 hours is shown as offline, never as live.</p>
 
     <p><span class="title_content">DATA DEVICE (Physical)<br/></span>
     [placeholder] What the physical device shows and how.</p>
