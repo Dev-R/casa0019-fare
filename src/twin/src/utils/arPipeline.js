@@ -14,6 +14,9 @@ const MQTT_BROKER = "mqtt.cetools.org";
 const MQTT_TOPIC = "student/CASA0019/fare-fair";
 const LIFT_STALE_MS = 3 * 60 * 60 * 1000;  // as in index.js
 // ?event=1 shows a West Ham match day, as the twin's "What if there's an event on?" switch does
+// Widens the model so its card covers the printed picture (tuned on a ticket)
+const PICTURE_FIT = 1.3;
+
 const EVENT_DEMO = new URLSearchParams(location.search).get("event") === "1";
 const DEMO_EVENTS = { zone: "closed", roads: "closed_to_vehicles", name: "West Ham match day (what if)" };
 
@@ -236,8 +239,11 @@ export function createImageTargetPipeline({
             );
 
             // The model is 1 unit wide; make it the picture's width
-            // (8th Wall: width in the scene = scaledWidth x scale)
-            const width = (event.scale ?? 1) * (event.scaledWidth ?? 1);
+            // (8th Wall: width in the scene = scaledWidth x scale). The tracker
+            // reports the picture a little small, so PICTURE_FIT, set by eye
+            // as the CASA0019 workshop 7 example sets its model scale, widens
+            // the model until the card covers the printed frame.
+            const width = (event.scale ?? 1) * (event.scaledWidth ?? 1) * PICTURE_FIT;
 
             anchor.scaling.setAll(width * userScale);
         });
