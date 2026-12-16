@@ -1,12 +1,13 @@
-# Runs the lift bridge once every 2 hours: checks TfL for lift faults and
+# Runs the lift bridge once every 15 minutes: checks TfL for lift faults and
 # publishes one retained message to the MQTT broker, then stops.
 # Needs repository secrets MQTT_USER, MQTT_PASS and TFL_APP_KEY.
 name: Lift bridge
 
 on:
   schedule:
-    # Minute 17, every 2 hours (UTC). Off the hour, when GitHub is least busy.
-    - cron: "17 */2 * * *"
+    # Every 15 minutes, off the hour (GitHub is least busy then) and between the park
+    # simulator's runs (4,19,34,49), so both feeds update on the same rhythm
+    - cron: "11,26,41,56 * * * *"
   workflow_dispatch:
 
 permissions:

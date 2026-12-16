@@ -54,7 +54,7 @@ const params = new URLSearchParams(location.search);
 const DABO_BROKER = params.get("dabo") || params.get("broker");
 const MQTT_TOPIC = "student/CASA0019/fare-fair";
 
-// The bridge publishes every 2 minutes (laptop) or 2 hours (GitHub Action);
+// The bridge publishes every 2 minutes (laptop) or 15 minutes (GitHub Action);
 // older than 3 hours is not "live"
 const LIFT_STALE_MS = 3 * 60 * 60 * 1000;
 
