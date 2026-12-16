@@ -11,6 +11,9 @@
  *   lift message arrives while it prints.
  * - The QR code is made on the ESP32 (ESP-IDF qrcode component) and printed
  *   as a bitmap; it opens TWIN_URL (the twin) at this venue.
+ * - Step-free walking directions (directions.h) under the result, so the
+ *   ticket still gets a visitor there without a phone; the way round the
+ *   lift when that venue's lift is out.
  * - Under the QR, every ticket carries the same picture (ar_target.h): the
  *   twin's AR view tracks it and lays the park model on the ticket.
  *
@@ -24,6 +27,7 @@
  */
 
 #include "ar_target.h"
+#include "directions.h"
 
 const int PRINTER_BAUD = 9600;
 const uint8_t HEATING_DOTS = 3;
@@ -159,6 +163,41 @@ void printArTarget() {
   }
 }
 
+// The walking directions for this venue, left-aligned, one printed line each
+void printDirections(const View& view) {
+  const Venue& v = venues[view.venue];
+  const Directions* d = nullptr;
+  for (int i = 0; i < DIRECTIONS_COUNT; i++) {
+    if (strcmp(DIRECTIONS[i].slug, v.slug) == 0) {
+      d = &DIRECTIONS[i];
+    }
+  }
+  if (d == nullptr) {
+    return;
+  }
+
+  // Lift out for this venue: print the way round it
+  const char* text = view.affected ? d->liftOutLines : d->lines;
+  char line[40];
+
+  printerCommand(0x1B, 0x61, 0);  // align left
+  printerBold(true);
+  snprintf(line, sizeof(line), "STEP-FREE WAY, %d m:", view.affected ? d->liftOutMetres : d->metres);
+  printLine(line);
+  printerBold(false);
+
+  while (*text) {
+    const char* end = strchr(text, '\n');
+    int length = end ? end - text : strlen(text);
+    length = min(length, (int)sizeof(line) - 1);
+    memcpy(line, text, length);
+    line[length] = '\0';
+    printLine(line);
+    text += end ? (end - text) + 1 : strlen(text);
+  }
+  printerAlignCentre();
+}
+
 void printTicket(const View& view) {
   const Venue& v = venues[view.venue];
   char line[72];
@@ -199,6 +238,9 @@ void printTicket(const View& view) {
     strftime(line, sizeof(line), "%d %b %Y %H:%M", &now);
     printLine(line);
   }
+
+  printLine("");
+  printDirections(view);
 
   printLine("");
   if (hasQr) {

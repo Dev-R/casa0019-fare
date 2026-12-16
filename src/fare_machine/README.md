@@ -14,13 +14,15 @@ Firmware for the ticket machine. Open `fare_machine.ino` in the Arduino IDE; the
 | `connections.ino` | WiFi and MQTT |
 | `pins.h` | Pin map |
 | `ar_target.h` | The picture printed on every ticket for the AR view |
+| `directions.h` | Step-free walking directions printed on the ticket (generated, see below) |
 
 ## Using it
 
 1. Turn the dial to a venue. The screen shows FAIR or FARE with the extra metres and
    minutes, the needle points to the extra minutes, and a sound plays.
-2. Press PRINT for a ticket: venue, result, lift data (LIVE, DEMO or OFFLINE), date, a QR
-   code to the twin at that venue, and the AR picture.
+2. Press PRINT for a ticket: venue, result, lift data (LIVE, DEMO or OFFLINE), date,
+   step-free walking directions (the way round the lift if it is out), a QR code to the
+   twin at that venue, and the AR picture.
 3. Staff only: hold PRINT for 3 s to switch DEMO on or off. DEMO pretends the park lift
    is out, so the Stadium becomes +473 m (+8 min).
 
@@ -70,6 +72,12 @@ Then set the three angles in `gauge.ino` to what lines up with the face.
 print darker; `HEATING_DOTS` stays at 3, because heating more dots at once draws more
 current than a 2 A supply gives and the printer resets. Darker still means a better
 supply, not higher numbers.
+
+## Directions
+
+`directions.h` is made from the twin's route data, not typed: run `npm run directions`
+in `src/twin` after `npm run fetch-data`. Short legs are joined to the next one, so each
+line ends with a walk of at least 60 m and no turn is dropped.
 
 ## Power
 

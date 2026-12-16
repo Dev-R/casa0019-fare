@@ -16,6 +16,7 @@ Needs Node.js (the GitHub Action builds with Node 22). Run these in this folder:
     npm run dev          # local page with live reload
     npm run build        # writes the page to ../../docs/twin for GitHub Pages
     npm run fetch-data   # rebuilds public/data/routes.json from OpenStreetMap
+    npm run directions   # rewrites the ticket directions, ../fare_machine/directions.h
 
 `fetch-data` asks the public Valhalla and OpenStreetMap servers again, so the
 distances can change. The same distances are typed by hand into
@@ -36,6 +37,7 @@ update them too.
 - `src/utils/mqttController.js`, `mqttManager.js`: a small MQTT client wrapper,
   copied from the CASA0019 module materials (UCL CASA), workshop 7.
 - `scripts/fetchRoutes.js`: gets routes (Valhalla) and outlines (OpenStreetMap).
+- `scripts/makeDirections.js`: turns the step-free directions into the ticket's `directions.h`.
 
 ## AR view
 
