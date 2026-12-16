@@ -380,7 +380,7 @@ function initPanel(scene) {
  * Listen to the machine and the lift bridge.
  */
 function initMQTT() {
-    showStationLifts(null);   // last known TfL report from this browser, until a new one arrives
+    showStationLifts(engine.scenes[0], null);   // last known TfL report from this browser, until a new one arrives
 
     const mqttController = createMQTTController({ autoConnect: false });
 
@@ -520,7 +520,7 @@ function onLifts(payload) {
             : failed ? "Station lifts (TfL): not reachable" : "Station lifts (TfL): no recent report",
         fresh
     );
-    showStationLifts(lifts);
+    showStationLifts(engine.scenes[0], lifts);
     update();
 }
 

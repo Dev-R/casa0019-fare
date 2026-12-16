@@ -29,6 +29,20 @@ const STATIONS = [
     { name: "Hackney Wick", ids: ["910GHACKNYW"] }
 ];
 
+// Map positions of those stations, from TfL's StopPoint API (read 2026-12-16). One marker per
+// station: the feed says which station has a lift out, not which lift. Stratford and Stratford DLR
+// are about 15 m apart, so they share a marker.
+// Pudding Mill Lane (51.534302, -0.012755) is 59 m from the ticket machine, too close for both to
+// show: its sign stands beside the machine's pin and its label above "You are here".
+// sign and text move the sign and label [right, up] in the camera-facing plane, to keep them clear
+// of their neighbours, first of all in the opening view.
+const STATION_MARKERS = [
+    { name: "Stratford", ids: ["HUBSRA", "940GZZLUSTD", "940GZZDLSTD"], lat: 51.541806, lon: -0.003458 },
+    { name: "Stratford Int'l", ids: ["940GZZDLSIT"], lat: 51.545265, lon: -0.009638 },
+    { name: "Pudding Mill Ln", ids: ["940GZZDLPUD"], lat: 51.5343, lon: -0.0136, labelY: 88, sign: [38, -16], text: [0, 42] },
+    { name: "Hackney Wick", ids: ["910GHACKNYW"], lat: 51.54341, lon: -0.02492, text: [-80, 12] }
+];
+
 // Park lifts: short name and location for the list (ids from routing/data/park.geojson).
 // A lift not listed here still shows, with its GeoJSON name.
 const PARK = {
@@ -61,7 +75,7 @@ export function stationsWithLiftOut(out) {
 /**
  * New message from the lift bridge (or null on page load: use the stored report).
  */
-export function showStationLifts(lifts) {
+export function showStationLifts(scene, lifts) {
     if (lifts && lifts.src !== "error") {
         tfl = { t: lifts.t, out: (lifts.out ?? []).map((item) => item.id ?? item) };
         try { localStorage.setItem(STORE_KEY, JSON.stringify(tfl)); } catch { /* storage off */ }
@@ -69,6 +83,52 @@ export function showStationLifts(lifts) {
         try { tfl = JSON.parse(localStorage.getItem(STORE_KEY)); } catch { tfl = null; }
     }
     render();
+    showStationMarkers(scene);
+}
+
+const stationMarkers = {};   // station name -> { texture, label, state }
+
+/**
+ * Station lifts on the map (TfL, live): a round sign, so they are not mistaken for the simulated
+ * park lifts (posts), in the same green, red and grey as the Live access list.
+ */
+function showStationMarkers(scene) {
+    if (!scene) return;
+    const old = tfl && Date.now() / 1000 - tfl.t > STALE_S;
+    for (const station of STATION_MARKERS) {
+        let marker = stationMarkers[station.name];
+        if (!marker) {
+            const point = toLocal(station.lat, station.lon);
+            const texture = createSign(scene, `station-${station.name}`, point);
+            const label = createLabel(scene, "", 46);
+            label.position = new Vector3(point.x, station.labelY ?? 66, point.z);
+            const [right, up] = station.text ?? [0, 12];
+            label.bakeTransformIntoVertices(Matrix.Translation(right, up, 0));
+            if (station.sign) {
+                scene.getMeshByName(`station-${station.name}`)
+                    .bakeTransformIntoVertices(Matrix.Translation(...station.sign, 0));
+            }
+            marker = stationMarkers[station.name] = { texture, label, state: null };
+        }
+        const out = tfl?.out.some((id) => station.ids.includes(id));
+        const state = !tfl ? STATES.none : out ? STATES.out_of_service : STATES.in_service;
+        if (marker.state !== state) { drawStationSign(marker.texture, state); marker.state = state; }
+        const word = !tfl ? "waiting" : `${out ? "lift out" : "lifts OK"}${old ? ", last known" : ""} ${clock(tfl.t)}`;
+        setLabelText(marker.label, `${station.name}: ${word}`, state.label);
+    }
+}
+
+/** Station sign: a disc in the state colour with the up and down arrows of a lift. */
+function drawStationSign(texture, state) {
+    const ctx = texture.getContext();
+    ctx.clearRect(0, 0, 128, 128);
+    ctx.beginPath(); ctx.arc(64, 64, 58, 0, Math.PI * 2);
+    ctx.fillStyle = state.label; ctx.fill();
+    ctx.lineWidth = 6; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.moveTo(64, 24); ctx.lineTo(90, 56); ctx.lineTo(38, 56); ctx.closePath(); ctx.fill();    // up
+    ctx.beginPath(); ctx.moveTo(64, 104); ctx.lineTo(90, 72); ctx.lineTo(38, 72); ctx.closePath(); ctx.fill();   // down
+    texture.update();
 }
 
 /**
