@@ -179,6 +179,7 @@ body {
 }
 
 #ar-controls button { width: 48px; padding: 0; }
+#ar-controls button[hidden] { display: none; }
 #ar-controls a { font-size: 0.95rem; }
 
 .hidden {
@@ -194,9 +195,11 @@ body {
     bottom: 80px;
     z-index: 1000;
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 14px;
+    gap: 4px 14px;
     width: fit-content;
+    max-width: calc(100% - 48px);
     margin: 0 auto;
     padding: 6px 14px;
     list-style: none;
@@ -212,6 +215,8 @@ body {
 .key-line { width: 18px; height: 4px; border-radius: 2px; }
 .key-line.step { background: #1c5cb5; height: 6px; }
 .key-line.foot { background: var(--rail); }
+/* A diamond, as the stairs markers on the ticket */
+.key-stairs { width: 8px; height: 8px; background: #8c1414; transform: rotate(45deg); }
 .key-dot { width: 10px; height: 10px; border-radius: 50%; }
 .key-dot.start { background: #1f2124; }
 .key-dot.end { background: #1a8c4e; }

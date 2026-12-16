@@ -2,7 +2,7 @@
 import { Quaternion } from "@babylonjs/core/Maths/math.vector";
 
 import { createARScene } from "./arScene.js";
-import { createARContent, adoptMeshes, fitView, setEndpoints, setRace } from "./arContent.js";
+import { createARContent, adoptMeshes, fitView, setEndpoints, setRace, setStairs } from "./arContent.js";
 import { toLocal } from "./geoManager.js";
 import { highlightVenue, setLiftOut } from "./mapManager.js";
 import { showRoutes, clearRoutes, routePoints, setRouteScale } from "./routeManager.js";
@@ -20,6 +20,36 @@ const PICTURE_FIT = 1.0;
 const EVENT_DEMO = new URLSearchParams(location.search).get("event") === "1";
 const DEMO_EVENTS = { zone: "closed", roads: "closed_to_vehicles", name: "West Ham match day (what if)" };
 
+// Walking pace for times, the same as the machine's gauge (fare_machine/gauge.ino)
+const WALK_M_PER_MIN = 60;
+// Route step types from Valhalla: 40 stairs, 41 escalator
+const STAIRS_TYPES = [40, 41];
+
+/**
+ * Minutes to walk a distance, rounded up as on the machine.
+ *
+ * @param {number} metres
+ * @returns {number}
+ */
+function walkMinutes(metres) {
+    return metres <= 0 ? 0 : Math.ceil(metres / WALK_M_PER_MIN);
+}
+
+// What the read-aloud button says: kept up to date by setResult()
+let spoken = "";
+
+/**
+ * Read the result aloud with the phone's own voice (Web Speech API),
+ * for visitors who cannot easily read the screen over the camera view.
+ */
+function speakResult() {
+    if (!spoken) return;
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(spoken);
+    utterance.lang = "en-GB";
+    speechSynthesis.speak(utterance);
+}
+
 /**
  * Show the result in the top bar, and a note under it when needed.
  *
@@ -29,8 +59,12 @@ const DEMO_EVENTS = { zone: "closed", roads: "closed_to_vehicles", name: "West H
  * @param {string} [result.gap] e.g. "+179 m"
  * @param {string} [result.note] One line under the bar
  * @param {boolean} [result.event] The note is about an event
+ * @param {Object} [result.times] Walking minutes for the map key
+ * @param {number} result.times.foot Shortest route
+ * @param {number} result.times.step Step-free route
+ * @param {string} [result.say] Extra sentences for the read-aloud button
  */
-function setResult({ venue, word, gap = "", note = "", event = false }) {
+function setResult({ venue, word, gap = "", note = "", event = false, times = null, say = "" }) {
     document.getElementById("ar-venue").textContent = venue;
     const badge = document.getElementById("ar-word");
     badge.hidden = !word;
@@ -41,6 +75,12 @@ function setResult({ venue, word, gap = "", note = "", event = false }) {
     line.hidden = !note;
     line.textContent = note;
     line.classList.toggle("event", event);
+
+    // The race's finishing times, next to each line in the map key
+    document.getElementById("time-foot").textContent = times ? ` ${times.foot} min` : "";
+    document.getElementById("time-step").textContent = times ? ` ${times.step} min` : "";
+
+    spoken = [venue, word && `${word}.`, say, note].filter(Boolean).join(" ");
 }
 
 /**
@@ -117,6 +157,7 @@ export function createImageTargetPipeline({
             if (!venue) {
                 clearRoutes();
                 setRace(null);
+                setStairs(scene, []);
                 // Overview: the entrance and every venue
                 setEndpoints(start, null);
                 fitView([start, ...Object.values(data.venues).map((v) => toLocal(v.lat, v.lon))]);
@@ -131,6 +172,7 @@ export function createImageTargetPipeline({
                 // Inside the closure zone: no route, as in the twin
                 clearRoutes();
                 setRace(null);
+                setStairs(scene, []);
                 setEndpoints(start, toLocal(venue.lat, venue.lon));
                 fitView([start, toLocal(venue.lat, venue.lon)]);
                 adoptMeshes(scene);
@@ -159,10 +201,29 @@ export function createImageTargetPipeline({
             const footPoints = routePoints(routes.foot);
             setRace(footPoints, stepPoints);
 
+            // Stairs on the shortest route: the reason the step-free route is longer
+            const stairsAt = routes.foot.steps
+                .filter((step) => STAIRS_TYPES.includes(step.type))
+                .map((step) => footPoints[step.at])
+                .filter(Boolean);
+            setStairs(scene, stairsAt);
+
+            const times = { foot: walkMinutes(routes.foot.m), step: walkMinutes(routes.step.m) };
+            const stairsWords = stairsAt.length === 1 ? "one set of stairs" : `${stairsAt.length} sets of stairs`;
+            const say = [
+                gap > 0
+                    ? `The step-free route is ${gap} metres longer, about ${walkMinutes(gap)} more minutes.`
+                    : "Both routes are the same length.",
+                `Shortest route: ${times.foot} minutes${stairsAt.length ? `, with ${stairsWords}` : ""}.`,
+                `Step-free route: ${times.step} minutes.`
+            ].join(" ");
+
             setResult({
                 venue: venue.name,
                 word: gap > 0 ? "FARE" : "FAIR",
-                gap: `+${gap} m`,
+                gap: gap > 0 ? `+${gap} m · +${walkMinutes(gap)} min` : `+${gap} m`,
+                times,
+                say,
                 note: event ? `${eventNote}. Both routes go round it` : detour ? "Park lift out: step-free route goes the long way" : "",
                 event: Boolean(event)
             });
@@ -216,6 +277,11 @@ export function createImageTargetPipeline({
         document.getElementById("ar-smaller").addEventListener("click", () => {
             userScale = Math.max(userScale / 1.25, 0.2);
         });
+
+        // Read-aloud button, only where the browser has a voice
+        const speakButton = document.getElementById("ar-speak");
+        speakButton.hidden = !("speechSynthesis" in window);
+        speakButton.addEventListener("click", speakResult);
 
         // Runs each time the image target is found
         scene.onXrImageFoundObservable.add((event) => {

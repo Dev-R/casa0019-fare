@@ -29,6 +29,7 @@ let startDot = null;   // where the visitor stands
 let endDot = null;     // the venue
 let race = null;       // { runners: [{dot, path, total}], longest, startTime }
 let raceSize = 1;      // metres shown across the picture, for the runner size
+let stairs = [];       // diamond markers on the shortest route
 let shown = null;      // {minX, maxX, minZ, maxZ} in metres: the area on the card
 
 /**
@@ -97,8 +98,8 @@ export function createARContent(scene, data) {
     return { anchor, parkRoot };
 }
 
-function makeDot(scene, name, colour) {
-    const dot = CreateCylinder(name, { diameter: 1, height: 1, tessellation: 24 }, scene);
+function makeDot(scene, name, colour, tessellation = 24) {
+    const dot = CreateCylinder(name, { diameter: 1, height: 1, tessellation }, scene);
     const material = new StandardMaterial(`${name}Material`, scene);
     material.emissiveColor = colour;
     material.disableLighting = true;
@@ -167,6 +168,35 @@ function moveRunners() {
         // Above the route lines so they are never hidden by them
         runner.dot.position.set(a.x + (b.x - a.x) * t, raceSize * 0.05, a.z + (b.z - a.z) * t);
         runner.dot.scaling.set(size, 4, size);
+    });
+}
+
+// Dark red, so the stairs read apart from the orange route under them
+const STAIRS_COLOUR = new Color3(0.55, 0.08, 0.08);
+
+/**
+ * Mark the stairs (and escalators) on the shortest route with small
+ * diamonds, so the reason the routes differ is on the ticket too.
+ * Call after fitView(), which sets the size shown.
+ *
+ * @param {Scene} scene
+ * @param {{x: number, z: number}[]} points Where the stairs are; [] for none
+ */
+export function setStairs(scene, points) {
+    // Reuse the markers: make more only when a route has more stairs
+    while (stairs.length < points.length) {
+        stairs.push(makeDot(scene, `ar-stairs-${stairs.length}`, STAIRS_COLOUR, 4));
+    }
+
+    const size = raceSize * 0.04;
+
+    stairs.forEach((marker, i) => {
+        const point = points[i];
+        marker.setEnabled(Boolean(point));
+        if (!point) return;
+        // Between the route lines and the runners
+        marker.position.set(point.x, raceSize * 0.04, point.z);
+        marker.scaling.set(size, 4, size);
     });
 }
 
