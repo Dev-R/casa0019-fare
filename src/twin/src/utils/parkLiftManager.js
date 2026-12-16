@@ -7,7 +7,7 @@ import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
-import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 
 import { toLocal } from "./geoManager.js";
 import { createLabel, setLabelText } from "./labelManager.js";
@@ -205,6 +205,12 @@ const BAY_COLOURS = {
     shut: { sign: "#3a3b3e", label: "rgba(31, 32, 35, 0.92)" }
 };
 const bayMarkers = {};   // bay id -> { sign, texture, label, kind }
+// The North Park car park and the lift inside it share one map position. A bay this close to a lift
+// gets its sign beside the lift post and its label a row higher, so the lift stays visible. The
+// shift is inside the camera-facing planes, so it holds from every side and at any zoom.
+const SAME_PLACE_M = 10;
+const SIGN_ASIDE = Matrix.Translation(28, 0, 0);
+const LABEL_UP = Matrix.Translation(0, 46, 0);
 
 /** A map sign: a square that faces the camera, on a short graphite post. */
 function createSign(scene, name, point, info = null) {
@@ -276,6 +282,15 @@ function showBays(scene, message) {
             const texture = createSign(scene, `bay-${bay.id}`, point, { info: "bay", id: bay.id });
             const label = createLabel(scene, "", 46);
             label.position = new Vector3(point.x, 66, point.z);
+            const byLift = (message.lifts ?? []).some((lift) => {
+                if (!Number.isFinite(lift.lat)) return false;
+                const post = toLocal(lift.lat, lift.lon);
+                return Math.hypot(post.x - point.x, post.z - point.z) < SAME_PLACE_M;
+            });
+            if (byLift) {
+                scene.getMeshByName(`bay-${bay.id}`).bakeTransformIntoVertices(SIGN_ASIDE);
+                label.bakeTransformIntoVertices(LABEL_UP);
+            }
             marker = bayMarkers[bay.id] = { texture, label, kind: null };
         }
         const open = bay.status === "open";
