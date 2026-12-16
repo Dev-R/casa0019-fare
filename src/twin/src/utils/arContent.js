@@ -14,6 +14,13 @@ import {
 // Space left round the routes, as a share of the area shown
 const MARGIN = 0.15;
 
+// The printed picture is 288 x 384 dots: 4 units tall for every 3 wide
+const PICTURE_ASPECT = 384 / 288;
+
+// Buildings and route lines are squashed to this share of their height, so
+// the model lies on the paper like a printed map instead of standing up
+const FLATTEN = 0.15;
+
 let parkRoot = null;   // rotation and scale: the whole model
 let fitNode = null;    // shifts the area being shown to the middle of the ticket
 let card = null;       // plain white base under the routes
@@ -48,6 +55,7 @@ export function createARContent(scene, data) {
 
     fitNode = new TransformNode("fitNode", scene);
     fitNode.parent = parkRoot;
+    fitNode.scaling.y = FLATTEN;
 
     new HemisphericLight("light", new Vector3(0.3, 1, 0.2), scene);
 
@@ -83,21 +91,23 @@ export function fitView(points) {
     const maxX = Math.max(...xs);
     const minZ = Math.min(...zs);
     const maxZ = Math.max(...zs);
-    const size = Math.max(maxX - minX, maxZ - minZ, 200) * (1 + MARGIN * 2);
+    // Width shown across the picture; the height is PICTURE_ASPECT times it
+    const size = Math.max(maxX - minX, (maxZ - minZ) / PICTURE_ASPECT, 200) * (1 + MARGIN * 2);
+    const height = size * PICTURE_ASPECT;
 
     fitNode.position.set(-(minX + maxX) / 2, 0, -(minZ + maxZ) / 2);
     parkRoot.scaling.setAll(1 / size);
 
     card.position.x = (minX + maxX) / 2;
     card.position.z = (minZ + maxZ) / 2;
-    card.scaling.set(size, 1, size);
+    // The card covers the whole printed picture, so the model replaces it
+    card.scaling.set(size, 1, height);
 
-    const half = size / 2;
     shown = {
-        minX: card.position.x - half,
-        maxX: card.position.x + half,
-        minZ: card.position.z - half,
-        maxZ: card.position.z + half
+        minX: card.position.x - size / 2,
+        maxX: card.position.x + size / 2,
+        minZ: card.position.z - height / 2,
+        maxZ: card.position.z + height / 2
     };
 
     return size;
