@@ -133,6 +133,7 @@ void drawReason(const View& now) {
   char line1[25] = "";
   char note2[25] = "";
   const char* line2 = "";
+  uint16_t line2Colour = GREY;
 
   if (now.affected) {
     snprintf(line1, sizeof(line1), "Lift out: %s", v.liftName);
@@ -158,7 +159,9 @@ void drawReason(const View& now) {
   } else if (now.gap > 0) {
     snprintf(line1, sizeof(line1), "Step-free way is longer");
   } else {
-    snprintf(line1, sizeof(line1), "Step-free way is open");
+    snprintf(line1, sizeof(line1), "Step-free way is the");
+    line2 = "most direct route";
+    line2Colour = WHITE;  // one sentence over two lines
   }
 
   tft.fillRect(0, 154, 320, 40, NAVY);
@@ -166,7 +169,7 @@ void drawReason(const View& now) {
   tft.setTextColor(WHITE);
   tft.setCursor(MARGIN, 156);
   tft.print(line1);
-  tft.setTextColor(GREY);
+  tft.setTextColor(line2Colour);
   tft.setCursor(MARGIN, 176);
   tft.print(line2);
 }
