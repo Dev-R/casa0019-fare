@@ -149,13 +149,19 @@
     [placeholder] What the physical device shows and how.</p>
 
     <p><span class="title_content">DATA DEVICE (Digital)<br/></span>
-    [placeholder] What the <a href="twin/">digital twin</a> adds.</p>
+    Scanning Fare/Fair’s QR code provides users a <a href="twin/">3-D map</a> showing the current status of the park features that affect step-free access, the impact of events, useful phone numbers and the directions for their journey. It draws the shortest and step-free routes together. What-if switches show how the extra distance changes when the Bridge 4 lift is out or an event is on.</p>
+
+    <p>The state of various features is monitored live over MQTT including TfL lift data, the simulated park and the ticket machine. Each feature shows when it was last updated, and the twin can follow the machine’s dial live.</p>
+
+    <p>Once the ticket is printed the QR is scanned and the twin opens on the venue chosen on the machine, with the route starting at Pudding Mill Lane. In AR, 8th Wall tracks the ticket in the phone’s browser, with no app, while two dots race along both routes to show the extra time.</p>
+
+    <p>We built with Babylon.js and MQTT.js on OpenStreetMap and Valhalla routes and hosted on GitHub Pages.</p>
 
     <p><span class="title_content">HOW TO<br/></span>
     [placeholder] How to use the device.</p>
 
     <p><span class="title_content">LIMITS<br/></span>
-    [placeholder] What the data does not cover.</p>
+    Only the TfL station lifts are live; park lift, parking, event and buggy statuses are simulated, as the park publishes no live feed. Park features are estimated using open data providing approximations which may not be 100% accurate due to the lack of accessibility mapping, with features are accurate to 20 to 30 metres. Closures are manually copied from the Olympic Park website; in future a web scraper could add real events automatically. Flooding is modelled in Dabo but not yet shown on the twin. Walking times use one pace for everyone, so real mobility-aid speeds may differ.</p>
             </div>
             <div class="media">
                 <video controls playsinline preload="metadata" width="1920" height="1080"
