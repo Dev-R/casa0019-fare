@@ -182,13 +182,13 @@ export function setAdjust(turn, tilt) {
 }
 
 /**
- * Show the flat outline of one venue, or of every venue with null.
+ * Show the flat outline of one venue, of every venue with null, or of none with false.
  *
- * @param {string|null} slug
+ * @param {string|null|false} slug
  */
 export function showVenueOutline(slug) {
     Object.entries(outlines).forEach(([key, outline]) => {
-        outline.setEnabled(!slug || key === slug);
+        outline.setEnabled(slug !== false && (!slug || key === slug));
     });
 }
 

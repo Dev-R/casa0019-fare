@@ -148,7 +148,8 @@ export function createImageTargetPipeline({
 
             setLiftOut(liftOut);
             highlightVenue(venueSlug);
-            showVenueOutline(venue ? venueSlug : null);
+            // The street map already shows the buildings: outlines only on plain paper
+            showVenueOutline(isARMapOn() ? false : (venue ? venueSlug : null));
             // The same hatched zone and dashed roads as the twin, on the model
             showClosures(scene, { events }).then(() => adoptMeshes(scene));
 
@@ -211,7 +212,11 @@ export function createImageTargetPipeline({
                 .filter(Boolean);
             setStairs(scene, stairsAt);
 
-            const times = { foot: walkMinutes(routes.foot.m), step: walkMinutes(routes.step.m) };
+            // Step-free time is the shortest time plus the extra minutes, so the
+            // key always agrees with the "+N min" in the bar (rounding each walk
+            // on its own could show 12 and 12 min for a +1 min gap)
+            const footMinutes = walkMinutes(routes.foot.m);
+            const times = { foot: footMinutes, step: footMinutes + walkMinutes(gap) };
             const stairsWords = stairsAt.length === 1 ? "one set of stairs" : `${stairsAt.length} sets of stairs`;
             const say = [
                 gap > 0
@@ -349,6 +354,7 @@ export function createImageTargetPipeline({
         mapButton.addEventListener("click", () => {
             setARMapOn(!isARMapOn());
             showMapState();
+            update();
         });
 
         // Read-aloud button, only where the browser has a voice
