@@ -13,6 +13,16 @@ Firmware for the ticket machine. Open `fare_machine.ino` in the Arduino IDE; the
 | `printer.ino` | Ticket and QR code |
 | `connections.ino` | WiFi and MQTT |
 | `pins.h` | Pin map |
+| `ar_target.h` | The picture printed on every ticket for the AR view |
+
+## Using it
+
+1. Turn the dial to a venue. The screen shows FAIR or FARE with the extra metres and
+   minutes, the needle points to the extra minutes, and a sound plays.
+2. Press PRINT for a ticket: venue, result, lift data (LIVE, DEMO or OFFLINE), date, a QR
+   code to the twin at that venue, and the AR picture.
+3. Staff only: hold PRINT for 3 s to switch DEMO on or off. DEMO pretends the park lift
+   is out, so the Stadium becomes +473 m (+8 min).
 
 ## Setup
 
@@ -25,5 +35,43 @@ Firmware for the ticket machine. Open `fare_machine.ino` in the Arduino IDE; the
 Pins and wiring: see [`pins.h`](pins.h) and the wiring table in the
 [main README](../../README.md#wiring).
 
-Power: the servo takes 4.8 to 6 V only and the printer 5 to 9 V. Neither runs from the
+## Lining up the needle
+
+The dial face is printed in minutes, 0 to 30+. `gauge.ino` turns extra metres into
+minutes (`WALK_M_PER_MIN`, 60) and minutes into an angle through three fixed points:
+
+| Constant | Angle | Face |
+|----------|:-----:|------|
+| `ANGLE_FAIR` | 13 | 0 min (FAIR) |
+| `ANGLE_MID` | 77 | 15 min |
+| `ANGLE_FARE` | 150 | 30 min (`MAX_MINUTES`) |
+
+To fit the pointer or check these on a new build, open the Serial Monitor at 115200
+(line ending "Newline") and type:
+
+| Command | Does |
+|---------|------|
+| `help` | List the commands |
+| `90` (any 0 to 180) | Hold the needle at that angle |
+| `+10`, `-1` | Turn the needle by that many degrees |
+| `fair`, `mid`, `fare` | Hold the needle at 0, 15 or 30 minutes |
+| `+15 min` | Hold the needle where 15 extra minutes points |
+| `gap 473` | Hold the needle where 473 extra metres points |
+| `reset` | Hold at 90 degrees, a safe start for fitting the pointer |
+| `sweep` | Move slowly from FAIR to FARE and back |
+| `pulse 500 2400` | Re-attach the servo with other pulse widths (microseconds) |
+| `auto` | Give the needle back to the machine |
+
+Then set the three angles in `gauge.ino` to what lines up with the face.
+
+## Printer
+
+`printer.ino` sends raw ESC/POS. `HEATING_TIME` (180) and `PRINT_DENSITY` (15) make the
+print darker; `HEATING_DOTS` stays at 3, because heating more dots at once draws more
+current than a 2 A supply gives and the printer resets. Darker still means a better
+supply, not higher numbers.
+
+## Power
+
+The servo takes 4.8 to 6 V only and the printer 5 to 9 V. Neither runs from the
 board's 5V pin; join all grounds to the ESP32's.
