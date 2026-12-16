@@ -5,7 +5,11 @@ import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import { ExtrudePolygon } from "@babylonjs/core/Meshes/Builders/polygonBuilder";
+import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
+import earcut from "earcut";
 
+import { toLocal } from "./geoManager.js";
 import {
     createVenues,
     createMachinePin,
@@ -29,8 +33,13 @@ let startDot = null;   // where the visitor stands
 let endDot = null;     // the venue
 let race = null;       // { runners: [{dot, path, total}], longest, startTime }
 let raceSize = 1;      // metres shown across the picture, for the runner size
+let frame = null;      // thin dark border round the card
+let outlines = {};     // flat outline of each venue, by slug
+let scaleBar = null;   // scale bar in one corner of the card
+let northArrow = null; // arrow pointing north in the opposite corner
 let stairs = [];       // diamond markers on the shortest route
-let shown = null;      // {minX, maxX, minZ, maxZ} in metres: the area on the card
+let shown = null;
+let scaleMetres = 100; // length of the scale bar      // {minX, maxX, minZ, maxZ} in metres: the area on the card
 
 /**
  * Build the small park model that sits on the ticket's picture.
@@ -67,11 +76,57 @@ export function createARContent(scene, data) {
 
     card = CreateGround("card", { width: 1, height: 1 }, scene);
     const cardMaterial = new StandardMaterial("cardMaterial", scene);
-    cardMaterial.emissiveColor = new Color3(0.97, 0.97, 0.95);
+    // Warm paper, like a printed map, so it stands out from a white table
+    cardMaterial.emissiveColor = new Color3(0.98, 0.95, 0.88);
     cardMaterial.disableLighting = true;
     card.material = cardMaterial;
     card.position.y = -1;
     card.isPickable = false;
+
+    // A dark frame just under the card shows round its edge as a border
+    frame = CreateGround("ar-frame", { width: 1, height: 1 }, scene);
+    frame.material = flatMaterial(scene, "ar-frameMaterial", new Color3(0.12, 0.13, 0.14));
+    frame.material.zOffset = 4;
+    frame.position.y = -1.5;
+    frame.isPickable = false;
+    frame.parent = fitNode;
+
+    // Venue buildings drawn flat in pale grey: all of them on the overview,
+    // only the chosen one (where the route ends) on a venue
+    Object.entries(data.venues).forEach(([slug, venue]) => {
+        const shape = venue.footprint
+            .slice(0, -1)
+            .map(([lat, lon]) => {
+                const point = toLocal(lat, lon);
+                return new Vector3(point.x, 0, point.z);
+            });
+        const outline = ExtrudePolygon(`ar-venue-${slug}`, { shape, depth: 0.2 }, scene, earcut);
+        outline.material = flatMaterial(scene, `ar-venueMaterial-${slug}`, new Color3(0.78, 0.77, 0.74));
+        outline.material.zOffset = -2;
+        outline.position.y = -0.4;
+        outline.isPickable = false;
+        outline.parent = fitNode;
+        outlines[slug] = outline;
+    });
+
+    // Scale bar: a dark bar whose length fitView() sets to a round number of metres
+    scaleBar = CreateBox("ar-scale", { size: 1 }, scene);
+    scaleBar.material = flatMaterial(scene, "ar-scaleMaterial", new Color3(0.12, 0.13, 0.14));
+    scaleBar.isPickable = false;
+    scaleBar.parent = fitNode;
+
+    // North arrow: an arrowhead drawn in map space, so it points north
+    // however the model is turned on the ticket
+    const arrowShape = [
+        new Vector3(0, 0, 0.5),
+        new Vector3(0.32, 0, -0.5),
+        new Vector3(0, 0, -0.22),
+        new Vector3(-0.32, 0, -0.5)
+    ];
+    northArrow = ExtrudePolygon("ar-north", { shape: arrowShape, depth: 0.2 }, scene, earcut);
+    northArrow.material = flatMaterial(scene, "ar-northMaterial", new Color3(0.12, 0.13, 0.14));
+    northArrow.isPickable = false;
+    northArrow.parent = fitNode;
 
     // The AR view is a simple map: the two routes, a dark dot where the
     // visitor stands and a green dot at the venue. Buildings, lifts and
@@ -96,6 +151,26 @@ export function createARContent(scene, data) {
     adoptMeshes(scene);
 
     return { anchor, parkRoot };
+}
+
+// Unlit colour that looks the same from any angle, for flat map marks
+function flatMaterial(scene, name, colour) {
+    const material = new StandardMaterial(name, scene);
+    material.emissiveColor = colour;
+    material.disableLighting = true;
+    material.backFaceCulling = false;
+    return material;
+}
+
+/**
+ * Show the flat outline of one venue, or of every venue with null.
+ *
+ * @param {string|null} slug
+ */
+export function showVenueOutline(slug) {
+    Object.entries(outlines).forEach(([key, outline]) => {
+        outline.setEnabled(!slug || key === slug);
+    });
 }
 
 function makeDot(scene, name, colour, tessellation = 24) {
@@ -249,7 +324,31 @@ export function fitView(points) {
         maxZ: card.position.z + height / 2
     };
 
+    // Border about 1.5% of the picture wide, outside the card
+    frame.position.x = card.position.x;
+    frame.position.z = card.position.z;
+    frame.scaling.set(size * 1.03, 1, height + size * 0.03);
+
+    // Scale bar about a quarter of the width, rounded to a length people know
+    const inset = size * 0.06;
+    scaleMetres = [50, 100, 200, 250, 500, 1000].filter((m) => m <= size * 0.3).pop() ?? 50;
+    scaleBar.scaling.set(scaleMetres, 2, size * 0.012);
+    scaleBar.position.set(shown.minX + inset + scaleMetres / 2, 0, shown.minZ + inset);
+
+    const arrowSize = size * 0.07;
+    northArrow.scaling.set(arrowSize, 1, arrowSize);
+    northArrow.position.set(shown.maxX - inset, 0, shown.minZ + inset + arrowSize / 2);
+
     return size;
+}
+
+/**
+ * The length the scale bar stands for, for the map key.
+ *
+ * @returns {number} Metres
+ */
+export function getScaleMetres() {
+    return scaleMetres;
 }
 
 /**

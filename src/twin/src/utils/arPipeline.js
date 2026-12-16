@@ -2,7 +2,7 @@
 import { Quaternion } from "@babylonjs/core/Maths/math.vector";
 
 import { createARScene } from "./arScene.js";
-import { createARContent, adoptMeshes, fitView, setEndpoints, setRace, setStairs } from "./arContent.js";
+import { createARContent, adoptMeshes, fitView, setEndpoints, setRace, setStairs, showVenueOutline, getScaleMetres } from "./arContent.js";
 import { toLocal } from "./geoManager.js";
 import { highlightVenue, setLiftOut } from "./mapManager.js";
 import { showRoutes, clearRoutes, routePoints, setRouteScale } from "./routeManager.js";
@@ -79,6 +79,7 @@ function setResult({ venue, word, gap = "", note = "", event = false, times = nu
     // The race's finishing times, next to each line in the map key
     document.getElementById("time-foot").textContent = times ? ` ${times.foot} min` : "";
     document.getElementById("time-step").textContent = times ? ` ${times.step} min` : "";
+    document.getElementById("scale-text").textContent = `${getScaleMetres()} m`;
 
     spoken = [venue, word && `${word}.`, say, note].filter(Boolean).join(" ");
 }
@@ -146,6 +147,7 @@ export function createImageTargetPipeline({
 
             setLiftOut(liftOut);
             highlightVenue(venueSlug);
+            showVenueOutline(venue ? venueSlug : null);
             // The same hatched zone and dashed roads as the twin, on the model
             showClosures(scene, { events }).then(() => adoptMeshes(scene));
 

@@ -217,6 +217,8 @@ body {
 .key-line.foot { background: var(--rail); }
 /* A diamond, as the stairs markers on the ticket */
 .key-stairs { width: 8px; height: 8px; background: #8c1414; transform: rotate(45deg); }
+/* The scale bar in the corner of the ticket map, with the length it stands for */
+.key-scale { width: 22px; height: 4px; background: var(--ink); }
 .key-dot { width: 10px; height: 10px; border-radius: 50%; }
 .key-dot.start { background: #1f2124; }
 .key-dot.end { background: #1a8c4e; }
