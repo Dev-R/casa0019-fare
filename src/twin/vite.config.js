@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import { viteStaticCopy } from "vite-plugin-static-copy";
+import { qrcode } from "vite-plugin-qrcode";
 
 // Two pages: index.html (3D map) and ar.html (AR view).
 // Relative base so the built twin works from /docs/twin on GitHub Pages.
@@ -21,6 +22,10 @@ export default defineConfig({
     plugins: [
         // The phone camera needs https, also on the local dev server
         basicSsl(),
+
+        // With --host, print a QR code of the network address to open the dev
+        // server on a phone
+        qrcode(),
 
         // Copy the 8th Wall runtime into the build, so ar.html can load it from
         // ./external/ (setup from the CASA0019 workshop 7 example, UCL CASA).
