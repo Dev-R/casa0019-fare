@@ -4,6 +4,7 @@ import { Quaternion } from "@babylonjs/core/Maths/math.vector";
 import { createARScene } from "./arScene.js";
 import { createARContent, adoptMeshes, fitView, setEndpoints, setRace, setStairs, showVenueOutline, getScaleMetres } from "./arContent.js";
 import { toLocal } from "./geoManager.js";
+import { setARMapOn, isARMapOn } from "./arMapManager.js";
 import { highlightVenue, setLiftOut } from "./mapManager.js";
 import { showRoutes, clearRoutes, routePoints, setRouteScale } from "./routeManager.js";
 import { createMQTTController } from "./mqttController.js";
@@ -278,6 +279,18 @@ export function createImageTargetPipeline({
 
         document.getElementById("ar-smaller").addEventListener("click", () => {
             userScale = Math.max(userScale / 1.25, 0.2);
+        });
+
+        // Map button: street map on the card, or plain paper
+        const mapButton = document.getElementById("ar-map");
+        const showMapState = () => {
+            mapButton.setAttribute("aria-pressed", String(isARMapOn()));
+            document.getElementById("ar-credit").hidden = !isARMapOn();
+        };
+        showMapState();
+        mapButton.addEventListener("click", () => {
+            setARMapOn(!isARMapOn());
+            showMapState();
         });
 
         // Read-aloud button, only where the browser has a voice

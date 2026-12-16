@@ -64,8 +64,11 @@
                 <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>
         </button>
+        <button id="ar-map" class="ar-text-button" aria-pressed="true" aria-label="Show the street map">Map</button>
         <a id="ar-back" href="./index.html">3D map</a>
     </div>
+
+    <p id="ar-credit" hidden>Map © OpenStreetMap contributors</p>
 
     <canvas id="renderCanvas"></canvas>
     <script type="module" src="/src/ar.js"></script>

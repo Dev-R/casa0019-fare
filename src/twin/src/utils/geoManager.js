@@ -27,6 +27,20 @@ export function toLocal(lat, lon) {
 }
 
 /**
+ * Convert scene metres back to latitude and longitude (inverse of toLocal).
+ *
+ * @param {number} x Metres east of ORIGIN
+ * @param {number} z Metres north of ORIGIN
+ * @returns {{lat: number, lon: number}}
+ */
+export function toLatLon(x, z) {
+    return {
+        lat: ORIGIN.lat + z / METRES_PER_DEGREE,
+        lon: ORIGIN.lon + x / (METRES_PER_DEGREE * COS_LAT)
+    };
+}
+
+/**
  * Decode a Valhalla route shape (encoded polyline, 6 decimal places)
  * into [lat, lon] pairs.
  *

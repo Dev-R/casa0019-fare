@@ -10,6 +10,7 @@ import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import earcut from "earcut";
 
 import { toLocal } from "./geoManager.js";
+import { createARMap, drawARMap } from "./arMapManager.js";
 import {
     createVenues,
     createMachinePin,
@@ -82,6 +83,8 @@ export function createARContent(scene, data) {
     card.material = cardMaterial;
     card.position.y = -1;
     card.isPickable = false;
+    // A sharp street map for just the area shown (off with ?map=0 or the Map button)
+    createARMap(scene, cardMaterial);
 
     // A dark frame just under the card shows round its edge as a border
     frame = CreateGround("ar-frame", { width: 1, height: 1 }, scene);
@@ -323,6 +326,8 @@ export function fitView(points) {
         minZ: card.position.z - height / 2,
         maxZ: card.position.z + height / 2
     };
+
+    drawARMap(shown);
 
     // Border about 1.5% of the picture wide, outside the card
     frame.position.x = card.position.x;
