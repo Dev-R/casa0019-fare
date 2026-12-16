@@ -115,6 +115,7 @@ export function createImageTargetPipeline({
                 clearRoutes();
                 // Overview: the entrance and every venue
                 fitView([start, ...Object.values(data.venues).map((v) => toLocal(v.lat, v.lon))]);
+                adoptMeshes(scene);
                 setResult({ venue: "You are here: Pudding Mill Lane", note: eventNote || "Turn the dial on the machine to choose a venue", event: eventOn });
                 return;
             }
@@ -125,6 +126,7 @@ export function createImageTargetPipeline({
                 // Inside the closure zone: no route, as in the twin
                 clearRoutes();
                 fitView([start, toLocal(venue.lat, venue.lon)]);
+                adoptMeshes(scene);
                 setResult({ venue: venue.name, word: "CLOSED", note: "Inside the event zone: ticket holders only, by the stewards' route", event: true });
                 return;
             }
