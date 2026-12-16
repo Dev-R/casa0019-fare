@@ -7,6 +7,13 @@ import { qrcode } from "vite-plugin-qrcode";
 // Relative base so the built twin works from /docs/twin on GitHub Pages.
 export default defineConfig({
     base: "./",
+
+    // Lets a Cloudflare quick tunnel (cloudflared tunnel --url ...) serve the
+    // dev server with a trusted https address, so a phone opens it without a
+    // certificate warning
+    server: {
+        allowedHosts: [".trycloudflare.com"]
+    },
     build: {
         target: "esnext",
         outDir: "../../docs/twin",
