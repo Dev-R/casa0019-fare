@@ -2,7 +2,7 @@
 import { Quaternion } from "@babylonjs/core/Maths/math.vector";
 
 import { createARScene } from "./arScene.js";
-import { createARContent, adoptMeshes, fitView } from "./arContent.js";
+import { createARContent, adoptMeshes, fitView, setEndpoints } from "./arContent.js";
 import { toLocal } from "./geoManager.js";
 import { highlightVenue, setLiftOut } from "./mapManager.js";
 import { showRoutes, clearRoutes, routePoints, setRouteScale } from "./routeManager.js";
@@ -15,7 +15,7 @@ const MQTT_TOPIC = "student/CASA0019/fare-fair";
 const LIFT_STALE_MS = 3 * 60 * 60 * 1000;  // as in index.js
 // ?event=1 shows a West Ham match day, as the twin's "What if there's an event on?" switch does
 // Widens the model so its card covers the printed picture (tuned on a ticket)
-const PICTURE_FIT = 1.3;
+const PICTURE_FIT = 1.0;
 
 const EVENT_DEMO = new URLSearchParams(location.search).get("event") === "1";
 const DEMO_EVENTS = { zone: "closed", roads: "closed_to_vehicles", name: "West Ham match day (what if)" };
@@ -117,6 +117,7 @@ export function createImageTargetPipeline({
             if (!venue) {
                 clearRoutes();
                 // Overview: the entrance and every venue
+                setEndpoints(start, null);
                 fitView([start, ...Object.values(data.venues).map((v) => toLocal(v.lat, v.lon))]);
                 adoptMeshes(scene);
                 setResult({ venue: "You are here: Pudding Mill Lane", note: eventNote || "Turn the dial on the machine to choose a venue", event: eventOn });
@@ -128,6 +129,7 @@ export function createImageTargetPipeline({
             if (event?.inside) {
                 // Inside the closure zone: no route, as in the twin
                 clearRoutes();
+                setEndpoints(start, toLocal(venue.lat, venue.lon));
                 fitView([start, toLocal(venue.lat, venue.lon)]);
                 adoptMeshes(scene);
                 setResult({ venue: venue.name, word: "CLOSED", note: "Inside the event zone: ticket holders only, by the stewards' route", event: true });
@@ -143,7 +145,9 @@ export function createImageTargetPipeline({
             // Zoom to this walk: both routes, start to door. Lines drawn in
             // metres would be hairlines on the picture, so thicken them to
             // about 1.5% of its width.
-            const size = fitView([...routePoints(routes.foot), ...routePoints(routes.step)]);
+            const stepPoints = routePoints(routes.step);
+            setEndpoints(start, stepPoints[stepPoints.length - 1]);
+            const size = fitView([...routePoints(routes.foot), ...stepPoints]);
             setRouteScale(Math.max(1, size / 330));
             showRoutes(scene, routes, "step");
             adoptMeshes(scene);

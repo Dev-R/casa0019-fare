@@ -3,6 +3,7 @@ import { Quaternion, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder";
+import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 
 import {
@@ -24,6 +25,8 @@ const FLATTEN = 0.15;
 let parkRoot = null;   // rotation and scale: the whole model
 let fitNode = null;    // shifts the area being shown to the middle of the ticket
 let card = null;       // plain white base under the routes
+let startDot = null;   // where the visitor stands
+let endDot = null;     // the venue
 let shown = null;      // {minX, maxX, minZ, maxZ} in metres: the area on the card
 
 /**
@@ -67,6 +70,12 @@ export function createARContent(scene, data) {
     card.position.y = -1;
     card.isPickable = false;
 
+    // The AR view is a simple map: the two routes, a dark dot where the
+    // visitor stands and an orange dot at the venue. Buildings, lifts and
+    // labels are still built (the twin's managers expect them) but hidden.
+    startDot = makeDot(scene, "ar-start", new Color3(0.12, 0.13, 0.14));
+    endDot = makeDot(scene, "ar-end", new Color3(0.91, 0.41, 0.16));
+
     createVenues(scene, data.venues);
     createMachinePin(scene, data.start);
     createLift(scene, data.lift);
@@ -75,6 +84,29 @@ export function createARContent(scene, data) {
     adoptMeshes(scene);
 
     return { anchor, parkRoot };
+}
+
+function makeDot(scene, name, colour) {
+    const dot = CreateCylinder(name, { diameter: 1, height: 1, tessellation: 24 }, scene);
+    const material = new StandardMaterial(`${name}Material`, scene);
+    material.emissiveColor = colour;
+    material.disableLighting = true;
+    dot.material = material;
+    dot.isPickable = false;
+    dot.parent = fitNode;
+    return dot;
+}
+
+/**
+ * Put the start and venue dots. Call before fitView(), which sizes them.
+ *
+ * @param {{x: number, z: number}} start
+ * @param {{x: number, z: number}|null} end null on the start screen
+ */
+export function setEndpoints(start, end) {
+    startDot.position.set(start.x, 0, start.z);
+    endDot.setEnabled(Boolean(end));
+    if (end) endDot.position.set(end.x, 0, end.z);
 }
 
 /**
@@ -100,6 +132,9 @@ export function fitView(points) {
 
     card.position.x = (minX + maxX) / 2;
     card.position.z = (minZ + maxZ) / 2;
+    // Dots about 6% of the picture wide, flat on the card
+    [startDot, endDot].forEach((dot) => dot.scaling.set(size * 0.06, 4, size * 0.06));
+
     // The card covers the whole printed picture, so the model replaces it
     card.scaling.set(size, 1, height);
 
@@ -129,29 +164,14 @@ export function adoptMeshes(scene) {
 }
 
 /**
- * Keep the picture readable: hide whatever lies off the card (other venues,
- * far markers) and the text labels.
+ * Keep the picture simple: show only the routes and the two dots.
  *
  * @param {Scene} scene
  */
 function tidyView(scene) {
-    if (!shown) return;
-
     scene.meshes.forEach((mesh) => {
         if (mesh === card || mesh.parent !== fitNode) return;
-
-        // Centre of the mesh in model metres (routes and buildings keep
-        // their shape in the vertices, labels in their position)
-        const centre = mesh.getBoundingInfo().boundingBox.center.add(mesh.position);
-        const inside = centre.x >= shown.minX && centre.x <= shown.maxX
-            && centre.z >= shown.minZ && centre.z <= shown.maxZ;
-        mesh.isVisible = inside;
-
-        // Text labels are hidden: on a 5 cm picture they are too small to
-        // read and, as camera-facing planes, drift away from the paper as
-        // the phone tilts. The top bar names the venue and the result.
-        if (mesh.name === "label") {
-            mesh.isVisible = false;
-        }
+        // Only the routes and the two dots are drawn
+        mesh.isVisible = mesh.name.startsWith("route-") || mesh.name.startsWith("ar-");
     });
 }
