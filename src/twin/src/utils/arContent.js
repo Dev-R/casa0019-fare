@@ -27,6 +27,8 @@ let fitNode = null;    // shifts the area being shown to the middle of the ticke
 let card = null;       // plain white base under the routes
 let startDot = null;   // where the visitor stands
 let endDot = null;     // the venue
+let race = null;       // { runners: [{dot, path, total}], longest, startTime }
+let raceSize = 1;      // metres shown across the picture, for the runner size
 let shown = null;      // {minX, maxX, minZ, maxZ} in metres: the area on the card
 
 /**
@@ -74,6 +76,14 @@ export function createARContent(scene, data) {
     // visitor stands and a green dot at the venue. Buildings, lifts and
     // labels are still built (the twin's managers expect them) but hidden.
     startDot = makeDot(scene, "ar-start", new Color3(0.12, 0.13, 0.14));
+
+    // The race: one runner per route, leaving together at the same pace
+    const footRunner = makeDot(scene, "ar-run-foot", new Color3(0.91, 0.41, 0.16));
+    const stepRunner = makeDot(scene, "ar-run-step", new Color3(0.11, 0.36, 0.71));
+    footRunner.setEnabled(false);
+    stepRunner.setEnabled(false);
+    race = { runners: [{ dot: footRunner }, { dot: stepRunner }], longest: 0, startTime: 0 };
+    scene.onBeforeRenderObservable.add(moveRunners);
     // Green, so the venue is not mistaken for the orange shortest route
     endDot = makeDot(scene, "ar-end", new Color3(0.1, 0.55, 0.31));
 
@@ -96,6 +106,68 @@ function makeDot(scene, name, colour) {
     dot.isPickable = false;
     dot.parent = fitNode;
     return dot;
+}
+
+// Seconds for the longer route; the shorter runner arrives early by the gap
+const RACE_SECONDS = 8;
+// Pause at the finish before the race starts again
+const RACE_PAUSE = 2.5;
+
+/**
+ * Start the race along both routes, or stop it with null.
+ * Both runners move at the same speed, so the step-free runner arrives
+ * later by exactly the extra distance: the FARE gap, played out on the ticket.
+ *
+ * @param {{x: number, z: number}[]|null} footPoints Shortest route
+ * @param {{x: number, z: number}[]} [stepPoints] Step-free route
+ */
+export function setRace(footPoints, stepPoints) {
+    if (!footPoints) {
+        race.runners.forEach((runner) => runner.dot.setEnabled(false));
+        race.longest = 0;
+        return;
+    }
+
+    [footPoints, stepPoints].forEach((points, i) => {
+        const runner = race.runners[i];
+        // Distance from the start to each point, for walking along the line
+        runner.path = points;
+        runner.along = [0];
+        for (let k = 1; k < points.length; k++) {
+            const dx = points[k].x - points[k - 1].x;
+            const dz = points[k].z - points[k - 1].z;
+            runner.along.push(runner.along[k - 1] + Math.hypot(dx, dz));
+        }
+        runner.total = runner.along[runner.along.length - 1];
+        runner.dot.setEnabled(true);
+    });
+
+    race.longest = Math.max(...race.runners.map((runner) => runner.total));
+    race.startTime = performance.now();
+}
+
+// Called every frame: place each runner at the distance walked so far
+function moveRunners() {
+    if (!race.longest) return;
+
+    const seconds = (performance.now() - race.startTime) / 1000;
+    const lap = RACE_SECONDS + RACE_PAUSE;
+    const walked = Math.min(seconds % lap, RACE_SECONDS) / RACE_SECONDS * race.longest;
+    const size = raceSize * 0.045;
+
+    race.runners.forEach((runner) => {
+        const d = Math.min(walked, runner.total);
+        let k = 1;
+        while (k < runner.along.length - 1 && runner.along[k] < d) k++;
+        const segment = runner.along[k] - runner.along[k - 1] || 1;
+        const t = (d - runner.along[k - 1]) / segment;
+        const a = runner.path[k - 1];
+        const b = runner.path[k];
+
+        // Above the route lines so they are never hidden by them
+        runner.dot.position.set(a.x + (b.x - a.x) * t, raceSize * 0.05, a.z + (b.z - a.z) * t);
+        runner.dot.scaling.set(size, 4, size);
+    });
 }
 
 /**
@@ -135,6 +207,7 @@ export function fitView(points) {
     card.position.z = (minZ + maxZ) / 2;
     // Dots about 6% of the picture wide, flat on the card
     [startDot, endDot].forEach((dot) => dot.scaling.set(size * 0.06, 4, size * 0.06));
+    raceSize = size;
 
     // The card covers the whole printed picture, so the model replaces it
     card.scaling.set(size, 1, height);

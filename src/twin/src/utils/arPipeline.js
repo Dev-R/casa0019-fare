@@ -2,7 +2,7 @@
 import { Quaternion } from "@babylonjs/core/Maths/math.vector";
 
 import { createARScene } from "./arScene.js";
-import { createARContent, adoptMeshes, fitView, setEndpoints } from "./arContent.js";
+import { createARContent, adoptMeshes, fitView, setEndpoints, setRace } from "./arContent.js";
 import { toLocal } from "./geoManager.js";
 import { highlightVenue, setLiftOut } from "./mapManager.js";
 import { showRoutes, clearRoutes, routePoints, setRouteScale } from "./routeManager.js";
@@ -116,6 +116,7 @@ export function createImageTargetPipeline({
 
             if (!venue) {
                 clearRoutes();
+                setRace(null);
                 // Overview: the entrance and every venue
                 setEndpoints(start, null);
                 fitView([start, ...Object.values(data.venues).map((v) => toLocal(v.lat, v.lon))]);
@@ -129,6 +130,7 @@ export function createImageTargetPipeline({
             if (event?.inside) {
                 // Inside the closure zone: no route, as in the twin
                 clearRoutes();
+                setRace(null);
                 setEndpoints(start, toLocal(venue.lat, venue.lon));
                 fitView([start, toLocal(venue.lat, venue.lon)]);
                 adoptMeshes(scene);
@@ -151,6 +153,11 @@ export function createImageTargetPipeline({
             setRouteScale(Math.max(1, size / 330));
             showRoutes(scene, routes, "step");
             adoptMeshes(scene);
+
+            // Race the two routes on the ticket: same pace, so the blue
+            // runner arrives later by the extra step-free distance
+            const footPoints = routePoints(routes.foot);
+            setRace(footPoints, stepPoints);
 
             setResult({
                 venue: venue.name,
