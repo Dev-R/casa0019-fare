@@ -153,7 +153,7 @@ TfL publishes station lifts, but the park publishes nothing about its own lifts,
 closures, flooding, Blue Badge bays or the Park Mobility buggy. We simulate those.
 
 1. **Designed and tested in Dabo.** We built the park model as an add-on to Dabo, UCL CASA's
-   synthetic MQTT publisher [5]: one simulated device per feature in the park GeoJSON (7 lifts,
+   synthetic MQTT publisher [5]: one simulated device per feature in the park GeoJSON [11, 12] (7 lifts,
    1 event zone, 12 event roads, 11 flood zones), with demo scenarios switched live through
    `scenario.txt`. We tested it end to end with the router on 10 Dec 2026
    ([`routing/README.md`](routing/README.md)). Our Dabo fork ([`routing/dabo`](routing/dabo),
@@ -235,13 +235,16 @@ Each part was tested alone before being combined: see [`tests`](tests) and
 7. Niantic Spatial, Inc. (2026). _8th Wall Engine (distributed binary)_, `@8thwall/engine-binary` version 1.0.0. https://github.com/8thwall/engine
 8. OpenStreetMap Foundation. _Tile usage policy_. https://operations.osmfoundation.org/policies/tiles/
 9. MDN. _Web Speech API_. https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API
+10. Signorelli, V. (UCL CASA) (n.d.). _CASA0019 workshop 7 example code: Babylon.js image tracking with 8th Wall_. Module teaching materials (accessed December 2026)
+11. Queen Elizabeth Olympic Park (2024). _Park map, September 2024 update_. https://www.queenelizabetholympicpark.co.uk/sites/default/files/attachments/PARK%20MAP_SEP%202024%20update.pdf (accessed December 2026)
+12. AccessAble (n.d.). _Queen Elizabeth Olympic Park access guide_. https://www.accessable.co.uk/venues/queen-elizabeth-olympic-park (accessed December 2026)
 
-<!-- TODO: workshop 7 example code (author, year, link) and literature. -->
+<!-- TODO: literature. -->
 
 ## Acknowledgements
 
 - **Base code:** MQTT helpers and AR page adapted from the CASA0019 workshop 7 example
-  code (UCL CASA); leaflet page from vsigno's template [4]; WiFi and MQTT from Duncan
+  code (UCL CASA) [10]; leaflet page from vsigno's template [4]; WiFi and MQTT from Duncan
   Wilson's CASA0014 sketch.
 - **Map data:** © OpenStreetMap contributors, available under the Open Database License
   (https://www.openstreetmap.org/copyright).
