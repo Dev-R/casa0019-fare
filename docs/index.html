@@ -151,8 +151,18 @@
     <p>A lift message only says which lift is out; the twin then switches to the matching
     precomputed route. TfL data older than 3 hours is never shown as live.</p>
 
-    <p><span class="title_content">DATA DEVICE (Physical)<br/></span>
-    [placeholder] What the physical device shows and how.</p>
+<p><span class="title_content">DATA DEVICE (Physical)<br/></span>
+A ticket machine at the park entrance that prices the journey in metres, not pounds. A phone reaches one person; this reaches everyone.</p>
+<ul>
+    <li><b>EC11 rotary encoder:</b> choose a venue; each click ticks.</li>
+    <li><b>ILI9341 2.8" TFT:</b> FAIR or FARE, extra metres and minutes.</li>
+    <li><b>SpringRC SM-S2309S servo needle:</b> extra walking time, 0–30+ min.</li>
+    <li><b>Piezo buzzer:</b> rising notes for FAIR, falling for FARE.</li>
+    <li><b>CSN-A3 thermal printer:</b> ticket with step-free directions, a QR code to the twin and an AR picture.</li>
+</ul>
+<p><b>Accessibility:</b> one knob, one button; results by sight, needle and sound.<br/>
+<b>Build:</b> ESP32-S3 N16R8, Anker A1695 power bank, 9 V printer supply; PLA enclosure, screwed, no glue.<br/>
+<b>MQTT:</b> reads TfL <code>lifts</code>; publishes <code>machine</code>, <code>ticket</code>, <code>online</code>.</p>
 
     <p><span class="title_content">DATA DEVICE (Digital)<br/></span>
     Scanning Fare/Fair’s QR code provides users a <a href="twin/">3-D map</a> showing the current status of the park features that affect step-free access, the impact of events, useful phone numbers and the directions for their journey. It draws the shortest and step-free routes together. What-if switches show how the extra distance changes when the Bridge 4 lift is out or an event is on.</p>
