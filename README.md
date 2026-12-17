@@ -235,7 +235,7 @@ Each part was tested alone before being combined: see [`tests`](tests) and
 7. Niantic Spatial, Inc. (2026). _8th Wall Engine (distributed binary)_, `@8thwall/engine-binary` version 1.0.0. https://github.com/8thwall/engine
 8. OpenStreetMap Foundation. _Tile usage policy_. https://operations.osmfoundation.org/policies/tiles/
 9. MDN. _Web Speech API_. https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API
-10. Signorelli, V. (UCL CASA) (n.d.). _CASA0019 workshop 7 example code: Babylon.js image tracking with 8th Wall_. Module teaching materials (accessed December 2026)
+10. Signorelli, V. (UCL CASA) (n.d.). _07: Interact and Control_, CASA0019 workshop example code. Module teaching materials (accessed December 2026)
 11. Queen Elizabeth Olympic Park (2024). _Park map, September 2024 update_. https://www.queenelizabetholympicpark.co.uk/sites/default/files/attachments/PARK%20MAP_SEP%202024%20update.pdf (accessed December 2026)
 12. AccessAble (n.d.). _Queen Elizabeth Olympic Park access guide_. https://www.accessable.co.uk/venues/queen-elizabeth-olympic-park (accessed December 2026)
 
