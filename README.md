@@ -232,7 +232,7 @@ Each part was tested alone before being combined: see [`tests`](tests) and
 5. vsigno (UCL CASA). _Dabo: Data in a Box, a customizable MQTT publisher for synthetic data_. https://github.com/ucl-casa-ce/dabo
 
 6. Babylon.js. _A powerful, beautiful, simple and open game and rendering engine_. https://www.babylonjs.com
-7. 8th Wall. _8th Wall engine (open source release)_. https://github.com/8thwall
+7. Niantic Spatial, Inc. (2026). _8th Wall Engine (distributed binary)_, `@8thwall/engine-binary` version 1.0.0. https://github.com/8thwall/engine
 8. OpenStreetMap Foundation. _Tile usage policy_. https://operations.osmfoundation.org/policies/tiles/
 9. MDN. _Web Speech API_. https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API
 
@@ -243,5 +243,12 @@ Each part was tested alone before being combined: see [`tests`](tests) and
 - **Base code:** MQTT helpers and AR page adapted from the CASA0019 workshop 7 example
   code (UCL CASA); leaflet page from vsigno's template [4]; WiFi and MQTT from Duncan
   Wilson's CASA0014 sketch.
+- **Map data:** © OpenStreetMap contributors, available under the Open Database License
+  (https://www.openstreetmap.org/copyright).
+- **Lift faults:** Powered by TfL Open Data. Contains OS data © Crown copyright and database
+  rights 2016 and Geomni UK Map data © and database rights [2019].
+- **AR engine:** the 8th Wall Engine [7] was created by Niantic Spatial, Inc. Copyright © 2026
+  Niantic Spatial, Inc. All rights reserved. It is licensed under the XR Engine License Agreement
+  (https://github.com/8thwall/engine/blob/main/LICENSE), which disclaims all warranties.
 - **AI assistance:** Claude (Anthropic) helped draft code and documentation.
   <!-- TODO: how the group tested and edited it. -->
