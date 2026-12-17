@@ -237,7 +237,7 @@ Each part was tested alone before being combined: see [`tests`](tests) and
 9. MDN. _Web Speech API_. https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API
 10. Signorelli, V. (UCL CASA) (n.d.). _07: Interact and Control_, CASA0019 workshop example code. Module teaching materials (accessed December 2026)
 11. Queen Elizabeth Olympic Park (2024). _Park map, September 2024 update_. https://www.queenelizabetholympicpark.co.uk/sites/default/files/attachments/PARK%20MAP_SEP%202024%20update.pdf (accessed December 2026)
-12. AccessAble (n.d.). _Queen Elizabeth Olympic Park access guide_. https://www.accessable.co.uk/venues/queen-elizabeth-olympic-park (accessed December 2026)
+12. AccessAble (n.d.). _Queen Elizabeth Olympic Park access guide_. https://www.accessable.co.uk/london-borough-of-newham/access-guides/queen-elizabeth-olympic-park (accessed December 2026)
 
 <!-- TODO: literature. -->
 
