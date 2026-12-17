@@ -110,7 +110,8 @@ supply, not the board's 5V pin, with all grounds joined.
 
 ### The box
 
-<!-- TODO: enclosure design files in docs/enclosure (STL and Fusion), and an inside photo. -->
+Print files (STL, STEP, the CadQuery source and the dial face) are in
+[`docs/enclosure`](docs/enclosure).
 
 The case is 3D printed in white, with a blue rail that leads the eye from the dial to the
 screen, PRINT and the ticket slot. The gauge sits in a round hood at the back, with the
@@ -142,7 +143,7 @@ socket, labelled "PRINTER ONLY", and vents.
 | -------------------------------------- | --------------------------------------- |
 | [`src/fare_machine`](src/fare_machine) | Machine firmware (Arduino)              |
 | [`src/bridge`](src/bridge)             | Lift bridge (Node)                      |
-| [`src/twin`](src/twin)                 | Digital twin and AR view (Babylon.js [6], 8th Wall [7]) |
+| [`src/twin`](src/twin)                 | Digital twin and AR view (Babylon.js, 8th Wall) |
 | [`src/sim`](src/sim)                   | Park simulator (Node, GitHub Action)    |
 | [`routing`](routing)                   | Router, park data and the Dabo add-on   |
 | [`docs`](docs)                         | Leaflet page and built twin (GitHub Pages) |
@@ -178,8 +179,8 @@ the picture printed under the QR, the phone lays a small map of the walk on the 
 - both routes, with the stairs that make the shortest one not step-free marked,
 - two runners that leave together at the same pace, so the step-free one arrives later
   by exactly the extra distance,
-- walking times, a scale bar, a north arrow and a sharp street map of just that area [8],
-- a read-aloud button [9], and touch gestures to turn, tilt and resize the map.
+- walking times, a scale bar, a north arrow and a sharp street map of just that area,
+- a read-aloud button, and touch gestures to turn, tilt and resize the map.
 
 The picture on the ticket ([`ar_target.h`](src/fare_machine/ar_target.h)) is a dense
 pattern of small squares, chosen because the tracker needs many sharp corners; a bold,
@@ -199,16 +200,13 @@ Each part was tested alone before being combined: see [`tests`](tests) and
 
 ## Demo
 
-[![Watch the FARE / FAIR demo video](docs/media/fare_demo_poster.jpg)](https://dev-r.github.io/casa0019-fare/media/fare_demo.mp4)
-
-[Watch the demo video](https://dev-r.github.io/casa0019-fare/media/fare_demo.mp4) (3 minutes).
+<!-- Demo video: in the GitHub editor, drag the .mp4 onto this line -->
 
 ## Room for Progress
 
 ### Known limitations
 
-- **The park lift is not in TfL's feed**, so on the machine only DEMO flips it. On
-  the twin, What If or the park simulator can.
+- **The park lift is not in TfL's feed**, so only DEMO or the twin's What If flips it.
 - **Closure notices are copied by hand.**
 - **TfL blocks the UCL network**, so the bridge runs elsewhere.
 - **One starting point.** The machine only knows Pudding Mill Lane; another entrance
