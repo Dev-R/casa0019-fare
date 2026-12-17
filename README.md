@@ -228,8 +228,8 @@ Each part was tested alone before being combined: see [`tests`](tests) and
 1. OpenStreetMap contributors. _OpenStreetMap_. https://www.openstreetmap.org
 2. Valhalla. _Open source routing engine_. https://github.com/valhalla/valhalla
 3. Transport for London. _Unified API_. https://api.tfl.gov.uk
-4. vsigno. _Data Device Information template_. https://codepen.io/vsigno/pen/bGJKRYz
-5. vsigno (UCL CASA). _Dabo: Data in a Box, a customizable MQTT publisher for synthetic data_. https://github.com/ucl-casa-ce/dabo
+4. Signorelli, V. (vsigno). _Data Device Information template_. https://codepen.io/vsigno/pen/bGJKRYz
+5. Signorelli, V. (vsigno, UCL CASA). _Dabo: Data in a Box, a customizable MQTT publisher for synthetic data_. https://github.com/ucl-casa-ce/dabo
 
 6. Babylon.js. _A powerful, beautiful, simple and open game and rendering engine_. https://www.babylonjs.com
 7. Niantic Spatial, Inc. (2026). _8th Wall Engine (distributed binary)_, `@8thwall/engine-binary` version 1.0.0. https://github.com/8thwall/engine
